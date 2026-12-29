@@ -1,0 +1,3825 @@
+{
+ "suite": "ev2",
+ "dataset": "ev2_edits.jsonl",
+ "dataset_version": "ev-1.0",
+ "provider": "mock",
+ "models": [],
+ "prompt_version": "planner-v1/editor-v1",
+ "validator_version": "val-1",
+ "scorer_version": "scorer-1",
+ "judge_version": null,
+ "git_commit": "uncommitted",
+ "created_at": "2026-12-29T00:32:28",
+ "limit": null,
+ "metrics": {
+  "n": 100,
+  "edit_accuracy": 77.0,
+  "edit_checks_pass": 77.0,
+  "edit_untouched_ok": 89.0,
+  "edit_patch_applied": 91.0,
+  "edit_ops_kind_match": 88.0,
+  "edit_latency_p50_s": 0.0019,
+  "edit_latency_p95_s": 0.0028,
+  "failures_by_stage": {
+   "chat_edit": 9,
+   "done": 14
+  },
+  "latency_ms": {
+   "apply_patch": {
+    "p50": 0.158,
+    "p95": 0.263,
+    "n": 91.0
+   },
+   "chat_edit": {
+    "p50": 1.18,
+    "p95": 1.5,
+    "n": 91.0
+   },
+   "chat_edit.apply": {
+    "p50": 0.168,
+    "p95": 0.289,
+    "n": 91.0
+   },
+   "chat_edit.llm": {
+    "p50": 0.193,
+    "p95": 0.364,
+    "n": 91.0
+   },
+   "chat_edit.total": {
+    "p50": 1.17,
+    "p95": 1.49,
+    "n": 91.0
+   },
+   "edit_total": {
+    "p50": 1.915,
+    "p95": 2.827,
+    "n": 91.0
+   },
+   "validate": {
+    "p50": 0.55,
+    "p95": 1.092,
+    "n": 91.0
+   }
+  }
+ },
+ "items": [
+  {
+   "id": "ev2_001",
+   "ev1_id": "ev1_001",
+   "tags": [
+    "move"
+   ],
+   "ops_kinds": [
+    "update"
+   ],
+   "ops_kind_match": true,
+   "latency_ms": {
+    "chat_edit.llm": 0.509,
+    "chat_edit.apply": 0.231,
+    "chat_edit.total": 1.876,
+    "chat_edit": 1.899,
+    "apply_patch": 0.196,
+    "validate": 1.154,
+    "edit_total": 3.251
+   },
+   "ok": true,
+   "stage": "done",
+   "patch_applied": true,
+   "checks_ok": true,
+   "untouched_ok": true,
+   "checks": [
+    {
+     "type": "delta",
+     "ok": true,
+     "detail": "deltas=[-2.0]"
+    }
+   ],
+   "violations": [],
+   "unresolved": [],
+   "refs": {
+    "car": [
+     "car_1"
+    ]
+   }
+  },
+  {
+   "id": "ev2_002",
+   "ev1_id": "ev1_002",
+   "tags": [
+    "move"
+   ],
+   "ops_kinds": [
+    "update"
+   ],
+   "ops_kind_match": true,
+   "latency_ms": {
+    "chat_edit.llm": 0.277,
+    "chat_edit.apply": 0.108,
+    "chat_edit.total": 1.171,
+    "chat_edit": 1.18,
+    "apply_patch": 0.089,
+    "validate": 0.359,
+    "edit_total": 1.63
+   },
+   "ok": true,
+   "stage": "done",
+   "patch_applied": true,
+   "checks_ok": true,
+   "untouched_ok": true,
+   "checks": [
+    {
+     "type": "delta",
+     "ok": true,
+     "detail": "deltas=[3.0]"
+    }
+   ],
+   "violations": [],
+   "unresolved": [],
+   "refs": {
+    "sedan": [
+     "sedan_1"
+    ]
+   }
+  },
+  {
+   "id": "ev2_003",
+   "ev1_id": "ev1_021",
+   "tags": [
+    "move"
+   ],
+   "ops_kinds": [
+    "update"
+   ],
+   "ops_kind_match": true,
+   "latency_ms": {
+    "chat_edit.llm": 0.416,
+    "chat_edit.apply": 0.184,
+    "chat_edit.total": 1.426,
+    "chat_edit": 1.436,
+    "apply_patch": 0.158,
+    "validate": 0.612,
+    "edit_total": 2.207
+   },
+   "ok": true,
+   "stage": "done",
+   "patch_applied": true,
+   "checks_ok": true,
+   "untouched_ok": true,
+   "checks": [
+    {
+     "type": "delta",
+     "ok": true,
+     "detail": "deltas=[-4.0]"
+    }
+   ],
+   "violations": [],
+   "unresolved": [],
+   "refs": {
+    "table": [
+     "coffee_table_1"
+    ]
+   }
+  },
+  {
+   "id": "ev2_004",
+   "ev1_id": "ev1_056",
+   "tags": [
+    "move",
+    "relation"
+   ],
+   "ops_kinds": [
+    "update"
+   ],
+   "ops_kind_match": true,
+   "latency_ms": {
+    "chat_edit.llm": 0.265,
+    "chat_edit.apply": 0.156,
+    "chat_edit.total": 1.244,
+    "chat_edit": 1.255,
+    "apply_patch": 0.121,
+    "validate": 0.459,
+    "edit_total": 1.837
+   },
+   "ok": false,
+   "stage": "done",
+   "patch_applied": true,
+   "checks_ok": false,
+   "untouched_ok": true,
+   "checks": [
+    {
+     "type": "relative",
+     "ok": false,
+     "detail": "values=[0.0]"
+    }
+   ],
+   "violations": [],
+   "unresolved": [],
+   "refs": {
+    "dog": [
+     "dog_1"
+    ],
+    "man": [
+     "man_1"
+    ]
+   }
+  },
+  {
+   "id": "ev2_005",
+   "ev1_id": "ev1_022",
+   "tags": [
+    "move"
+   ],
+   "ops_kinds": [
+    "update"
+   ],
+   "ops_kind_match": true,
+   "latency_ms": {
+    "chat_edit.llm": 0.38,
+    "chat_edit.apply": 0.246,
+    "chat_edit.total": 1.625,
+    "chat_edit": 1.635,
+    "apply_patch": 0.179,
+    "validate": 0.828,
+    "edit_total": 2.644
+   },
+   "ok": true,
+   "stage": "done",
+   "patch_applied": true,
+   "checks_ok": true,
+   "untouched_ok": true,
+   "checks": [
+    {
+     "type": "delta",
+     "ok": true,
+     "detail": "deltas=[2.001, 0.0]"
+    }
+   ],
+   "violations": [],
+   "unresolved": [],
+   "refs": {
+    "cabinet": [
+     "cabinet_1",
+     "fridge_1"
+    ]
+   }
+  },
+  {
+   "id": "ev2_006",
+   "ev1_id": "ev1_034",
+   "tags": [
+    "move",
+    "vertical"
+   ],
+   "ops_kinds": [
+    "update"
+   ],
+   "ops_kind_match": true,
+   "latency_ms": {
+    "chat_edit.llm": 0.217,
+    "chat_edit.apply": 0.109,
+    "chat_edit.total": 1.117,
+    "chat_edit": 1.127,
+    "apply_patch": 0.093,
+    "validate": 0.366,
+    "edit_total": 1.587
+   },
+   "ok": true,
+   "stage": "done",
+   "patch_applied": true,
+   "checks_ok": true,
+   "untouched_ok": true,
+   "checks": [
+    {
+     "type": "delta",
+     "ok": true,
+     "detail": "deltas=[1.0]"
+    }
+   ],
+   "violations": [],
+   "unresolved": [],
+   "refs": {
+    "lantern": [
+     "lantern_1"
+    ]
+   }
+  },
+  {
+   "id": "ev2_007",
+   "ev1_id": "ev1_066",
+   "tags": [
+    "move"
+   ],
+   "ops_kinds": [
+    "update"
+   ],
+   "ops_kind_match": true,
+   "latency_ms": {
+    "chat_edit.llm": 0.195,
+    "chat_edit.apply": 0.122,
+    "chat_edit.total": 1.149,
+    "chat_edit": 1.157,
+    "apply_patch": 0.105,
+    "validate": 0.415,
+    "edit_total": 1.679
+   },
+   "ok": true,
+   "stage": "done",
+   "patch_applied": true,
+   "checks_ok": true,
+   "untouched_ok": true,
+   "checks": [
+    {
+     "type": "delta",
+     "ok": true,
+     "detail": "deltas=[5.0]"
+    }
+   ],
+   "violations": [],
+   "unresolved": [],
+   "refs": {
+    "car": [
+     "car_1"
+    ]
+   }
+  },
+  {
+   "id": "ev2_008",
+   "ev1_id": "ev1_045",
+   "tags": [
+    "move"
+   ],
+   "ops_kinds": [
+    "update"
+   ],
+   "ops_kind_match": true,
+   "latency_ms": {
+    "chat_edit.llm": 0.214,
+    "chat_edit.apply": 0.106,
+    "chat_edit.total": 1.194,
+    "chat_edit": 1.204,
+    "apply_patch": 0.09,
+    "validate": 0.392,
+    "edit_total": 1.688
+   },
+   "ok": true,
+   "stage": "done",
+   "patch_applied": true,
+   "checks_ok": true,
+   "untouched_ok": true,
+   "checks": [
+    {
+     "type": "delta",
+     "ok": true,
+     "detail": "deltas=[-4.0]"
+    }
+   ],
+   "violations": [],
+   "unresolved": [],
+   "refs": {
+    "tree": [
+     "oak_tree_1"
+    ]
+   }
+  },
+  {
+   "id": "ev2_009",
+   "ev1_id": "ev1_058",
+   "tags": [
+    "move",
+    "relation"
+   ],
+   "ops_kinds": [
+    "update"
+   ],
+   "ops_kind_match": true,
+   "latency_ms": {
+    "chat_edit.llm": 0.206,
+    "chat_edit.apply": 0.117,
+    "chat_edit.total": 1.114,
+    "chat_edit": 1.124,
+    "apply_patch": 0.105,
+    "validate": 0.421,
+    "edit_total": 1.651
+   },
+   "ok": false,
+   "stage": "done",
+   "patch_applied": true,
+   "checks_ok": false,
+   "untouched_ok": true,
+   "checks": [
+    {
+     "type": "closer",
+     "ok": false,
+     "detail": "values=[4.534]"
+    }
+   ],
+   "violations": [],
+   "unresolved": [],
+   "refs": {
+    "armchair": [
+     "armchair_1"
+    ],
+    "window": [
+     "window_1"
+    ]
+   }
+  },
+  {
+   "id": "ev2_010",
+   "ev1_id": "ev1_009",
+   "tags": [
+    "move",
+    "relation",
+    "plural"
+   ],
+   "ops_kinds": [
+    "update"
+   ],
+   "ops_kind_match": true,
+   "latency_ms": {
+    "chat_edit.llm": 0.459,
+    "chat_edit.apply": 0.199,
+    "chat_edit.total": 1.531,
+    "chat_edit": 1.541,
+    "apply_patch": 0.173,
+    "validate": 0.746,
+    "edit_total": 2.462
+   },
+   "ok": false,
+   "stage": "done",
+   "patch_applied": true,
+   "checks_ok": false,
+   "untouched_ok": true,
+   "checks": [
+    {
+     "type": "closer",
+     "ok": false,
+     "detail": "values=[2.988]"
+    }
+   ],
+   "violations": [],
+   "unresolved": [],
+   "refs": {
+    "boxes": [
+     "cardboard_box_1"
+    ],
+    "van": [
+     "van_1"
+    ]
+   }
+  },
+  {
+   "id": "ev2_011",
+   "ev1_id": "ev1_007",
+   "tags": [
+    "move",
+    "support"
+   ],
+   "ops_kinds": [
+    "update"
+   ],
+   "ops_kind_match": true,
+   "latency_ms": {
+    "chat_edit.llm": 0.271,
+    "chat_edit.apply": 0.159,
+    "chat_edit.total": 1.388,
+    "chat_edit": 1.398,
+    "apply_patch": 0.138,
+    "validate": 0.526,
+    "edit_total": 2.063
+   },
+   "ok": true,
+   "stage": "done",
+   "patch_applied": true,
+   "checks_ok": true,
+   "untouched_ok": true,
+   "checks": [
+    {
+     "type": "support",
+     "ok": true,
+     "detail": "on=['table_1']"
+    }
+   ],
+   "violations": [],
+   "unresolved": [],
+   "refs": {
+    "plant": [
+     "potted_plant_1"
+    ],
+    "table": [
+     "table_1"
+    ]
+   }
+  },
+  {
+   "id": "ev2_012",
+   "ev1_id": "ev1_024",
+   "tags": [
+    "move",
+    "support"
+   ],
+   "ops_kinds": [
+    "update"
+   ],
+   "ops_kind_match": true,
+   "latency_ms": {
+    "chat_edit.llm": 0.349,
+    "chat_edit.apply": 0.188,
+    "chat_edit.total": 1.411,
+    "chat_edit": 1.422,
+    "apply_patch": 0.16,
+    "validate": 0.582,
+    "edit_total": 2.166
+   },
+   "ok": true,
+   "stage": "done",
+   "patch_applied": true,
+   "checks_ok": true,
+   "untouched_ok": true,
+   "checks": [
+    {
+     "type": "support",
+     "ok": true,
+     "detail": "on=['nightstand_1', 'nightstand_2']"
+    }
+   ],
+   "violations": [],
+   "unresolved": [],
+   "refs": {
+    "lamp": [
+     "table_lamp_1"
+    ],
+    "nightstand": [
+     "nightstand_1",
+     "nightstand_2"
+    ]
+   }
+  },
+  {
+   "id": "ev2_013",
+   "ev1_id": "ev1_042",
+   "tags": [
+    "move"
+   ],
+   "ops_kinds": [
+    "update"
+   ],
+   "ops_kind_match": true,
+   "latency_ms": {
+    "chat_edit.llm": 0.302,
+    "chat_edit.apply": 0.163,
+    "chat_edit.total": 1.322,
+    "chat_edit": 1.336,
+    "apply_patch": 0.149,
+    "validate": 0.558,
+    "edit_total": 2.045
+   },
+   "ok": true,
+   "stage": "done",
+   "patch_applied": true,
+   "checks_ok": true,
+   "untouched_ok": true,
+   "checks": [
+    {
+     "type": "delta",
+     "ok": true,
+     "detail": "deltas=[3.0]"
+    }
+   ],
+   "violations": [],
+   "unresolved": [],
+   "refs": {
+    "boat": [
+     "rowboat_1"
+    ]
+   }
+  },
+  {
+   "id": "ev2_014",
+   "ev1_id": "ev1_017",
+   "tags": [
+    "move"
+   ],
+   "ops_kinds": [
+    "update"
+   ],
+   "ops_kind_match": true,
+   "latency_ms": {
+    "chat_edit.llm": 0.264,
+    "chat_edit.apply": 0.129,
+    "chat_edit.total": 1.229,
+    "chat_edit": 1.239,
+    "apply_patch": 0.111,
+    "validate": 0.418,
+    "edit_total": 1.77
+   },
+   "ok": true,
+   "stage": "done",
+   "patch_applied": true,
+   "checks_ok": true,
+   "untouched_ok": true,
+   "checks": [
+    {
+     "type": "delta",
+     "ok": true,
+     "detail": "deltas=[-5.0]"
+    }
+   ],
+   "violations": [],
+   "unresolved": [],
+   "refs": {
+    "man": [
+     "man_1"
+    ]
+   }
+  },
+  {
+   "id": "ev2_015",
+   "ev1_id": "ev1_048",
+   "tags": [
+    "move",
+    "relation"
+   ],
+   "ops_kinds": [
+    "update"
+   ],
+   "ops_kind_match": true,
+   "latency_ms": {
+    "chat_edit.llm": 0.324,
+    "chat_edit.apply": 0.157,
+    "chat_edit.total": 1.305,
+    "chat_edit": 1.314,
+    "apply_patch": 0.135,
+    "validate": 0.518,
+    "edit_total": 1.968
+   },
+   "ok": false,
+   "stage": "done",
+   "patch_applied": true,
+   "checks_ok": false,
+   "untouched_ok": true,
+   "checks": [
+    {
+     "type": "closer",
+     "ok": false,
+     "detail": "values=[2.65, 2.65]"
+    },
+    {
+     "type": "near",
+     "ok": true,
+     "detail": "values=[2.65, 2.65]"
+    }
+   ],
+   "violations": [],
+   "unresolved": [],
+   "refs": {
+    "horse": [
+     "cow_1",
+     "horse_1"
+    ],
+    "cow": [
+     "cow_1",
+     "horse_1"
+    ]
+   }
+  },
+  {
+   "id": "ev2_016",
+   "ev1_id": "ev1_001",
+   "tags": [
+    "rotate"
+   ],
+   "ops_kinds": [
+    "update"
+   ],
+   "ops_kind_match": true,
+   "latency_ms": {
+    "chat_edit.llm": 0.179,
+    "chat_edit.apply": 0.249,
+    "chat_edit.total": 1.275,
+    "chat_edit": 1.286,
+    "apply_patch": 0.211,
+    "validate": 0.831,
+    "edit_total": 2.33
+   },
+   "ok": true,
+   "stage": "done",
+   "patch_applied": true,
+   "checks_ok": true,
+   "untouched_ok": true,
+   "checks": [
+    {
+     "type": "delta",
+     "ok": true,
+     "detail": "deltas=[90.0]"
+    }
+   ],
+   "violations": [],
+   "unresolved": [],
+   "refs": {
+    "car": [
+     "car_1"
+    ]
+   }
+  },
+  {
+   "id": "ev2_017",
+   "ev1_id": "ev1_031",
+   "tags": [
+    "rotate"
+   ],
+   "ops_kinds": [
+    "update"
+   ],
+   "ops_kind_match": true,
+   "latency_ms": {
+    "chat_edit.llm": 0.167,
+    "chat_edit.apply": 0.119,
+    "chat_edit.total": 1.119,
+    "chat_edit": 1.129,
+    "apply_patch": 0.103,
+    "validate": 0.46,
+    "edit_total": 1.693
+   },
+   "ok": true,
+   "stage": "done",
+   "patch_applied": true,
+   "checks_ok": true,
+   "untouched_ok": true,
+   "checks": [
+    {
+     "type": "delta",
+     "ok": true,
+     "detail": "deltas=[-180.0]"
+    }
+   ],
+   "violations": [],
+   "unresolved": [],
+   "refs": {
+    "sofa": [
+     "sofa_1"
+    ]
+   }
+  },
+  {
+   "id": "ev2_018",
+   "ev1_id": "ev1_066",
+   "tags": [
+    "rotate"
+   ],
+   "ops_kinds": [
+    "update"
+   ],
+   "ops_kind_match": true,
+   "latency_ms": {
+    "chat_edit.llm": 0.166,
+    "chat_edit.apply": 0.123,
+    "chat_edit.total": 1.127,
+    "chat_edit": 1.137,
+    "apply_patch": 0.105,
+    "validate": 0.501,
+    "edit_total": 1.745
+   },
+   "ok": true,
+   "stage": "done",
+   "patch_applied": true,
+   "checks_ok": true,
+   "untouched_ok": true,
+   "checks": [
+    {
+     "type": "delta",
+     "ok": true,
+     "detail": "deltas=[45.0]"
+    }
+   ],
+   "violations": [],
+   "unresolved": [],
+   "refs": {
+    "car": [
+     "car_1"
+    ]
+   }
+  },
+  {
+   "id": "ev2_019",
+   "ev1_id": "ev1_070",
+   "tags": [
+    "rotate"
+   ],
+   "ops_kinds": [
+    "update"
+   ],
+   "ops_kind_match": true,
+   "latency_ms": {
+    "chat_edit.llm": 0.192,
+    "chat_edit.apply": 0.111,
+    "chat_edit.total": 1.101,
+    "chat_edit": 1.11,
+    "apply_patch": 0.097,
+    "validate": 0.366,
+    "edit_total": 1.574
+   },
+   "ok": false,
+   "stage": "done",
+   "patch_applied": true,
+   "checks_ok": false,
+   "untouched_ok": true,
+   "checks": [
+    {
+     "type": "delta",
+     "ok": false,
+     "detail": "deltas=[45.0]"
+    }
+   ],
+   "violations": [],
+   "unresolved": [],
+   "refs": {
+    "chair": [
+     "chair_1"
+    ]
+   }
+  },
+  {
+   "id": "ev2_020",
+   "ev1_id": "ev1_012",
+   "tags": [
+    "rotate"
+   ],
+   "ops_kinds": [
+    "update"
+   ],
+   "ops_kind_match": true,
+   "latency_ms": {
+    "chat_edit.llm": 0.312,
+    "chat_edit.apply": 0.127,
+    "chat_edit.total": 1.317,
+    "chat_edit": 1.327,
+    "apply_patch": 0.113,
+    "validate": 0.441,
+    "edit_total": 1.882
+   },
+   "ok": true,
+   "stage": "done",
+   "patch_applied": true,
+   "checks_ok": true,
+   "untouched_ok": true,
+   "checks": [
+    {
+     "type": "delta",
+     "ok": true,
+     "detail": "deltas=[30.0]"
+    }
+   ],
+   "violations": [],
+   "unresolved": [],
+   "refs": {
+    "motorbike": [
+     "motorbike_1"
+    ]
+   }
+  },
+  {
+   "id": "ev2_021",
+   "ev1_id": "ev1_023",
+   "tags": [
+    "rotate"
+   ],
+   "ops_kinds": [
+    "update"
+   ],
+   "ops_kind_match": true,
+   "latency_ms": {
+    "chat_edit.llm": 0.243,
+    "chat_edit.apply": 0.163,
+    "chat_edit.total": 1.217,
+    "chat_edit": 1.226,
+    "apply_patch": 0.153,
+    "validate": 0.572,
+    "edit_total": 1.953
+   },
+   "ok": false,
+   "stage": "done",
+   "patch_applied": true,
+   "checks_ok": false,
+   "untouched_ok": false,
+   "checks": [
+    {
+     "type": "delta",
+     "ok": false,
+     "detail": "deltas=[0.0]"
+    }
+   ],
+   "violations": [
+    "object 'office_1' changed ['rotation_deg']"
+   ],
+   "unresolved": [],
+   "refs": {
+    "chair": [
+     "chair_1"
+    ]
+   }
+  },
+  {
+   "id": "ev2_022",
+   "ev1_id": "ev1_071",
+   "tags": [
+    "rotate",
+    "roll"
+   ],
+   "ok": false,
+   "stage": "chat_edit",
+   "error": "LLMOutputInvalid: I couldn't map that instruction to an edit; try 'move the car left by 2 m'."
+  },
+  {
+   "id": "ev2_023",
+   "ev1_id": "ev1_088",
+   "tags": [
+    "rotate"
+   ],
+   "ops_kinds": [
+    "update"
+   ],
+   "ops_kind_match": true,
+   "latency_ms": {
+    "chat_edit.llm": 0.335,
+    "chat_edit.apply": 0.349,
+    "chat_edit.total": 1.662,
+    "chat_edit": 1.674,
+    "apply_patch": 0.324,
+    "validate": 1.338,
+    "edit_total": 3.337
+   },
+   "ok": true,
+   "stage": "done",
+   "patch_applied": true,
+   "checks_ok": true,
+   "untouched_ok": true,
+   "checks": [
+    {
+     "type": "delta",
+     "ok": true,
+     "detail": "deltas=[90.0]"
+    }
+   ],
+   "violations": [],
+   "unresolved": [],
+   "refs": {
+    "cowboy": [
+     "cowboy_1"
+    ]
+   }
+  },
+  {
+   "id": "ev2_024",
+   "ev1_id": "ev1_045",
+   "tags": [
+    "scale"
+   ],
+   "ok": false,
+   "stage": "chat_edit",
+   "error": "LLMOutputInvalid: I couldn't map that instruction to an edit; try 'move the car left by 2 m'."
+  },
+  {
+   "id": "ev2_025",
+   "ev1_id": "ev1_021",
+   "tags": [
+    "scale"
+   ],
+   "ops_kinds": [
+    "update"
+   ],
+   "ops_kind_match": true,
+   "latency_ms": {
+    "chat_edit.llm": 0.147,
+    "chat_edit.apply": 0.168,
+    "chat_edit.total": 1.122,
+    "chat_edit": 1.132,
+    "apply_patch": 0.154,
+    "validate": 0.693,
+    "edit_total": 1.98
+   },
+   "ok": true,
+   "stage": "done",
+   "patch_applied": true,
+   "checks_ok": true,
+   "untouched_ok": true,
+   "checks": [
+    {
+     "type": "size",
+     "ok": true,
+     "detail": "ratios=[1.25]"
+    }
+   ],
+   "violations": [],
+   "unresolved": [],
+   "refs": {
+    "sofa": [
+     "sofa_1"
+    ]
+   }
+  },
+  {
+   "id": "ev2_026",
+   "ev1_id": "ev1_005",
+   "tags": [
+    "scale",
+    "plural"
+   ],
+   "ops_kinds": [
+    "update"
+   ],
+   "ops_kind_match": true,
+   "latency_ms": {
+    "chat_edit.llm": 0.234,
+    "chat_edit.apply": 0.144,
+    "chat_edit.total": 1.205,
+    "chat_edit": 1.215,
+    "apply_patch": 0.129,
+    "validate": 0.462,
+    "edit_total": 1.809
+   },
+   "ok": true,
+   "stage": "done",
+   "patch_applied": true,
+   "checks_ok": true,
+   "untouched_ok": true,
+   "checks": [
+    {
+     "type": "size",
+     "ok": true,
+     "detail": "ratios=[0.8, 0.8]"
+    }
+   ],
+   "violations": [],
+   "unresolved": [],
+   "refs": {
+    "trees": [
+     "pine_tree_1",
+     "pine_tree_2"
+    ]
+   }
+  },
+  {
+   "id": "ev2_027",
+   "ev1_id": "ev1_099",
+   "tags": [
+    "scale"
+   ],
+   "ops_kinds": [
+    "update"
+   ],
+   "ops_kind_match": true,
+   "latency_ms": {
+    "chat_edit.llm": 0.119,
+    "chat_edit.apply": 0.084,
+    "chat_edit.total": 0.966,
+    "chat_edit": 0.975,
+    "apply_patch": 0.075,
+    "validate": 0.297,
+    "edit_total": 1.349
+   },
+   "ok": false,
+   "stage": "done",
+   "patch_applied": true,
+   "checks_ok": false,
+   "untouched_ok": true,
+   "checks": [
+    {
+     "type": "size",
+     "ok": false,
+     "detail": "ratios=[1.0]"
+    }
+   ],
+   "violations": [],
+   "unresolved": [],
+   "refs": {
+    "table": [
+     "table_1"
+    ]
+   }
+  },
+  {
+   "id": "ev2_028",
+   "ev1_id": "ev1_034",
+   "tags": [
+    "scale"
+   ],
+   "ok": false,
+   "stage": "chat_edit",
+   "error": "LLMOutputInvalid: I couldn't map that instruction to an edit; try 'move the car left by 2 m'."
+  },
+  {
+   "id": "ev2_029",
+   "ev1_id": "ev1_041",
+   "tags": [
+    "scale"
+   ],
+   "ops_kinds": [
+    "update"
+   ],
+   "ops_kind_match": true,
+   "latency_ms": {
+    "chat_edit.llm": 0.286,
+    "chat_edit.apply": 0.217,
+    "chat_edit.total": 1.33,
+    "chat_edit": 1.339,
+    "apply_patch": 0.197,
+    "validate": 0.804,
+    "edit_total": 2.342
+   },
+   "ok": true,
+   "stage": "done",
+   "patch_applied": true,
+   "checks_ok": true,
+   "untouched_ok": true,
+   "checks": [
+    {
+     "type": "size",
+     "ok": true,
+     "detail": "ratios=[3.0]"
+    }
+   ],
+   "violations": [],
+   "unresolved": [],
+   "refs": {
+    "boulder": [
+     "boulder_1"
+    ]
+   }
+  },
+  {
+   "id": "ev2_030",
+   "ev1_id": "ev1_063",
+   "tags": [
+    "scale"
+   ],
+   "ops_kinds": [
+    "update"
+   ],
+   "ops_kind_match": true,
+   "latency_ms": {
+    "chat_edit.llm": 0.177,
+    "chat_edit.apply": 0.1,
+    "chat_edit.total": 1.069,
+    "chat_edit": 1.079,
+    "apply_patch": 0.084,
+    "validate": 0.365,
+    "edit_total": 1.53
+   },
+   "ok": true,
+   "stage": "done",
+   "patch_applied": true,
+   "checks_ok": true,
+   "untouched_ok": true,
+   "checks": [
+    {
+     "type": "size",
+     "ok": true,
+     "detail": "ratios=[1.25]"
+    }
+   ],
+   "violations": [],
+   "unresolved": [],
+   "refs": {
+    "bird": [
+     "bird_1"
+    ]
+   }
+  },
+  {
+   "id": "ev2_031",
+   "ev1_id": "ev1_029",
+   "tags": [
+    "scale"
+   ],
+   "ok": false,
+   "stage": "chat_edit",
+   "error": "LLMOutputInvalid: I couldn't map that instruction to an edit; try 'move the car left by 2 m'."
+  },
+  {
+   "id": "ev2_032",
+   "ev1_id": "ev1_001",
+   "tags": [
+    "color"
+   ],
+   "ops_kinds": [
+    "update"
+   ],
+   "ops_kind_match": true,
+   "latency_ms": {
+    "chat_edit.llm": 0.15,
+    "chat_edit.apply": 0.209,
+    "chat_edit.total": 1.167,
+    "chat_edit": 1.177,
+    "apply_patch": 0.189,
+    "validate": 0.707,
+    "edit_total": 2.074
+   },
+   "ok": true,
+   "stage": "done",
+   "patch_applied": true,
+   "checks_ok": true,
+   "untouched_ok": true,
+   "checks": [
+    {
+     "type": "color",
+     "ok": true,
+     "detail": "families=['red']"
+    }
+   ],
+   "violations": [],
+   "unresolved": [],
+   "refs": {
+    "car": [
+     "car_1"
+    ]
+   }
+  },
+  {
+   "id": "ev2_033",
+   "ev1_id": "ev1_021",
+   "tags": [
+    "color"
+   ],
+   "ops_kinds": [
+    "update"
+   ],
+   "ops_kind_match": true,
+   "latency_ms": {
+    "chat_edit.llm": 0.139,
+    "chat_edit.apply": 0.165,
+    "chat_edit.total": 1.102,
+    "chat_edit": 1.115,
+    "apply_patch": 0.152,
+    "validate": 0.601,
+    "edit_total": 1.87
+   },
+   "ok": true,
+   "stage": "done",
+   "patch_applied": true,
+   "checks_ok": true,
+   "untouched_ok": true,
+   "checks": [
+    {
+     "type": "color",
+     "ok": true,
+     "detail": "families=['green']"
+    }
+   ],
+   "violations": [],
+   "unresolved": [],
+   "refs": {
+    "sofa": [
+     "sofa_1"
+    ]
+   }
+  },
+  {
+   "id": "ev2_034",
+   "ev1_id": "ev1_022",
+   "tags": [
+    "color",
+    "plural"
+   ],
+   "ops_kinds": [
+    "update"
+   ],
+   "ops_kind_match": true,
+   "latency_ms": {
+    "chat_edit.llm": 0.179,
+    "chat_edit.apply": 0.209,
+    "chat_edit.total": 1.203,
+    "chat_edit": 1.213,
+    "apply_patch": 0.19,
+    "validate": 0.724,
+    "edit_total": 2.129
+   },
+   "ok": true,
+   "stage": "done",
+   "patch_applied": true,
+   "checks_ok": true,
+   "untouched_ok": true,
+   "checks": [
+    {
+     "type": "color",
+     "ok": true,
+     "detail": "families=['white', 'white', 'white', 'white']"
+    }
+   ],
+   "violations": [],
+   "unresolved": [],
+   "refs": {
+    "chairs": [
+     "chair_1",
+     "chair_2",
+     "chair_3",
+     "chair_4"
+    ]
+   }
+  },
+  {
+   "id": "ev2_035",
+   "ev1_id": "ev1_066",
+   "tags": [
+    "color"
+   ],
+   "ops_kinds": [
+    "update"
+   ],
+   "ops_kind_match": true,
+   "latency_ms": {
+    "chat_edit.llm": 0.129,
+    "chat_edit.apply": 0.111,
+    "chat_edit.total": 1.025,
+    "chat_edit": 1.034,
+    "apply_patch": 0.098,
+    "validate": 0.402,
+    "edit_total": 1.534
+   },
+   "ok": true,
+   "stage": "done",
+   "patch_applied": true,
+   "checks_ok": true,
+   "untouched_ok": true,
+   "checks": [
+    {
+     "type": "color",
+     "ok": true,
+     "detail": "families=['blue']"
+    }
+   ],
+   "violations": [],
+   "unresolved": [],
+   "refs": {
+    "car": [
+     "car_1"
+    ]
+   }
+  },
+  {
+   "id": "ev2_036",
+   "ev1_id": "ev1_027",
+   "tags": [
+    "color",
+    "lighting"
+   ],
+   "ops_kinds": [
+    "update"
+   ],
+   "ops_kind_match": true,
+   "latency_ms": {
+    "chat_edit.llm": 0.291,
+    "chat_edit.apply": 0.215,
+    "chat_edit.total": 1.341,
+    "chat_edit": 1.35,
+    "apply_patch": 0.195,
+    "validate": 0.83,
+    "edit_total": 2.376
+   },
+   "ok": true,
+   "stage": "done",
+   "patch_applied": true,
+   "checks_ok": true,
+   "untouched_ok": true,
+   "checks": [
+    {
+     "type": "color",
+     "ok": true,
+     "detail": "families=['pink']"
+    }
+   ],
+   "violations": [],
+   "unresolved": [],
+   "refs": {
+    "neon": [
+     "neon_sign_1"
+    ]
+   }
+  },
+  {
+   "id": "ev2_037",
+   "ev1_id": "ev1_031",
+   "tags": [
+    "color"
+   ],
+   "ops_kinds": [
+    "update"
+   ],
+   "ops_kind_match": true,
+   "latency_ms": {
+    "chat_edit.llm": 0.105,
+    "chat_edit.apply": 0.106,
+    "chat_edit.total": 0.983,
+    "chat_edit": 0.992,
+    "apply_patch": 0.094,
+    "validate": 0.396,
+    "edit_total": 1.484
+   },
+   "ok": true,
+   "stage": "done",
+   "patch_applied": true,
+   "checks_ok": true,
+   "untouched_ok": true,
+   "checks": [
+    {
+     "type": "color",
+     "ok": true,
+     "detail": "families=['black']"
+    }
+   ],
+   "violations": [],
+   "unresolved": [],
+   "refs": {
+    "cabinet": [
+     "cabinet_1"
+    ]
+   }
+  },
+  {
+   "id": "ev2_038",
+   "ev1_id": "ev1_039",
+   "tags": [
+    "color"
+   ],
+   "ops_kinds": [
+    "update"
+   ],
+   "ops_kind_match": true,
+   "latency_ms": {
+    "chat_edit.llm": 0.185,
+    "chat_edit.apply": 0.097,
+    "chat_edit.total": 1.062,
+    "chat_edit": 1.071,
+    "apply_patch": 0.086,
+    "validate": 0.364,
+    "edit_total": 1.522
+   },
+   "ok": true,
+   "stage": "done",
+   "patch_applied": true,
+   "checks_ok": true,
+   "untouched_ok": true,
+   "checks": [
+    {
+     "type": "color",
+     "ok": true,
+     "detail": "families=['yellow']"
+    }
+   ],
+   "violations": [],
+   "unresolved": [],
+   "refs": {
+    "door": [
+     "door_1"
+    ]
+   }
+  },
+  {
+   "id": "ev2_039",
+   "ev1_id": "ev1_014",
+   "tags": [
+    "color"
+   ],
+   "ops_kinds": [
+    "update"
+   ],
+   "ops_kind_match": true,
+   "latency_ms": {
+    "chat_edit.llm": 0.204,
+    "chat_edit.apply": 0.111,
+    "chat_edit.total": 1.149,
+    "chat_edit": 1.158,
+    "apply_patch": 0.095,
+    "validate": 0.404,
+    "edit_total": 1.659
+   },
+   "ok": true,
+   "stage": "done",
+   "patch_applied": true,
+   "checks_ok": true,
+   "untouched_ok": true,
+   "checks": [
+    {
+     "type": "color",
+     "ok": true,
+     "detail": "families=['brown']"
+    }
+   ],
+   "violations": [],
+   "unresolved": [],
+   "refs": {
+    "fence": [
+     "fence_1"
+    ]
+   }
+  },
+  {
+   "id": "ev2_040",
+   "ev1_id": "ev1_083",
+   "tags": [
+    "color"
+   ],
+   "ops_kinds": [
+    "update"
+   ],
+   "ops_kind_match": true,
+   "latency_ms": {
+    "chat_edit.llm": 0.171,
+    "chat_edit.apply": 0.098,
+    "chat_edit.total": 1.09,
+    "chat_edit": 1.102,
+    "apply_patch": 0.103,
+    "validate": 0.358,
+    "edit_total": 1.565
+   },
+   "ok": true,
+   "stage": "done",
+   "patch_applied": true,
+   "checks_ok": true,
+   "untouched_ok": true,
+   "checks": [
+    {
+     "type": "color",
+     "ok": true,
+     "detail": "families=['orange']"
+    }
+   ],
+   "violations": [],
+   "unresolved": [],
+   "refs": {
+    "bus": [
+     "school_bus_1"
+    ]
+   }
+  },
+  {
+   "id": "ev2_041",
+   "ev1_id": "ev1_057",
+   "tags": [
+    "color"
+   ],
+   "ops_kinds": [
+    "update"
+   ],
+   "ops_kind_match": true,
+   "latency_ms": {
+    "chat_edit.llm": 0.286,
+    "chat_edit.apply": 0.213,
+    "chat_edit.total": 1.33,
+    "chat_edit": 1.34,
+    "apply_patch": 0.196,
+    "validate": 0.817,
+    "edit_total": 2.354
+   },
+   "ok": true,
+   "stage": "done",
+   "patch_applied": true,
+   "checks_ok": true,
+   "untouched_ok": true,
+   "checks": [
+    {
+     "type": "color",
+     "ok": true,
+     "detail": "families=['purple', 'purple']"
+    }
+   ],
+   "violations": [],
+   "unresolved": [],
+   "refs": {
+    "person": [
+     "person_1",
+     "person_2"
+    ]
+   }
+  },
+  {
+   "id": "ev2_042",
+   "ev1_id": "ev1_001",
+   "tags": [
+    "add"
+   ],
+   "ops_kinds": [
+    "add"
+   ],
+   "ops_kind_match": true,
+   "latency_ms": {
+    "chat_edit.llm": 0.262,
+    "chat_edit.apply": 0.219,
+    "chat_edit.total": 1.312,
+    "chat_edit": 1.343,
+    "apply_patch": 0.198,
+    "validate": 5.111,
+    "edit_total": 6.653
+   },
+   "ok": true,
+   "stage": "done",
+   "patch_applied": true,
+   "checks_ok": true,
+   "untouched_ok": true,
+   "checks": [
+    {
+     "type": "count_delta",
+     "ok": true,
+     "detail": "count 0 -> 1"
+    },
+    {
+     "type": "near",
+     "ok": true,
+     "detail": "values=[1.777]"
+    }
+   ],
+   "violations": [],
+   "unresolved": [],
+   "refs": {
+    "barrel": [
+     "barrel_1"
+    ],
+    "car": [
+     "car_1"
+    ]
+   }
+  },
+  {
+   "id": "ev2_043",
+   "ev1_id": "ev1_021",
+   "tags": [
+    "add"
+   ],
+   "ops_kinds": [
+    "add"
+   ],
+   "ops_kind_match": true,
+   "latency_ms": {
+    "chat_edit.llm": 0.223,
+    "chat_edit.apply": 0.184,
+    "chat_edit.total": 1.211,
+    "chat_edit": 1.221,
+    "apply_patch": 0.159,
+    "validate": 0.704,
+    "edit_total": 2.085
+   },
+   "ok": true,
+   "stage": "done",
+   "patch_applied": true,
+   "checks_ok": true,
+   "untouched_ok": true,
+   "checks": [
+    {
+     "type": "count_delta",
+     "ok": true,
+     "detail": "count 1 -> 2"
+    }
+   ],
+   "violations": [],
+   "unresolved": [],
+   "refs": {
+    "plant": [
+     "potted_plant_1"
+    ]
+   }
+  },
+  {
+   "id": "ev2_044",
+   "ev1_id": "ev1_002",
+   "tags": [
+    "add"
+   ],
+   "ops_kinds": [
+    "add"
+   ],
+   "ops_kind_match": true,
+   "latency_ms": {
+    "chat_edit.llm": 0.193,
+    "chat_edit.apply": 0.107,
+    "chat_edit.total": 1.067,
+    "chat_edit": 1.076,
+    "apply_patch": 0.094,
+    "validate": 0.4,
+    "edit_total": 1.571
+   },
+   "ok": true,
+   "stage": "done",
+   "patch_applied": true,
+   "checks_ok": true,
+   "untouched_ok": true,
+   "checks": [
+    {
+     "type": "count_delta",
+     "ok": true,
+     "detail": "count 1 -> 2"
+    }
+   ],
+   "violations": [],
+   "unresolved": [],
+   "refs": {
+    "car2": [
+     "car_1"
+    ]
+   }
+  },
+  {
+   "id": "ev2_045",
+   "ev1_id": "ev1_056",
+   "tags": [
+    "add"
+   ],
+   "ops_kinds": [
+    "add"
+   ],
+   "ops_kind_match": true,
+   "latency_ms": {
+    "chat_edit.llm": 0.211,
+    "chat_edit.apply": 0.134,
+    "chat_edit.total": 1.13,
+    "chat_edit": 1.139,
+    "apply_patch": 0.119,
+    "validate": 0.55,
+    "edit_total": 1.81
+   },
+   "ok": true,
+   "stage": "done",
+   "patch_applied": true,
+   "checks_ok": true,
+   "untouched_ok": true,
+   "checks": [
+    {
+     "type": "count_delta",
+     "ok": true,
+     "detail": "count 0 -> 1"
+    }
+   ],
+   "violations": [],
+   "unresolved": [],
+   "refs": {
+    "bench": [
+     "bench_1"
+    ]
+   }
+  },
+  {
+   "id": "ev2_046",
+   "ev1_id": "ev1_022",
+   "tags": [
+    "add",
+    "plural"
+   ],
+   "ops_kinds": [
+    "add"
+   ],
+   "ops_kind_match": true,
+   "latency_ms": {
+    "chat_edit.llm": 0.33,
+    "chat_edit.apply": 0.211,
+    "chat_edit.total": 1.355,
+    "chat_edit": 1.365,
+    "apply_patch": 0.192,
+    "validate": 0.897,
+    "edit_total": 2.455
+   },
+   "ok": true,
+   "stage": "done",
+   "patch_applied": true,
+   "checks_ok": true,
+   "untouched_ok": true,
+   "checks": [
+    {
+     "type": "count_delta",
+     "ok": true,
+     "detail": "count 4 -> 6"
+    }
+   ],
+   "violations": [],
+   "unresolved": [],
+   "refs": {
+    "chairs": [
+     "chair_5",
+     "chair_6"
+    ]
+   }
+  },
+  {
+   "id": "ev2_047",
+   "ev1_id": "ev1_041",
+   "tags": [
+    "add",
+    "animals"
+   ],
+   "ops_kinds": [
+    "add"
+   ],
+   "ops_kind_match": true,
+   "latency_ms": {
+    "chat_edit.llm": 0.238,
+    "chat_edit.apply": 0.226,
+    "chat_edit.total": 1.306,
+    "chat_edit": 1.314,
+    "apply_patch": 0.207,
+    "validate": 0.86,
+    "edit_total": 2.383
+   },
+   "ok": true,
+   "stage": "done",
+   "patch_applied": true,
+   "checks_ok": true,
+   "untouched_ok": true,
+   "checks": [
+    {
+     "type": "count_delta",
+     "ok": true,
+     "detail": "count 0 -> 1"
+    },
+    {
+     "type": "near",
+     "ok": true,
+     "detail": "values=[1.351]"
+    }
+   ],
+   "violations": [],
+   "unresolved": [],
+   "refs": {
+    "dog": [
+     "dog_1"
+    ],
+    "boulder": [
+     "boulder_1"
+    ]
+   }
+  },
+  {
+   "id": "ev2_048",
+   "ev1_id": "ev1_099",
+   "tags": [
+    "add",
+    "support"
+   ],
+   "ops_kinds": [
+    "add"
+   ],
+   "ops_kind_match": true,
+   "latency_ms": {
+    "chat_edit.llm": 0.141,
+    "chat_edit.apply": 0.094,
+    "chat_edit.total": 1.013,
+    "chat_edit": 1.021,
+    "apply_patch": 0.084,
+    "validate": 0.365,
+    "edit_total": 1.472
+   },
+   "ok": true,
+   "stage": "done",
+   "patch_applied": true,
+   "checks_ok": true,
+   "untouched_ok": true,
+   "checks": [
+    {
+     "type": "count_delta",
+     "ok": true,
+     "detail": "count 0 -> 1"
+    },
+    {
+     "type": "support",
+     "ok": true,
+     "detail": "on=['table_1']"
+    }
+   ],
+   "violations": [],
+   "unresolved": [],
+   "refs": {
+    "bottle": [
+     "wine_bottle_1"
+    ],
+    "table": [
+     "table_1"
+    ]
+   }
+  },
+  {
+   "id": "ev2_049",
+   "ev1_id": "ev1_045",
+   "tags": [
+    "add",
+    "people"
+   ],
+   "ops_kinds": [
+    "add"
+   ],
+   "ops_kind_match": true,
+   "latency_ms": {
+    "chat_edit.llm": 0.22,
+    "chat_edit.apply": 0.104,
+    "chat_edit.total": 1.089,
+    "chat_edit": 1.101,
+    "apply_patch": 0.104,
+    "validate": 0.443,
+    "edit_total": 1.65
+   },
+   "ok": true,
+   "stage": "done",
+   "patch_applied": true,
+   "checks_ok": true,
+   "untouched_ok": true,
+   "checks": [
+    {
+     "type": "count_delta",
+     "ok": true,
+     "detail": "count 0 -> 1"
+    },
+    {
+     "type": "near",
+     "ok": true,
+     "detail": "values=[3.023]"
+    }
+   ],
+   "violations": [],
+   "unresolved": [],
+   "refs": {
+    "person": [
+     "person_1"
+    ],
+    "tree": [
+     "oak_tree_1"
+    ]
+   }
+  },
+  {
+   "id": "ev2_050",
+   "ev1_id": "ev1_030",
+   "tags": [
+    "add",
+    "lighting"
+   ],
+   "ops_kinds": [
+    "add"
+   ],
+   "ops_kind_match": true,
+   "latency_ms": {
+    "chat_edit.llm": 0.313,
+    "chat_edit.apply": 0.267,
+    "chat_edit.total": 1.45,
+    "chat_edit": 1.46,
+    "apply_patch": 0.217,
+    "validate": 1.03,
+    "edit_total": 2.708
+   },
+   "ok": true,
+   "stage": "done",
+   "patch_applied": true,
+   "checks_ok": true,
+   "untouched_ok": true,
+   "checks": [
+    {
+     "type": "count_delta",
+     "ok": true,
+     "detail": "count 0 -> 1"
+    }
+   ],
+   "violations": [],
+   "unresolved": [],
+   "refs": {
+    "lamp": [
+     "floor_lamp_1"
+    ]
+   }
+  },
+  {
+   "id": "ev2_051",
+   "ev1_id": "ev1_066",
+   "tags": [
+    "add",
+    "plural"
+   ],
+   "ops_kinds": [
+    "add"
+   ],
+   "ops_kind_match": true,
+   "latency_ms": {
+    "chat_edit.llm": 0.227,
+    "chat_edit.apply": 0.12,
+    "chat_edit.total": 1.157,
+    "chat_edit": 1.166,
+    "apply_patch": 0.106,
+    "validate": 0.451,
+    "edit_total": 1.725
+   },
+   "ok": false,
+   "stage": "done",
+   "patch_applied": true,
+   "checks_ok": false,
+   "untouched_ok": true,
+   "checks": [
+    {
+     "type": "count_delta",
+     "ok": false,
+     "detail": "count 2 -> 3"
+    }
+   ],
+   "violations": [],
+   "unresolved": [],
+   "refs": {
+    "lamps": [
+     "streetlamp_3"
+    ]
+   }
+  },
+  {
+   "id": "ev2_052",
+   "ev1_id": "ev1_013",
+   "tags": [
+    "add",
+    "vehicle"
+   ],
+   "ops_kinds": [
+    "add"
+   ],
+   "ops_kind_match": true,
+   "latency_ms": {
+    "chat_edit.llm": 0.273,
+    "chat_edit.apply": 0.134,
+    "chat_edit.total": 1.202,
+    "chat_edit": 1.212,
+    "apply_patch": 0.12,
+    "validate": 0.516,
+    "edit_total": 1.849
+   },
+   "ok": true,
+   "stage": "done",
+   "patch_applied": true,
+   "checks_ok": true,
+   "untouched_ok": true,
+   "checks": [
+    {
+     "type": "count_delta",
+     "ok": true,
+     "detail": "count 0 -> 1"
+    }
+   ],
+   "violations": [],
+   "unresolved": [],
+   "refs": {
+    "bike": [
+     "bicycle_1"
+    ]
+   }
+  },
+  {
+   "id": "ev2_053",
+   "ev1_id": "ev1_070",
+   "tags": [
+    "add"
+   ],
+   "ops_kinds": [
+    "add"
+   ],
+   "ops_kind_match": true,
+   "latency_ms": {
+    "chat_edit.llm": 0.18,
+    "chat_edit.apply": 0.112,
+    "chat_edit.total": 1.106,
+    "chat_edit": 1.115,
+    "apply_patch": 0.098,
+    "validate": 0.526,
+    "edit_total": 1.741
+   },
+   "ok": true,
+   "stage": "done",
+   "patch_applied": true,
+   "checks_ok": true,
+   "untouched_ok": true,
+   "checks": [
+    {
+     "type": "count_delta",
+     "ok": true,
+     "detail": "count 0 -> 1"
+    }
+   ],
+   "violations": [],
+   "unresolved": [],
+   "refs": {
+    "table": [
+     "table_1"
+    ]
+   }
+  },
+  {
+   "id": "ev2_054",
+   "ev1_id": "ev1_001",
+   "tags": [
+    "remove"
+   ],
+   "ops_kinds": [
+    "remove"
+   ],
+   "ops_kind_match": true,
+   "latency_ms": {
+    "chat_edit.llm": 0.18,
+    "chat_edit.apply": 0.23,
+    "chat_edit.total": 1.258,
+    "chat_edit": 1.279,
+    "apply_patch": 0.234,
+    "validate": 0.597,
+    "edit_total": 2.111
+   },
+   "ok": false,
+   "stage": "done",
+   "patch_applied": true,
+   "checks_ok": false,
+   "untouched_ok": true,
+   "checks": [
+    {
+     "type": "count_delta",
+     "ok": false,
+     "detail": "count 2 -> 0"
+    }
+   ],
+   "violations": [],
+   "unresolved": [],
+   "refs": {
+    "lamp": [
+     "streetlamp_1",
+     "streetlamp_2"
+    ]
+   }
+  },
+  {
+   "id": "ev2_055",
+   "ev1_id": "ev1_022",
+   "tags": [
+    "remove"
+   ],
+   "ops_kinds": [
+    "remove"
+   ],
+   "ops_kind_match": true,
+   "latency_ms": {
+    "chat_edit.llm": 0.129,
+    "chat_edit.apply": 0.194,
+    "chat_edit.total": 1.163,
+    "chat_edit": 1.172,
+    "apply_patch": 0.178,
+    "validate": 0.615,
+    "edit_total": 1.966
+   },
+   "ok": true,
+   "stage": "done",
+   "patch_applied": true,
+   "checks_ok": true,
+   "untouched_ok": true,
+   "checks": [
+    {
+     "type": "absent",
+     "ok": true,
+     "detail": "gone=[True, False]"
+    },
+    {
+     "type": "count_delta",
+     "ok": true,
+     "detail": "count 2 -> 1"
+    }
+   ],
+   "violations": [],
+   "unresolved": [],
+   "refs": {
+    "cabinet": [
+     "cabinet_1",
+     "fridge_1"
+    ]
+   }
+  },
+  {
+   "id": "ev2_056",
+   "ev1_id": "ev1_027",
+   "tags": [
+    "remove",
+    "lighting"
+   ],
+   "ops_kinds": [
+    "remove"
+   ],
+   "ops_kind_match": true,
+   "latency_ms": {
+    "chat_edit.llm": 0.149,
+    "chat_edit.apply": 0.239,
+    "chat_edit.total": 1.216,
+    "chat_edit": 1.225,
+    "apply_patch": 0.215,
+    "validate": 0.799,
+    "edit_total": 2.24
+   },
+   "ok": true,
+   "stage": "done",
+   "patch_applied": true,
+   "checks_ok": true,
+   "untouched_ok": true,
+   "checks": [
+    {
+     "type": "absent",
+     "ok": true,
+     "detail": "gone=[True]"
+    }
+   ],
+   "violations": [],
+   "unresolved": [],
+   "refs": {
+    "neon": [
+     "neon_sign_1"
+    ]
+   }
+  },
+  {
+   "id": "ev2_057",
+   "ev1_id": "ev1_011",
+   "tags": [
+    "remove",
+    "plural"
+   ],
+   "ok": false,
+   "stage": "chat_edit",
+   "error": "LLMOutputInvalid: I couldn't map that instruction to an edit; try 'move the car left by 2 m'."
+  },
+  {
+   "id": "ev2_058",
+   "ev1_id": "ev1_038",
+   "tags": [
+    "remove"
+   ],
+   "ops_kinds": [
+    "apply_preset",
+    "remove",
+    "update"
+   ],
+   "ops_kind_match": true,
+   "latency_ms": {
+    "chat_edit.llm": 0.189,
+    "chat_edit.apply": 0.256,
+    "chat_edit.total": 1.297,
+    "chat_edit": 1.318,
+    "apply_patch": 0.215,
+    "validate": 0.408,
+    "edit_total": 1.943
+   },
+   "ok": false,
+   "stage": "done",
+   "patch_applied": true,
+   "checks_ok": false,
+   "untouched_ok": false,
+   "checks": [
+    {
+     "type": "count_delta",
+     "ok": false,
+     "detail": "count 1 -> 1"
+    }
+   ],
+   "violations": [
+    "object 'desk_1' was removed",
+    "object 'laptop_1' changed ['position', 'support', 'supported_by']",
+    "shot 'shot_1' changed ['focus_target', 'keyframes']"
+   ],
+   "unresolved": [],
+   "refs": {
+    "mug": [
+     "mug_1"
+    ]
+   }
+  },
+  {
+   "id": "ev2_059",
+   "ev1_id": "ev1_060",
+   "tags": [
+    "remove",
+    "vehicle"
+   ],
+   "ops_kinds": [
+    "apply_preset",
+    "remove",
+    "update"
+   ],
+   "ops_kind_match": true,
+   "latency_ms": {
+    "chat_edit.llm": 0.251,
+    "chat_edit.apply": 0.282,
+    "chat_edit.total": 1.364,
+    "chat_edit": 1.374,
+    "apply_patch": 0.252,
+    "validate": 0.618,
+    "edit_total": 2.246
+   },
+   "ok": true,
+   "stage": "done",
+   "patch_applied": true,
+   "checks_ok": true,
+   "untouched_ok": true,
+   "checks": [
+    {
+     "type": "absent",
+     "ok": true,
+     "detail": "gone=[True]"
+    }
+   ],
+   "violations": [],
+   "unresolved": [],
+   "refs": {
+    "bus": [
+     "bus_1"
+    ]
+   }
+  },
+  {
+   "id": "ev2_060",
+   "ev1_id": "ev1_044",
+   "tags": [
+    "remove"
+   ],
+   "ops_kinds": [
+    "remove"
+   ],
+   "ops_kind_match": true,
+   "latency_ms": {
+    "chat_edit.llm": 0.199,
+    "chat_edit.apply": 0.192,
+    "chat_edit.total": 1.206,
+    "chat_edit": 1.216,
+    "apply_patch": 0.195,
+    "validate": 0.601,
+    "edit_total": 2.013
+   },
+   "ok": true,
+   "stage": "done",
+   "patch_applied": true,
+   "checks_ok": true,
+   "untouched_ok": true,
+   "checks": [
+    {
+     "type": "count_delta",
+     "ok": true,
+     "detail": "count 1 -> 0"
+    }
+   ],
+   "violations": [],
+   "unresolved": [],
+   "refs": {
+    "bench": [
+     "bench_1"
+    ]
+   }
+  },
+  {
+   "id": "ev2_061",
+   "ev1_id": "ev1_053",
+   "tags": [
+    "remove",
+    "plural"
+   ],
+   "ops_kinds": [
+    "remove"
+   ],
+   "ops_kind_match": true,
+   "latency_ms": {
+    "chat_edit.llm": 0.156,
+    "chat_edit.apply": 0.154,
+    "chat_edit.total": 1.108,
+    "chat_edit": 1.118,
+    "apply_patch": 0.14,
+    "validate": 0.307,
+    "edit_total": 1.567
+   },
+   "ok": true,
+   "stage": "done",
+   "patch_applied": true,
+   "checks_ok": true,
+   "untouched_ok": true,
+   "checks": [
+    {
+     "type": "count",
+     "ok": true,
+     "detail": "count=0"
+    }
+   ],
+   "violations": [],
+   "unresolved": [],
+   "refs": {
+    "rocks": [
+     "rock_1",
+     "rock_2",
+     "rock_3"
+    ]
+   }
+  },
+  {
+   "id": "ev2_062",
+   "ev1_id": "ev1_070",
+   "tags": [
+    "duplicate"
+   ],
+   "ops_kinds": [
+    "add"
+   ],
+   "ops_kind_match": true,
+   "latency_ms": {
+    "chat_edit.llm": 0.236,
+    "chat_edit.apply": 0.13,
+    "chat_edit.total": 1.153,
+    "chat_edit": 1.163,
+    "apply_patch": 0.113,
+    "validate": 0.55,
+    "edit_total": 1.827
+   },
+   "ok": false,
+   "stage": "done",
+   "patch_applied": true,
+   "checks_ok": false,
+   "untouched_ok": true,
+   "checks": [
+    {
+     "type": "count_delta",
+     "ok": false,
+     "detail": "count 1 -> 3"
+    },
+    {
+     "type": "near",
+     "ok": true,
+     "detail": "values=[0.9, 1.8]"
+    },
+    {
+     "type": "same_dims",
+     "ok": true,
+     "detail": "values=[]"
+    }
+   ],
+   "violations": [],
+   "unresolved": [],
+   "refs": {
+    "chair_new": [
+     "chair_2",
+     "chair_3"
+    ],
+    "chair": [
+     "chair_1"
+    ]
+   }
+  },
+  {
+   "id": "ev2_063",
+   "ev1_id": "ev1_041",
+   "tags": [
+    "duplicate"
+   ],
+   "ops_kinds": [
+    "add"
+   ],
+   "ops_kind_match": true,
+   "latency_ms": {
+    "chat_edit.llm": 0.202,
+    "chat_edit.apply": 0.23,
+    "chat_edit.total": 1.256,
+    "chat_edit": 1.266,
+    "apply_patch": 0.204,
+    "validate": 0.86,
+    "edit_total": 2.332
+   },
+   "ok": true,
+   "stage": "done",
+   "patch_applied": true,
+   "checks_ok": true,
+   "untouched_ok": true,
+   "checks": [
+    {
+     "type": "count_delta",
+     "ok": true,
+     "detail": "count 1 -> 2"
+    },
+    {
+     "type": "same_dims",
+     "ok": true,
+     "detail": "values=[]"
+    }
+   ],
+   "violations": [],
+   "unresolved": [],
+   "refs": {
+    "boulder_new": [
+     "boulder_2"
+    ],
+    "boulder": [
+     "boulder_1"
+    ]
+   }
+  },
+  {
+   "id": "ev2_064",
+   "ev1_id": "ev1_034",
+   "tags": [
+    "duplicate",
+    "relation"
+   ],
+   "ops_kinds": [
+    "add"
+   ],
+   "ops_kind_match": true,
+   "latency_ms": {
+    "chat_edit.llm": 0.214,
+    "chat_edit.apply": 0.111,
+    "chat_edit.total": 1.105,
+    "chat_edit": 1.114,
+    "apply_patch": 0.097,
+    "validate": 0.408,
+    "edit_total": 1.62
+   },
+   "ok": true,
+   "stage": "done",
+   "patch_applied": true,
+   "checks_ok": true,
+   "untouched_ok": true,
+   "checks": [
+    {
+     "type": "count_delta",
+     "ok": true,
+     "detail": "count 1 -> 2"
+    },
+    {
+     "type": "relative",
+     "ok": true,
+     "detail": "values=[1.0]"
+    }
+   ],
+   "violations": [],
+   "unresolved": [],
+   "refs": {
+    "barrel_new": [
+     "barrel_2"
+    ],
+    "barrel": [
+     "barrel_1"
+    ]
+   }
+  },
+  {
+   "id": "ev2_065",
+   "ev1_id": "ev1_021",
+   "tags": [
+    "duplicate"
+   ],
+   "ops_kinds": [
+    "add"
+   ],
+   "ops_kind_match": true,
+   "latency_ms": {
+    "chat_edit.llm": 0.217,
+    "chat_edit.apply": 0.174,
+    "chat_edit.total": 1.198,
+    "chat_edit": 1.207,
+    "apply_patch": 0.16,
+    "validate": 0.7,
+    "edit_total": 2.068
+   },
+   "ok": true,
+   "stage": "done",
+   "patch_applied": true,
+   "checks_ok": true,
+   "untouched_ok": true,
+   "checks": [
+    {
+     "type": "count_delta",
+     "ok": true,
+     "detail": "count 1 -> 2"
+    }
+   ],
+   "violations": [],
+   "unresolved": [],
+   "refs": {
+    "lamp_new": [
+     "floor_lamp_2"
+    ]
+   }
+  },
+  {
+   "id": "ev2_066",
+   "ev1_id": "ev1_081",
+   "tags": [
+    "duplicate",
+    "vehicle"
+   ],
+   "ops_kinds": [
+    "add"
+   ],
+   "ops_kind_match": true,
+   "latency_ms": {
+    "chat_edit.llm": 0.202,
+    "chat_edit.apply": 0.091,
+    "chat_edit.total": 1.072,
+    "chat_edit": 1.081,
+    "apply_patch": 0.078,
+    "validate": 0.363,
+    "edit_total": 1.524
+   },
+   "ok": true,
+   "stage": "done",
+   "patch_applied": true,
+   "checks_ok": true,
+   "untouched_ok": true,
+   "checks": [
+    {
+     "type": "count_delta",
+     "ok": true,
+     "detail": "count 1 -> 2"
+    },
+    {
+     "type": "same_dims",
+     "ok": true,
+     "detail": "values=[]"
+    }
+   ],
+   "violations": [],
+   "unresolved": [],
+   "refs": {
+    "plane_new": [
+     "airplane_2"
+    ],
+    "plane": [
+     "airplane_1"
+    ]
+   }
+  },
+  {
+   "id": "ev2_067",
+   "ev1_id": "ev1_001",
+   "tags": [
+    "environment",
+    "weather"
+   ],
+   "ops_kinds": [
+    "set_environment",
+    "update"
+   ],
+   "ops_kind_match": true,
+   "latency_ms": {
+    "chat_edit.llm": 0.118,
+    "chat_edit.apply": 0.231,
+    "chat_edit.total": 1.168,
+    "chat_edit": 1.186,
+    "apply_patch": 0.203,
+    "validate": 0.703,
+    "edit_total": 2.093
+   },
+   "ok": true,
+   "stage": "done",
+   "patch_applied": true,
+   "checks_ok": true,
+   "untouched_ok": true,
+   "checks": [
+    {
+     "type": "env",
+     "ok": true,
+     "detail": "weather=fog"
+    }
+   ],
+   "violations": [],
+   "unresolved": [],
+   "refs": {}
+  },
+  {
+   "id": "ev2_068",
+   "ev1_id": "ev1_021",
+   "tags": [
+    "environment",
+    "lighting"
+   ],
+   "ops_kinds": [
+    "set_environment",
+    "update"
+   ],
+   "ops_kind_match": true,
+   "latency_ms": {
+    "chat_edit.llm": 0.111,
+    "chat_edit.apply": 0.181,
+    "chat_edit.total": 1.118,
+    "chat_edit": 1.127,
+    "apply_patch": 0.164,
+    "validate": 0.565,
+    "edit_total": 1.857
+   },
+   "ok": true,
+   "stage": "done",
+   "patch_applied": true,
+   "checks_ok": true,
+   "untouched_ok": true,
+   "checks": [
+    {
+     "type": "env",
+     "ok": true,
+     "detail": "time_of_day=night"
+    }
+   ],
+   "violations": [],
+   "unresolved": [],
+   "refs": {}
+  },
+  {
+   "id": "ev2_069",
+   "ev1_id": "ev1_045",
+   "tags": [
+    "environment",
+    "weather"
+   ],
+   "ops_kinds": [
+    "set_environment",
+    "update"
+   ],
+   "ops_kind_match": true,
+   "latency_ms": {
+    "chat_edit.llm": 0.083,
+    "chat_edit.apply": 0.106,
+    "chat_edit.total": 0.965,
+    "chat_edit": 0.974,
+    "apply_patch": 0.094,
+    "validate": 0.391,
+    "edit_total": 1.461
+   },
+   "ok": true,
+   "stage": "done",
+   "patch_applied": true,
+   "checks_ok": true,
+   "untouched_ok": true,
+   "checks": [
+    {
+     "type": "env",
+     "ok": true,
+     "detail": "weather=snow"
+    }
+   ],
+   "violations": [],
+   "unresolved": [],
+   "refs": {}
+  },
+  {
+   "id": "ev2_070",
+   "ev1_id": "ev1_013",
+   "tags": [
+    "environment",
+    "weather",
+    "lighting"
+   ],
+   "ops_kinds": [
+    "set_environment",
+    "update"
+   ],
+   "ops_kind_match": true,
+   "latency_ms": {
+    "chat_edit.llm": 0.104,
+    "chat_edit.apply": 0.138,
+    "chat_edit.total": 1.069,
+    "chat_edit": 1.078,
+    "apply_patch": 0.125,
+    "validate": 0.45,
+    "edit_total": 1.654
+   },
+   "ok": true,
+   "stage": "done",
+   "patch_applied": true,
+   "checks_ok": true,
+   "untouched_ok": true,
+   "checks": [
+    {
+     "type": "env",
+     "ok": true,
+     "detail": "weather=clear"
+    },
+    {
+     "type": "env",
+     "ok": true,
+     "detail": "time_of_day=day"
+    }
+   ],
+   "violations": [],
+   "unresolved": [],
+   "refs": {}
+  },
+  {
+   "id": "ev2_071",
+   "ev1_id": "ev1_042",
+   "tags": [
+    "environment",
+    "lighting"
+   ],
+   "ops_kinds": [
+    "set_environment",
+    "update"
+   ],
+   "ops_kind_match": true,
+   "latency_ms": {
+    "chat_edit.llm": 0.106,
+    "chat_edit.apply": 0.16,
+    "chat_edit.total": 1.053,
+    "chat_edit": 1.062,
+    "apply_patch": 0.148,
+    "validate": 0.644,
+    "edit_total": 1.855
+   },
+   "ok": true,
+   "stage": "done",
+   "patch_applied": true,
+   "checks_ok": true,
+   "untouched_ok": true,
+   "checks": [
+    {
+     "type": "env",
+     "ok": true,
+     "detail": "time_of_day=dawn"
+    }
+   ],
+   "violations": [],
+   "unresolved": [],
+   "refs": {}
+  },
+  {
+   "id": "ev2_072",
+   "ev1_id": "ev1_002",
+   "tags": [
+    "environment",
+    "weather"
+   ],
+   "ops_kinds": [
+    "set_environment",
+    "update"
+   ],
+   "ops_kind_match": true,
+   "latency_ms": {
+    "chat_edit.llm": 0.083,
+    "chat_edit.apply": 0.112,
+    "chat_edit.total": 0.968,
+    "chat_edit": 0.977,
+    "apply_patch": 0.102,
+    "validate": 0.359,
+    "edit_total": 1.44
+   },
+   "ok": true,
+   "stage": "done",
+   "patch_applied": true,
+   "checks_ok": true,
+   "untouched_ok": true,
+   "checks": [
+    {
+     "type": "env",
+     "ok": true,
+     "detail": "weather=rain"
+    }
+   ],
+   "violations": [],
+   "unresolved": [],
+   "refs": {}
+  },
+  {
+   "id": "ev2_073",
+   "ev1_id": "ev1_066",
+   "tags": [
+    "environment",
+    "lighting"
+   ],
+   "ops_kinds": [
+    "set_environment",
+    "update"
+   ],
+   "ops_kind_match": true,
+   "latency_ms": {
+    "chat_edit.llm": 0.093,
+    "chat_edit.apply": 0.121,
+    "chat_edit.total": 0.983,
+    "chat_edit": 0.991,
+    "apply_patch": 0.109,
+    "validate": 0.455,
+    "edit_total": 1.557
+   },
+   "ok": true,
+   "stage": "done",
+   "patch_applied": true,
+   "checks_ok": true,
+   "untouched_ok": true,
+   "checks": [
+    {
+     "type": "env",
+     "ok": true,
+     "detail": "time_of_day=golden_hour"
+    }
+   ],
+   "violations": [],
+   "unresolved": [],
+   "refs": {}
+  },
+  {
+   "id": "ev2_074",
+   "ev1_id": "ev1_048",
+   "tags": [
+    "environment",
+    "weather"
+   ],
+   "ops_kinds": [
+    "set_environment",
+    "update"
+   ],
+   "ops_kind_match": true,
+   "latency_ms": {
+    "chat_edit.llm": 0.096,
+    "chat_edit.apply": 0.147,
+    "chat_edit.total": 1.025,
+    "chat_edit": 1.035,
+    "apply_patch": 0.135,
+    "validate": 0.496,
+    "edit_total": 1.667
+   },
+   "ok": true,
+   "stage": "done",
+   "patch_applied": true,
+   "checks_ok": true,
+   "untouched_ok": true,
+   "checks": [
+    {
+     "type": "env",
+     "ok": true,
+     "detail": "weather=overcast"
+    }
+   ],
+   "violations": [],
+   "unresolved": [],
+   "refs": {}
+  },
+  {
+   "id": "ev2_075",
+   "ev1_id": "ev1_052",
+   "tags": [
+    "environment",
+    "weather"
+   ],
+   "ops_kinds": [
+    "set_environment",
+    "update"
+   ],
+   "ops_kind_match": true,
+   "latency_ms": {
+    "chat_edit.llm": 0.109,
+    "chat_edit.apply": 0.194,
+    "chat_edit.total": 1.118,
+    "chat_edit": 1.127,
+    "apply_patch": 0.174,
+    "validate": 0.7,
+    "edit_total": 2.003
+   },
+   "ok": true,
+   "stage": "done",
+   "patch_applied": true,
+   "checks_ok": true,
+   "untouched_ok": true,
+   "checks": [
+    {
+     "type": "env",
+     "ok": true,
+     "detail": "weather=clear"
+    }
+   ],
+   "violations": [],
+   "unresolved": [],
+   "refs": {}
+  },
+  {
+   "id": "ev2_076",
+   "ev1_id": "ev1_077",
+   "tags": [
+    "environment",
+    "lighting"
+   ],
+   "ops_kinds": [
+    "set_environment",
+    "update"
+   ],
+   "ops_kind_match": true,
+   "latency_ms": {
+    "chat_edit.llm": 0.122,
+    "chat_edit.apply": 0.194,
+    "chat_edit.total": 1.128,
+    "chat_edit": 1.137,
+    "apply_patch": 0.208,
+    "validate": 0.601,
+    "edit_total": 1.947
+   },
+   "ok": true,
+   "stage": "done",
+   "patch_applied": true,
+   "checks_ok": true,
+   "untouched_ok": true,
+   "checks": [
+    {
+     "type": "env",
+     "ok": true,
+     "detail": "time_of_day=dusk"
+    }
+   ],
+   "violations": [],
+   "unresolved": [],
+   "refs": {}
+  },
+  {
+   "id": "ev2_077",
+   "ev1_id": "ev1_001",
+   "tags": [
+    "camera"
+   ],
+   "ops_kinds": [
+    "apply_preset"
+   ],
+   "ops_kind_match": true,
+   "latency_ms": {
+    "chat_edit.llm": 0.165,
+    "chat_edit.apply": 0.325,
+    "chat_edit.total": 1.31,
+    "chat_edit": 1.318,
+    "apply_patch": 0.3,
+    "validate": 1.664,
+    "edit_total": 3.284
+   },
+   "ok": true,
+   "stage": "done",
+   "patch_applied": true,
+   "checks_ok": true,
+   "untouched_ok": true,
+   "checks": [
+    {
+     "type": "shot",
+     "ok": true,
+     "detail": "preset=orbit"
+    }
+   ],
+   "violations": [],
+   "unresolved": [],
+   "refs": {}
+  },
+  {
+   "id": "ev2_078",
+   "ev1_id": "ev1_021",
+   "tags": [
+    "camera",
+    "focus"
+   ],
+   "ops_kinds": [
+    "apply_preset",
+    "update"
+   ],
+   "ops_kind_match": true,
+   "latency_ms": {
+    "chat_edit.llm": 0.193,
+    "chat_edit.apply": 0.256,
+    "chat_edit.total": 1.268,
+    "chat_edit": 1.278,
+    "apply_patch": 0.234,
+    "validate": 0.672,
+    "edit_total": 2.185
+   },
+   "ok": true,
+   "stage": "done",
+   "patch_applied": true,
+   "checks_ok": true,
+   "untouched_ok": true,
+   "checks": [
+    {
+     "type": "shot",
+     "ok": true,
+     "detail": "preset=dolly_in"
+    },
+    {
+     "type": "shot_focus",
+     "ok": true,
+     "detail": "focus_target=sofa_1, wanted one of ['sofa_1']"
+    }
+   ],
+   "violations": [],
+   "unresolved": [],
+   "refs": {
+    "sofa": [
+     "sofa_1"
+    ]
+   }
+  },
+  {
+   "id": "ev2_079",
+   "ev1_id": "ev1_066",
+   "tags": [
+    "camera"
+   ],
+   "ops_kinds": [
+    "apply_preset"
+   ],
+   "ops_kind_match": true,
+   "latency_ms": {
+    "chat_edit.llm": 0.116,
+    "chat_edit.apply": 0.172,
+    "chat_edit.total": 1.071,
+    "chat_edit": 1.082,
+    "apply_patch": 0.16,
+    "validate": 0.397,
+    "edit_total": 1.641
+   },
+   "ok": true,
+   "stage": "done",
+   "patch_applied": true,
+   "checks_ok": true,
+   "untouched_ok": true,
+   "checks": [
+    {
+     "type": "shot",
+     "ok": true,
+     "detail": "preset=crane"
+    }
+   ],
+   "violations": [],
+   "unresolved": [],
+   "refs": {}
+  },
+  {
+   "id": "ev2_080",
+   "ev1_id": "ev1_010",
+   "tags": [
+    "camera"
+   ],
+   "ops_kinds": [
+    "apply_preset"
+   ],
+   "ops_kind_match": true,
+   "latency_ms": {
+    "chat_edit.llm": 0.242,
+    "chat_edit.apply": 0.227,
+    "chat_edit.total": 1.286,
+    "chat_edit": 1.295,
+    "apply_patch": 0.202,
+    "validate": 0.417,
+    "edit_total": 1.915
+   },
+   "ok": true,
+   "stage": "done",
+   "patch_applied": true,
+   "checks_ok": true,
+   "untouched_ok": true,
+   "checks": [
+    {
+     "type": "shot",
+     "ok": true,
+     "detail": "preset=static"
+    }
+   ],
+   "violations": [],
+   "unresolved": [],
+   "refs": {}
+  },
+  {
+   "id": "ev2_081",
+   "ev1_id": "ev1_049",
+   "tags": [
+    "camera"
+   ],
+   "ops_kinds": [
+    "apply_preset"
+   ],
+   "ops_kind_match": true,
+   "latency_ms": {
+    "chat_edit.llm": 0.237,
+    "chat_edit.apply": 0.237,
+    "chat_edit.total": 1.351,
+    "chat_edit": 1.359,
+    "apply_patch": 0.214,
+    "validate": 0.584,
+    "edit_total": 2.159
+   },
+   "ok": true,
+   "stage": "done",
+   "patch_applied": true,
+   "checks_ok": true,
+   "untouched_ok": true,
+   "checks": [
+    {
+     "type": "shot",
+     "ok": true,
+     "detail": "preset=pan"
+    }
+   ],
+   "violations": [],
+   "unresolved": [],
+   "refs": {}
+  },
+  {
+   "id": "ev2_082",
+   "ev1_id": "ev1_030",
+   "tags": [
+    "camera"
+   ],
+   "ops_kinds": [
+    "apply_preset"
+   ],
+   "ops_kind_match": true,
+   "latency_ms": {
+    "chat_edit.llm": 0.239,
+    "chat_edit.apply": 0.296,
+    "chat_edit.total": 1.371,
+    "chat_edit": 1.38,
+    "apply_patch": 0.268,
+    "validate": 0.837,
+    "edit_total": 2.487
+   },
+   "ok": true,
+   "stage": "done",
+   "patch_applied": true,
+   "checks_ok": true,
+   "untouched_ok": true,
+   "checks": [
+    {
+     "type": "shot",
+     "ok": true,
+     "detail": "preset=tilt"
+    }
+   ],
+   "violations": [],
+   "unresolved": [],
+   "refs": {}
+  },
+  {
+   "id": "ev2_083",
+   "ev1_id": "ev1_004",
+   "tags": [
+    "camera"
+   ],
+   "ok": false,
+   "stage": "chat_edit",
+   "error": "LLMOutputInvalid: I couldn't map that instruction to an edit; try 'move the car left by 2 m'."
+  },
+  {
+   "id": "ev2_084",
+   "ev1_id": "ev1_074",
+   "tags": [
+    "camera"
+   ],
+   "ops_kinds": [
+    "apply_preset"
+   ],
+   "ops_kind_match": true,
+   "latency_ms": {
+    "chat_edit.llm": 0.161,
+    "chat_edit.apply": 0.155,
+    "chat_edit.total": 1.107,
+    "chat_edit": 1.116,
+    "apply_patch": 0.135,
+    "validate": 0.37,
+    "edit_total": 1.622
+   },
+   "ok": true,
+   "stage": "done",
+   "patch_applied": true,
+   "checks_ok": true,
+   "untouched_ok": true,
+   "checks": [
+    {
+     "type": "shot",
+     "ok": true,
+     "detail": "preset=truck"
+    }
+   ],
+   "violations": [],
+   "unresolved": [],
+   "refs": {}
+  },
+  {
+   "id": "ev2_085",
+   "ev1_id": "ev1_001",
+   "tags": [
+    "timing"
+   ],
+   "ops_kinds": [
+    "update"
+   ],
+   "ops_kind_match": true,
+   "latency_ms": {
+    "chat_edit.llm": 0.141,
+    "chat_edit.apply": 0.217,
+    "chat_edit.total": 1.179,
+    "chat_edit": 1.188,
+    "apply_patch": 0.201,
+    "validate": 0.636,
+    "edit_total": 2.027
+   },
+   "ok": true,
+   "stage": "done",
+   "patch_applied": true,
+   "checks_ok": true,
+   "untouched_ok": true,
+   "checks": [
+    {
+     "type": "duration_change",
+     "ok": true,
+     "detail": "duration 5.0 -> 3.5"
+    }
+   ],
+   "violations": [],
+   "unresolved": [],
+   "refs": {}
+  },
+  {
+   "id": "ev2_086",
+   "ev1_id": "ev1_021",
+   "tags": [
+    "timing"
+   ],
+   "ops_kinds": [
+    "update"
+   ],
+   "ops_kind_match": true,
+   "latency_ms": {
+    "chat_edit.llm": 0.137,
+    "chat_edit.apply": 0.178,
+    "chat_edit.total": 1.126,
+    "chat_edit": 1.135,
+    "apply_patch": 0.165,
+    "validate": 0.735,
+    "edit_total": 2.037
+   },
+   "ok": true,
+   "stage": "done",
+   "patch_applied": true,
+   "checks_ok": true,
+   "untouched_ok": true,
+   "checks": [
+    {
+     "type": "shot",
+     "ok": true,
+     "detail": "duration_s=8.0"
+    }
+   ],
+   "violations": [],
+   "unresolved": [],
+   "refs": {}
+  },
+  {
+   "id": "ev2_087",
+   "ev1_id": "ev1_072",
+   "tags": [
+    "timing"
+   ],
+   "ok": false,
+   "stage": "chat_edit",
+   "error": "LLMOutputInvalid: I couldn't map that instruction to an edit; try 'move the car left by 2 m'."
+  },
+  {
+   "id": "ev2_088",
+   "ev1_id": "ev1_066",
+   "tags": [
+    "timing"
+   ],
+   "ops_kinds": [
+    "update"
+   ],
+   "ops_kind_match": true,
+   "latency_ms": {
+    "chat_edit.llm": 0.11,
+    "chat_edit.apply": 0.125,
+    "chat_edit.total": 1.019,
+    "chat_edit": 1.028,
+    "apply_patch": 0.111,
+    "validate": 0.527,
+    "edit_total": 1.666
+   },
+   "ok": true,
+   "stage": "done",
+   "patch_applied": true,
+   "checks_ok": true,
+   "untouched_ok": true,
+   "checks": [
+    {
+     "type": "duration_change",
+     "ok": true,
+     "detail": "duration 5.0 -> 6.5"
+    }
+   ],
+   "violations": [],
+   "unresolved": [],
+   "refs": {}
+  },
+  {
+   "id": "ev2_089",
+   "ev1_id": "ev1_062",
+   "tags": [
+    "timing",
+    "camera"
+   ],
+   "ops_kinds": [
+    "apply_preset",
+    "update"
+   ],
+   "ops_kind_match": true,
+   "latency_ms": {
+    "chat_edit.llm": 0.394,
+    "chat_edit.apply": 0.333,
+    "chat_edit.total": 1.555,
+    "chat_edit": 1.564,
+    "apply_patch": 0.329,
+    "validate": 0.49,
+    "edit_total": 2.385
+   },
+   "ok": true,
+   "stage": "done",
+   "patch_applied": true,
+   "checks_ok": true,
+   "untouched_ok": true,
+   "checks": [
+    {
+     "type": "shot",
+     "ok": true,
+     "detail": "duration_s=3.0"
+    }
+   ],
+   "violations": [],
+   "unresolved": [],
+   "refs": {}
+  },
+  {
+   "id": "ev2_090",
+   "ev1_id": "ev1_001",
+   "tags": [
+    "zoom",
+    "camera"
+   ],
+   "ops_kinds": [
+    "apply_preset"
+   ],
+   "ops_kind_match": false,
+   "latency_ms": {
+    "chat_edit.llm": 0.123,
+    "chat_edit.apply": 0.271,
+    "chat_edit.total": 1.217,
+    "chat_edit": 1.226,
+    "apply_patch": 0.251,
+    "validate": 0.701,
+    "edit_total": 2.18
+   },
+   "ok": true,
+   "stage": "done",
+   "patch_applied": true,
+   "checks_ok": true,
+   "untouched_ok": true,
+   "checks": [
+    {
+     "type": "zoom",
+     "ok": true,
+     "detail": "focal 35.0->52.5, distance 6.82->9.03"
+    }
+   ],
+   "violations": [],
+   "unresolved": [],
+   "refs": {}
+  },
+  {
+   "id": "ev2_091",
+   "ev1_id": "ev1_045",
+   "tags": [
+    "zoom",
+    "camera"
+   ],
+   "ops_kinds": [
+    "apply_preset"
+   ],
+   "ops_kind_match": false,
+   "latency_ms": {
+    "chat_edit.llm": 0.101,
+    "chat_edit.apply": 0.147,
+    "chat_edit.total": 1.015,
+    "chat_edit": 1.024,
+    "apply_patch": 0.13,
+    "validate": 0.346,
+    "edit_total": 1.501
+   },
+   "ok": true,
+   "stage": "done",
+   "patch_applied": true,
+   "checks_ok": true,
+   "untouched_ok": true,
+   "checks": [
+    {
+     "type": "zoom",
+     "ok": true,
+     "detail": "focal 35.0->23.3, distance 16.73->11.74"
+    }
+   ],
+   "violations": [],
+   "unresolved": [],
+   "refs": {}
+  },
+  {
+   "id": "ev2_092",
+   "ev1_id": "ev1_075",
+   "tags": [
+    "zoom",
+    "camera"
+   ],
+   "ok": false,
+   "stage": "chat_edit",
+   "error": "LLMOutputInvalid: I couldn't map that instruction to an edit; try 'move the car left by 2 m'."
+  },
+  {
+   "id": "ev2_093",
+   "ev1_id": "ev1_023",
+   "tags": [
+    "zoom",
+    "camera"
+   ],
+   "ok": false,
+   "stage": "chat_edit",
+   "error": "LLMOutputInvalid: I couldn't map that instruction to an edit; try 'move the car left by 2 m'."
+  },
+  {
+   "id": "ev2_094",
+   "ev1_id": "ev1_056",
+   "tags": [
+    "focus",
+    "camera"
+   ],
+   "ops_kinds": [
+    "apply_preset",
+    "update"
+   ],
+   "ops_kind_match": true,
+   "latency_ms": {
+    "chat_edit.llm": 0.123,
+    "chat_edit.apply": 0.201,
+    "chat_edit.total": 1.068,
+    "chat_edit": 1.077,
+    "apply_patch": 0.175,
+    "validate": 0.511,
+    "edit_total": 1.765
+   },
+   "ok": false,
+   "stage": "done",
+   "patch_applied": true,
+   "checks_ok": false,
+   "untouched_ok": true,
+   "checks": [
+    {
+     "type": "shot_focus",
+     "ok": false,
+     "detail": "focus_target=man_1, wanted one of ['dog_1']"
+    }
+   ],
+   "violations": [],
+   "unresolved": [],
+   "refs": {
+    "dog": [
+     "dog_1"
+    ]
+   }
+  },
+  {
+   "id": "ev2_095",
+   "ev1_id": "ev1_022",
+   "tags": [
+    "focus",
+    "camera"
+   ],
+   "ops_kinds": [
+    "apply_preset",
+    "update"
+   ],
+   "ops_kind_match": true,
+   "latency_ms": {
+    "chat_edit.llm": 0.148,
+    "chat_edit.apply": 0.281,
+    "chat_edit.total": 1.239,
+    "chat_edit": 1.248,
+    "apply_patch": 0.25,
+    "validate": 0.755,
+    "edit_total": 2.254
+   },
+   "ok": true,
+   "stage": "done",
+   "patch_applied": true,
+   "checks_ok": true,
+   "untouched_ok": true,
+   "checks": [
+    {
+     "type": "shot_focus",
+     "ok": true,
+     "detail": "focus_target=cabinet_1, wanted one of ['cabinet_1', 'fridge_1']"
+    }
+   ],
+   "violations": [],
+   "unresolved": [],
+   "refs": {
+    "cabinet": [
+     "cabinet_1",
+     "fridge_1"
+    ]
+   }
+  },
+  {
+   "id": "ev2_096",
+   "ev1_id": "ev1_003",
+   "tags": [
+    "focus",
+    "camera"
+   ],
+   "ops_kinds": [
+    "apply_preset",
+    "update"
+   ],
+   "ops_kind_match": true,
+   "latency_ms": {
+    "chat_edit.llm": 0.247,
+    "chat_edit.apply": 0.28,
+    "chat_edit.total": 1.386,
+    "chat_edit": 1.395,
+    "apply_patch": 0.257,
+    "validate": 0.749,
+    "edit_total": 2.402
+   },
+   "ok": true,
+   "stage": "done",
+   "patch_applied": true,
+   "checks_ok": true,
+   "untouched_ok": true,
+   "checks": [
+    {
+     "type": "shot_focus",
+     "ok": true,
+     "detail": "focus_target=bus_1, wanted one of ['bus_1']"
+    }
+   ],
+   "violations": [],
+   "unresolved": [],
+   "refs": {
+    "bus": [
+     "bus_1"
+    ]
+   }
+  },
+  {
+   "id": "ev2_097",
+   "ev1_id": "ev1_048",
+   "tags": [
+    "focus",
+    "camera"
+   ],
+   "ops_kinds": [
+    "apply_preset",
+    "update"
+   ],
+   "ops_kind_match": true,
+   "latency_ms": {
+    "chat_edit.llm": 0.114,
+    "chat_edit.apply": 0.214,
+    "chat_edit.total": 1.133,
+    "chat_edit": 1.142,
+    "apply_patch": 0.193,
+    "validate": 0.496,
+    "edit_total": 1.833
+   },
+   "ok": true,
+   "stage": "done",
+   "patch_applied": true,
+   "checks_ok": true,
+   "untouched_ok": true,
+   "checks": [
+    {
+     "type": "shot_focus",
+     "ok": true,
+     "detail": "focus_target=horse_1, wanted one of ['cow_1', 'horse_1']"
+    }
+   ],
+   "violations": [],
+   "unresolved": [],
+   "refs": {
+    "horse": [
+     "cow_1",
+     "horse_1"
+    ]
+   }
+  },
+  {
+   "id": "ev2_098",
+   "ev1_id": "ev1_001",
+   "tags": [
+    "lock"
+   ],
+   "ops_kinds": [
+    "update"
+   ],
+   "ops_kind_match": true,
+   "latency_ms": {
+    "chat_edit.llm": 0.145,
+    "chat_edit.apply": 0.205,
+    "chat_edit.total": 1.17,
+    "chat_edit": 1.179,
+    "apply_patch": 0.186,
+    "validate": 0.733,
+    "edit_total": 2.099
+   },
+   "ok": true,
+   "stage": "done",
+   "patch_applied": true,
+   "checks_ok": true,
+   "untouched_ok": true,
+   "checks": [
+    {
+     "type": "field",
+     "ok": true,
+     "detail": "values=[True]"
+    }
+   ],
+   "violations": [],
+   "unresolved": [],
+   "refs": {
+    "car": [
+     "car_1"
+    ]
+   }
+  },
+  {
+   "id": "ev2_099",
+   "ev1_id": "ev1_021",
+   "tags": [
+    "lock",
+    "multi"
+   ],
+   "ops_kinds": [
+    "update"
+   ],
+   "ops_kind_match": true,
+   "latency_ms": {
+    "chat_edit.llm": 0.137,
+    "chat_edit.apply": 0.165,
+    "chat_edit.total": 1.099,
+    "chat_edit": 1.108,
+    "apply_patch": 0.167,
+    "validate": 0.559,
+    "edit_total": 1.836
+   },
+   "ok": false,
+   "stage": "done",
+   "patch_applied": true,
+   "checks_ok": false,
+   "untouched_ok": true,
+   "checks": [
+    {
+     "type": "field",
+     "ok": true,
+     "detail": "values=[True]"
+    },
+    {
+     "type": "field",
+     "ok": false,
+     "detail": "values=[False]"
+    }
+   ],
+   "violations": [],
+   "unresolved": [],
+   "refs": {
+    "sofa": [
+     "sofa_1"
+    ],
+    "table": [
+     "coffee_table_1"
+    ]
+   }
+  },
+  {
+   "id": "ev2_100",
+   "ev1_id": "ev1_088",
+   "tags": [
+    "lock",
+    "visibility"
+   ],
+   "ops_kinds": [
+    "remove"
+   ],
+   "ops_kind_match": false,
+   "latency_ms": {
+    "chat_edit.llm": 0.208,
+    "chat_edit.apply": 0.331,
+    "chat_edit.total": 1.404,
+    "chat_edit": 1.413,
+    "apply_patch": 0.308,
+    "validate": 1.224,
+    "edit_total": 2.946
+   },
+   "ok": false,
+   "stage": "done",
+   "patch_applied": true,
+   "checks_ok": false,
+   "untouched_ok": true,
+   "checks": [
+    {
+     "type": "field",
+     "ok": false,
+     "detail": "values=[]"
+    }
+   ],
+   "violations": [],
+   "unresolved": [],
+   "refs": {
+    "tree": [
+     "tree_1"
+    ]
+   }
+  }
+ ],
+ "previous": null
+}

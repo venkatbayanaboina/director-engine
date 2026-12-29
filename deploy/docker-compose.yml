@@ -1,0 +1,84 @@
+# Local production-like stack: API (+ web UI) + Postgres + MinIO (S3) + Redis.
+#   cp deploy/.env.example deploy/.env  # then fill in secrets (never commit .env)
+#   docker compose -f deploy/docker-compose.yml --env-file deploy/.env up --build
+# STATUS: the API still persists to SQLite + the /data volume. Postgres/S3/Redis adapters are PENDING
+# (docs/ops/production.md §3); the services are here so the adapters can be developed against them.
+name: director-engine
+
+services:
+  api:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    image: director-engine:dev
+    restart: unless-stopped
+    ports: ["8000:8000"]
+    environment:
+      DE_AUTH_ENABLED: "true"
+      DE_ADMIN_EMAILS: ${DE_ADMIN_EMAILS:?set DE_ADMIN_EMAILS}
+      DE_CORS_ORIGINS: ${DE_CORS_ORIGINS:-http://localhost:8000}
+      DE_SIGNED_URL_SECRET: ${DE_SIGNED_URL_SECRET:?set DE_SIGNED_URL_SECRET}
+      DE_WATERMARK_KEY: ${DE_WATERMARK_KEY:?set DE_WATERMARK_KEY}
+      DE_BILLING_PROVIDER: ${DE_BILLING_PROVIDER:-dev}
+      DE_BILLING_WEBHOOK_SECRET: ${DE_BILLING_WEBHOOK_SECRET:-}
+      DE_LLM_PROVIDER: ${DE_LLM_PROVIDER:-mock}
+      DE_VIDEO_EXECUTOR: ${DE_VIDEO_EXECUTOR:-fake}
+      DE_RATE_LIMIT_BACKEND: memory           # "redis" once RedisRateLimiter is implemented
+      DE_REDIS_URL: redis://redis:6379/0
+      DE_DATABASE_URL: postgresql://director:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@postgres:5432/director
+      DE_S3_ENDPOINT: http://minio:9000
+      DE_S3_BUCKET: director-media
+      DE_S3_ACCESS_KEY: ${MINIO_ROOT_USER:?set MINIO_ROOT_USER}
+      DE_S3_SECRET_KEY: ${MINIO_ROOT_PASSWORD:?set MINIO_ROOT_PASSWORD}
+      # Production C2PA certificate (CA-issued). Without these a self-signed dev cert is generated.
+      DE_C2PA_CERT: ${DE_C2PA_CERT:-}
+      DE_C2PA_KEY: ${DE_C2PA_KEY:-}
+    volumes:
+      - api-data:/data
+    read_only: true
+    tmpfs: ["/tmp"]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
+      minio: {condition: service_started}
+
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: director
+      POSTGRES_USER: director
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+    volumes: [pg-data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U director -d director"]
+      interval: 10s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory-policy", "noeviction"]
+    volumes: [redis-data:/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      retries: 5
+
+  minio:
+    image: minio/minio:latest
+    restart: unless-stopped
+    command: ["server", "/data", "--console-address", ":9001"]
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?set MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?set MINIO_ROOT_PASSWORD}
+    ports: ["127.0.0.1:9001:9001"]
+    volumes: [minio-data:/data]
+
+volumes:
+  api-data:
+  pg-data:
+  redis-data:
+  minio-data:

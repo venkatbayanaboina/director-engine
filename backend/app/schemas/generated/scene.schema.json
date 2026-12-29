@@ -1,0 +1,776 @@
+{
+  "$defs": {
+    "CameraKeyframe": {
+      "additionalProperties": false,
+      "properties": {
+        "focal_length_mm": {
+          "default": 35.0,
+          "maximum": 300,
+          "minimum": 10,
+          "title": "Focal Length Mm",
+          "type": "number"
+        },
+        "interp": {
+          "default": "ease_in_out",
+          "enum": [
+            "linear",
+            "ease_in_out"
+          ],
+          "title": "Interp",
+          "type": "string"
+        },
+        "look_at": {
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "title": "Look At",
+          "type": "array"
+        },
+        "position": {
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "title": "Position",
+          "type": "array"
+        },
+        "roll_deg": {
+          "default": 0.0,
+          "maximum": 180,
+          "minimum": -180,
+          "title": "Roll Deg",
+          "type": "number"
+        },
+        "t": {
+          "minimum": 0,
+          "title": "T",
+          "type": "number"
+        }
+      },
+      "required": [
+        "t",
+        "position",
+        "look_at"
+      ],
+      "title": "CameraKeyframe",
+      "type": "object"
+    },
+    "Environment": {
+      "additionalProperties": false,
+      "properties": {
+        "bounds": {
+          "items": {
+            "exclusiveMinimum": 0,
+            "maximum": 1000,
+            "type": "number"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "title": "Bounds",
+          "type": "array"
+        },
+        "floor_y": {
+          "default": 0.0,
+          "title": "Floor Y",
+          "type": "number"
+        },
+        "ground": {
+          "$ref": "#/$defs/Ground"
+        },
+        "sky": {
+          "$ref": "#/$defs/Sky"
+        },
+        "time_of_day": {
+          "default": "day",
+          "enum": [
+            "dawn",
+            "day",
+            "golden_hour",
+            "dusk",
+            "night"
+          ],
+          "title": "Time Of Day",
+          "type": "string"
+        },
+        "weather": {
+          "default": "clear",
+          "enum": [
+            "clear",
+            "overcast",
+            "rain",
+            "snow",
+            "fog"
+          ],
+          "title": "Weather",
+          "type": "string"
+        }
+      },
+      "title": "Environment",
+      "type": "object"
+    },
+    "Ground": {
+      "additionalProperties": false,
+      "properties": {
+        "color": {
+          "default": "#808080",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "title": "Color",
+          "type": "string"
+        },
+        "kind": {
+          "default": "plane",
+          "enum": [
+            "plane",
+            "none"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "material_hint": {
+          "default": "",
+          "maxLength": 200,
+          "title": "Material Hint",
+          "type": "string"
+        },
+        "size": {
+          "items": {
+            "exclusiveMinimum": 0,
+            "maximum": 400,
+            "type": "number"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "title": "Size",
+          "type": "array"
+        }
+      },
+      "title": "Ground",
+      "type": "object"
+    },
+    "Light": {
+      "additionalProperties": false,
+      "properties": {
+        "attached_to": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]{1,47}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Attached To"
+        },
+        "cast_shadows": {
+          "default": true,
+          "title": "Cast Shadows",
+          "type": "boolean"
+        },
+        "color": {
+          "default": "#ffffff",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "title": "Color",
+          "type": "string"
+        },
+        "direction": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "number"
+              },
+              "maxItems": 3,
+              "minItems": 3,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Direction"
+        },
+        "id": {
+          "pattern": "^[a-z][a-z0-9_]{1,47}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "intensity": {
+          "maximum": 10000,
+          "minimum": 0,
+          "title": "Intensity",
+          "type": "number"
+        },
+        "position": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "number"
+              },
+              "maxItems": 3,
+              "minItems": 3,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Position"
+        },
+        "size": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "number"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Size"
+        },
+        "spot_angle_deg": {
+          "anyOf": [
+            {
+              "maximum": 179,
+              "minimum": 1,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Spot Angle Deg"
+        },
+        "type": {
+          "enum": [
+            "sun",
+            "point",
+            "spot",
+            "area"
+          ],
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "intensity"
+      ],
+      "title": "Light",
+      "type": "object"
+    },
+    "PrimitiveAsset": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "primitive",
+          "default": "primitive",
+          "title": "Kind",
+          "type": "string"
+        },
+        "shape": {
+          "enum": [
+            "box",
+            "plane",
+            "cylinder",
+            "sphere",
+            "cone",
+            "room_shell",
+            "stairs"
+          ],
+          "title": "Shape",
+          "type": "string"
+        }
+      },
+      "required": [
+        "shape"
+      ],
+      "title": "PrimitiveAsset",
+      "type": "object"
+    },
+    "RefAsset": {
+      "additionalProperties": false,
+      "properties": {
+        "asset_id": {
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Asset Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "library",
+            "generated",
+            "upload"
+          ],
+          "title": "Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "asset_id"
+      ],
+      "title": "RefAsset",
+      "type": "object"
+    },
+    "References": {
+      "additionalProperties": false,
+      "properties": {
+        "image_ids": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 8,
+          "title": "Image Ids",
+          "type": "array"
+        }
+      },
+      "title": "References",
+      "type": "object"
+    },
+    "RenderSettings": {
+      "additionalProperties": false,
+      "properties": {
+        "fps": {
+          "default": 24,
+          "maximum": 60,
+          "minimum": 8,
+          "title": "Fps",
+          "type": "integer"
+        },
+        "resolution": {
+          "items": {
+            "maximum": 4096,
+            "minimum": 64,
+            "type": "integer"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "title": "Resolution",
+          "type": "array"
+        }
+      },
+      "title": "RenderSettings",
+      "type": "object"
+    },
+    "SceneObject": {
+      "additionalProperties": false,
+      "properties": {
+        "asset": {
+          "discriminator": {
+            "mapping": {
+              "generated": "#/$defs/RefAsset",
+              "library": "#/$defs/RefAsset",
+              "primitive": "#/$defs/PrimitiveAsset",
+              "upload": "#/$defs/RefAsset"
+            },
+            "propertyName": "kind"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/PrimitiveAsset"
+            },
+            {
+              "$ref": "#/$defs/RefAsset"
+            }
+          ],
+          "title": "Asset"
+        },
+        "category": {
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Category",
+          "type": "string"
+        },
+        "color": {
+          "anyOf": [
+            {
+              "pattern": "^#[0-9a-fA-F]{6}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Color"
+        },
+        "dimensions": {
+          "items": {
+            "maximum": 200,
+            "minimum": 0.01,
+            "type": "number"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "title": "Dimensions",
+          "type": "array"
+        },
+        "id": {
+          "pattern": "^[a-z][a-z0-9_]{1,47}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "locked": {
+          "default": false,
+          "title": "Locked",
+          "type": "boolean"
+        },
+        "material_hint": {
+          "default": "",
+          "maxLength": 200,
+          "title": "Material Hint",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "parent_id": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]{1,47}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Parent Id"
+        },
+        "position": {
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "title": "Position",
+          "type": "array"
+        },
+        "references": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/References"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "rotation_deg": {
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "title": "Rotation Deg",
+          "type": "array"
+        },
+        "scale": {
+          "items": {
+            "exclusiveMinimum": 0,
+            "maximum": 100,
+            "type": "number"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "title": "Scale",
+          "type": "array"
+        },
+        "shape_params": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Shape Params"
+        },
+        "solid": {
+          "default": true,
+          "title": "Solid",
+          "type": "boolean"
+        },
+        "support": {
+          "default": "grounded",
+          "enum": [
+            "grounded",
+            "on_object",
+            "hanging",
+            "flying"
+          ],
+          "title": "Support",
+          "type": "string"
+        },
+        "supported_by": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]{1,47}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Supported By"
+        },
+        "tags": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 32,
+          "title": "Tags",
+          "type": "array"
+        },
+        "visible": {
+          "default": true,
+          "title": "Visible",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "category",
+        "asset",
+        "position",
+        "dimensions"
+      ],
+      "title": "SceneObject",
+      "type": "object"
+    },
+    "Shot": {
+      "additionalProperties": false,
+      "properties": {
+        "duration_s": {
+          "maximum": 10,
+          "minimum": 2,
+          "title": "Duration S",
+          "type": "number"
+        },
+        "focus_target": {
+          "pattern": "^[a-z][a-z0-9_]{1,47}$",
+          "title": "Focus Target",
+          "type": "string"
+        },
+        "id": {
+          "pattern": "^[a-z][a-z0-9_]{1,47}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "keyframes": {
+          "items": {
+            "$ref": "#/$defs/CameraKeyframe"
+          },
+          "maxItems": 64,
+          "minItems": 2,
+          "title": "Keyframes",
+          "type": "array"
+        },
+        "name": {
+          "default": "",
+          "maxLength": 120,
+          "title": "Name",
+          "type": "string"
+        },
+        "order": {
+          "maximum": 1000,
+          "minimum": 0,
+          "title": "Order",
+          "type": "integer"
+        },
+        "preset": {
+          "enum": [
+            "static",
+            "orbit",
+            "dolly_in",
+            "dolly_out",
+            "pan",
+            "tilt",
+            "truck",
+            "crane",
+            "flythrough",
+            "custom"
+          ],
+          "title": "Preset",
+          "type": "string"
+        },
+        "preset_params": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "type": "number"
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Preset Params"
+        },
+        "shot_prompt": {
+          "default": "",
+          "maxLength": 1000,
+          "title": "Shot Prompt",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "order",
+        "duration_s",
+        "preset",
+        "focus_target",
+        "keyframes"
+      ],
+      "title": "Shot",
+      "type": "object"
+    },
+    "Sky": {
+      "additionalProperties": false,
+      "properties": {
+        "bottom": {
+          "default": "#dfe8f2",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "title": "Bottom",
+          "type": "string"
+        },
+        "kind": {
+          "default": "gradient",
+          "enum": [
+            "color",
+            "gradient"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "top": {
+          "default": "#87a9d6",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "title": "Top",
+          "type": "string"
+        }
+      },
+      "title": "Sky",
+      "type": "object"
+    },
+    "Style": {
+      "additionalProperties": false,
+      "properties": {
+        "look": {
+          "default": "cinematic photoreal",
+          "maxLength": 200,
+          "title": "Look",
+          "type": "string"
+        },
+        "mood": {
+          "default": "",
+          "maxLength": 200,
+          "title": "Mood",
+          "type": "string"
+        },
+        "notes": {
+          "default": "",
+          "maxLength": 1000,
+          "title": "Notes",
+          "type": "string"
+        }
+      },
+      "title": "Style",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "environment": {
+      "$ref": "#/$defs/Environment"
+    },
+    "lights": {
+      "items": {
+        "$ref": "#/$defs/Light"
+      },
+      "maxItems": 16,
+      "title": "Lights",
+      "type": "array"
+    },
+    "objects": {
+      "items": {
+        "$ref": "#/$defs/SceneObject"
+      },
+      "maxItems": 200,
+      "minItems": 1,
+      "title": "Objects",
+      "type": "array"
+    },
+    "prompt": {
+      "default": "",
+      "maxLength": 2000,
+      "title": "Prompt",
+      "type": "string"
+    },
+    "render": {
+      "$ref": "#/$defs/RenderSettings"
+    },
+    "scene_id": {
+      "default": "scn_draft",
+      "maxLength": 64,
+      "title": "Scene Id",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "shots": {
+      "items": {
+        "$ref": "#/$defs/Shot"
+      },
+      "maxItems": 12,
+      "minItems": 1,
+      "title": "Shots",
+      "type": "array"
+    },
+    "style": {
+      "$ref": "#/$defs/Style"
+    },
+    "title": {
+      "default": "Untitled scene",
+      "maxLength": 200,
+      "title": "Title",
+      "type": "string"
+    }
+  },
+  "required": [
+    "objects",
+    "shots"
+  ],
+  "title": "SceneGraph",
+  "type": "object"
+}

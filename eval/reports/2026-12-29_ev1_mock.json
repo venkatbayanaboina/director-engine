@@ -1,0 +1,5842 @@
+{
+ "suite": "ev1",
+ "dataset": "ev1_prompts.jsonl",
+ "dataset_version": "ev-1.0",
+ "provider": "mock",
+ "models": [
+  "mock-director-1"
+ ],
+ "prompt_version": "planner-v1/editor-v1",
+ "validator_version": "val-1",
+ "scorer_version": "scorer-1",
+ "judge_version": "judge-heuristic-1",
+ "git_commit": "uncommitted",
+ "created_at": "2026-12-29T00:32:27",
+ "limit": null,
+ "metrics": {
+  "n": 100,
+  "json_validity": 100.0,
+  "spatial_validity": 98.0,
+  "prefix_spatial_validity": 73.0,
+  "object_recall": 87.01,
+  "object_recall_macro": 89.92,
+  "framing_pass_rate": 91.0,
+  "env_expectation": 97.06,
+  "ttfb_p50_s": 0.0035,
+  "ttfb_p95_s": 0.0057,
+  "mean_attempts": 1.0,
+  "latency_ms": {
+   "llm": {
+    "p50": 0.315,
+    "p95": 1.268,
+    "n": 100.0
+   },
+   "scorer_total": {
+    "p50": 3.547,
+    "p95": 5.714,
+    "n": 100.0
+   },
+   "total": {
+    "p50": 3.531,
+    "p95": 5.695,
+    "n": 100.0
+   },
+   "validate": {
+    "p50": 0.682,
+    "p95": 1.317,
+    "n": 100.0
+   }
+  }
+ },
+ "items": [
+  {
+   "id": "ev1_001",
+   "tags": [
+    "outdoor",
+    "street",
+    "vehicle",
+    "weather",
+    "short"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": true,
+   "prefix_issues": [],
+   "spatial_valid": true,
+   "spatial_issues": [],
+   "fixes": 0,
+   "recall_required": 3,
+   "recall_matched": 3,
+   "recall_details": [
+    {
+     "name": "car",
+     "category": "vehicle.car",
+     "count": 1,
+     "matched": [
+      "car_1"
+     ]
+    },
+    {
+     "name": "streetlamp",
+     "category": "prop.streetlamp",
+     "count": 2,
+     "matched": [
+      "streetlamp_1",
+      "streetlamp_2"
+     ]
+    }
+   ],
+   "env_satisfied": 1,
+   "env_total": 1,
+   "env_failures": [],
+   "framing_ok": true,
+   "framing_failure": "",
+   "objects": 8,
+   "latency_ms": {
+    "llm": 0.611,
+    "validate": 0.889,
+    "total": 4.624,
+    "scorer_total": 4.643
+   }
+  },
+  {
+   "id": "ev1_002",
+   "tags": [
+    "outdoor",
+    "street",
+    "vehicle",
+    "lighting"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": true,
+   "prefix_issues": [],
+   "spatial_valid": true,
+   "spatial_issues": [],
+   "fixes": 0,
+   "recall_required": 2,
+   "recall_matched": 2,
+   "recall_details": [
+    {
+     "name": "sedan",
+     "category": "vehicle.car",
+     "count": 1,
+     "matched": [
+      "sedan_1"
+     ]
+    },
+    {
+     "name": "streetlamp",
+     "category": "prop.streetlamp",
+     "count": 1,
+     "matched": [
+      "streetlamp_1"
+     ]
+    }
+   ],
+   "env_satisfied": 1,
+   "env_total": 1,
+   "env_failures": [],
+   "framing_ok": true,
+   "framing_failure": "",
+   "objects": 2,
+   "latency_ms": {
+    "llm": 0.257,
+    "validate": 0.506,
+    "total": 3.21,
+    "scorer_total": 3.225
+   }
+  },
+  {
+   "id": "ev1_003",
+   "tags": [
+    "outdoor",
+    "street",
+    "vehicle"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": true,
+   "prefix_issues": [],
+   "spatial_valid": true,
+   "spatial_issues": [],
+   "fixes": 0,
+   "recall_required": 3,
+   "recall_matched": 3,
+   "recall_details": [
+    {
+     "name": "taxi",
+     "category": "vehicle.car",
+     "count": 1,
+     "matched": [
+      "taxi_1"
+     ]
+    },
+    {
+     "name": "bus",
+     "category": "vehicle.bus",
+     "count": 1,
+     "matched": [
+      "bus_1"
+     ]
+    },
+    {
+     "name": "traffic light",
+     "category": "misc.other",
+     "count": 1,
+     "matched": [
+      "traffic_light_1"
+     ]
+    }
+   ],
+   "env_satisfied": 1,
+   "env_total": 1,
+   "env_failures": [],
+   "framing_ok": true,
+   "framing_failure": "",
+   "objects": 9,
+   "latency_ms": {
+    "llm": 0.342,
+    "validate": 0.886,
+    "total": 3.786,
+    "scorer_total": 3.803
+   }
+  },
+  {
+   "id": "ev1_004",
+   "tags": [
+    "outdoor",
+    "vehicle",
+    "weather"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": true,
+   "prefix_issues": [],
+   "spatial_valid": true,
+   "spatial_issues": [],
+   "fixes": 0,
+   "recall_required": 4,
+   "recall_matched": 4,
+   "recall_details": [
+    {
+     "name": "car",
+     "category": "vehicle.car",
+     "count": 3,
+     "matched": [
+      "car_1",
+      "car_2",
+      "car_3"
+     ]
+    },
+    {
+     "name": "lamp post",
+     "category": "prop.streetlamp",
+     "count": 1,
+     "matched": [
+      "lamp_post_1"
+     ]
+    }
+   ],
+   "env_satisfied": 1,
+   "env_total": 1,
+   "env_failures": [],
+   "framing_ok": true,
+   "framing_failure": "",
+   "objects": 4,
+   "latency_ms": {
+    "llm": 0.273,
+    "validate": 0.934,
+    "total": 3.874,
+    "scorer_total": 3.89
+   }
+  },
+  {
+   "id": "ev1_005",
+   "tags": [
+    "outdoor",
+    "nature",
+    "weather"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": true,
+   "prefix_issues": [],
+   "spatial_valid": true,
+   "spatial_issues": [],
+   "fixes": 0,
+   "recall_required": 4,
+   "recall_matched": 4,
+   "recall_details": [
+    {
+     "name": "bench",
+     "category": "misc.other",
+     "count": 1,
+     "matched": [
+      "bench_1"
+     ]
+    },
+    {
+     "name": "lantern",
+     "category": "light_fixture.lantern",
+     "count": 1,
+     "matched": [
+      "lantern_1"
+     ]
+    },
+    {
+     "name": "pine tree",
+     "category": "nature.tree",
+     "count": 2,
+     "matched": [
+      "pine_tree_1",
+      "pine_tree_2"
+     ]
+    }
+   ],
+   "env_satisfied": 1,
+   "env_total": 1,
+   "env_failures": [],
+   "framing_ok": true,
+   "framing_failure": "",
+   "objects": 4,
+   "latency_ms": {
+    "llm": 0.33,
+    "validate": 0.647,
+    "total": 3.456,
+    "scorer_total": 3.474
+   }
+  },
+  {
+   "id": "ev1_006",
+   "tags": [
+    "outdoor",
+    "vehicle",
+    "lighting"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": true,
+   "prefix_issues": [],
+   "spatial_valid": true,
+   "spatial_issues": [],
+   "fixes": 0,
+   "recall_required": 2,
+   "recall_matched": 1,
+   "recall_details": [
+    {
+     "name": "pickup truck",
+     "category": "vehicle.truck",
+     "count": 1,
+     "matched": [
+      "pickup_truck_1"
+     ]
+    },
+    {
+     "name": "fuel pump",
+     "category": "misc.other",
+     "count": 1,
+     "matched": []
+    }
+   ],
+   "env_satisfied": 1,
+   "env_total": 1,
+   "env_failures": [],
+   "framing_ok": true,
+   "framing_failure": "",
+   "objects": 1,
+   "latency_ms": {
+    "llm": 0.21,
+    "validate": 0.442,
+    "total": 3.151,
+    "scorer_total": 3.165
+   }
+  },
+  {
+   "id": "ev1_007",
+   "tags": [
+    "outdoor",
+    "street",
+    "props"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": false,
+   "prefix_issues": [
+    "bottom 0.0000 is not on the ground 0.1000",
+    "bottom 0.0000 is not on the ground 0.1000",
+    "bottom 0.0000 is not on the ground 0.1000",
+    "bottom 0.0000 is not on the ground 0.1000"
+   ],
+   "spatial_valid": true,
+   "spatial_issues": [],
+   "fixes": 4,
+   "recall_required": 4,
+   "recall_matched": 4,
+   "recall_details": [
+    {
+     "name": "table",
+     "category": "furniture.table",
+     "count": 1,
+     "matched": [
+      "table_1"
+     ]
+    },
+    {
+     "name": "chair",
+     "category": "furniture.chair",
+     "count": 2,
+     "matched": [
+      "chair_1",
+      "chair_2"
+     ]
+    },
+    {
+     "name": "potted plant",
+     "category": "prop.plant",
+     "count": 1,
+     "matched": [
+      "potted_plant_1"
+     ]
+    }
+   ],
+   "env_satisfied": 0,
+   "env_total": 0,
+   "env_failures": [],
+   "framing_ok": true,
+   "framing_failure": "",
+   "objects": 5,
+   "latency_ms": {
+    "llm": 0.546,
+    "validate": 0.764,
+    "total": 3.786,
+    "scorer_total": 3.804
+   }
+  },
+  {
+   "id": "ev1_008",
+   "tags": [
+    "outdoor",
+    "street",
+    "people",
+    "weather"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": true,
+   "prefix_issues": [],
+   "spatial_valid": true,
+   "spatial_issues": [],
+   "fixes": 0,
+   "recall_required": 2,
+   "recall_matched": 2,
+   "recall_details": [
+    {
+     "name": "woman",
+     "category": "character.person",
+     "count": 1,
+     "matched": [
+      "woman_1"
+     ]
+    },
+    {
+     "name": "sign",
+     "category": "prop.sign",
+     "count": 1,
+     "matched": [
+      "sign_1"
+     ]
+    }
+   ],
+   "env_satisfied": 1,
+   "env_total": 1,
+   "env_failures": [],
+   "framing_ok": true,
+   "framing_failure": "",
+   "objects": 3,
+   "latency_ms": {
+    "llm": 0.278,
+    "validate": 0.558,
+    "total": 3.312,
+    "scorer_total": 3.328
+   }
+  },
+  {
+   "id": "ev1_009",
+   "tags": [
+    "outdoor",
+    "vehicle",
+    "props"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": false,
+   "prefix_issues": [
+    "bottom 0.0000 is not on the ground 0.1000",
+    "bottom 0.0000 is not on the ground 0.1000",
+    "bottom 0.0000 is not on the ground 0.1000",
+    "bottom 0.0000 is not on the ground 0.1000",
+    "bottom 0.0000 is not on the ground 0.1000"
+   ],
+   "spatial_valid": true,
+   "spatial_issues": [],
+   "fixes": 6,
+   "recall_required": 4,
+   "recall_matched": 3,
+   "recall_details": [
+    {
+     "name": "delivery van",
+     "category": "vehicle.truck",
+     "count": 1,
+     "matched": [
+      "van_1"
+     ]
+    },
+    {
+     "name": "cardboard box",
+     "category": "prop.box",
+     "count": 2,
+     "matched": [
+      "cardboard_box_1"
+     ]
+    },
+    {
+     "name": "door",
+     "category": "structure.door",
+     "count": 1,
+     "matched": [
+      "door_1"
+     ]
+    }
+   ],
+   "env_satisfied": 0,
+   "env_total": 0,
+   "env_failures": [],
+   "framing_ok": true,
+   "framing_failure": "",
+   "objects": 7,
+   "latency_ms": {
+    "llm": 2.373,
+    "validate": 0.823,
+    "total": 5.692,
+    "scorer_total": 5.711
+   }
+  },
+  {
+   "id": "ev1_010",
+   "tags": [
+    "outdoor",
+    "vehicle",
+    "camera",
+    "lighting"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": true,
+   "prefix_issues": [],
+   "spatial_valid": true,
+   "spatial_issues": [],
+   "fixes": 0,
+   "recall_required": 1,
+   "recall_matched": 1,
+   "recall_details": [
+    {
+     "name": "police car",
+     "category": "vehicle.car",
+     "count": 1,
+     "matched": [
+      "police_car_1"
+     ]
+    }
+   ],
+   "env_satisfied": 2,
+   "env_total": 2,
+   "env_failures": [],
+   "framing_ok": true,
+   "framing_failure": "",
+   "objects": 3,
+   "latency_ms": {
+    "llm": 0.319,
+    "validate": 0.709,
+    "total": 3.55,
+    "scorer_total": 3.566
+   }
+  },
+  {
+   "id": "ev1_011",
+   "tags": [
+    "outdoor",
+    "vehicle",
+    "props"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": true,
+   "prefix_issues": [],
+   "spatial_valid": true,
+   "spatial_issues": [],
+   "fixes": 0,
+   "recall_required": 6,
+   "recall_matched": 2,
+   "recall_details": [
+    {
+     "name": "dump truck",
+     "category": "vehicle.truck",
+     "count": 1,
+     "matched": [
+      "truck_1"
+     ]
+    },
+    {
+     "name": "traffic cone",
+     "category": "misc.other",
+     "count": 4,
+     "matched": []
+    },
+    {
+     "name": "concrete wall",
+     "category": "structure.wall",
+     "count": 1,
+     "matched": [
+      "wall_1"
+     ]
+    }
+   ],
+   "env_satisfied": 0,
+   "env_total": 0,
+   "env_failures": [],
+   "framing_ok": true,
+   "framing_failure": "",
+   "objects": 2,
+   "latency_ms": {
+    "llm": 0.228,
+    "validate": 0.498,
+    "total": 3.134,
+    "scorer_total": 3.149
+   }
+  },
+  {
+   "id": "ev1_012",
+   "tags": [
+    "outdoor",
+    "vehicle",
+    "lighting"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": true,
+   "prefix_issues": [],
+   "spatial_valid": true,
+   "spatial_issues": [],
+   "fixes": 0,
+   "recall_required": 3,
+   "recall_matched": 3,
+   "recall_details": [
+    {
+     "name": "motorbike",
+     "category": "vehicle.motorbike",
+     "count": 1,
+     "matched": [
+      "motorbike_1"
+     ]
+    },
+    {
+     "name": "neon sign",
+     "category": "light_fixture.neon",
+     "count": 1,
+     "matched": [
+      "neon_sign_1"
+     ]
+    },
+    {
+     "name": "brick wall",
+     "category": "structure.wall",
+     "count": 1,
+     "matched": [
+      "brick_wall_1"
+     ]
+    }
+   ],
+   "env_satisfied": 0,
+   "env_total": 0,
+   "env_failures": [],
+   "framing_ok": true,
+   "framing_failure": "",
+   "objects": 3,
+   "latency_ms": {
+    "llm": 0.258,
+    "validate": 0.566,
+    "total": 3.396,
+    "scorer_total": 3.412
+   }
+  },
+  {
+   "id": "ev1_013",
+   "tags": [
+    "outdoor",
+    "street",
+    "props",
+    "short"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": true,
+   "prefix_issues": [],
+   "spatial_valid": true,
+   "spatial_issues": [],
+   "fixes": 0,
+   "recall_required": 2,
+   "recall_matched": 2,
+   "recall_details": [
+    {
+     "name": "fire hydrant",
+     "category": "misc.other",
+     "count": 1,
+     "matched": [
+      "fire_hydrant_1"
+     ]
+    },
+    {
+     "name": "mailbox",
+     "category": "misc.other",
+     "count": 1,
+     "matched": [
+      "mailbox_1"
+     ]
+    }
+   ],
+   "env_satisfied": 1,
+   "env_total": 1,
+   "env_failures": [],
+   "framing_ok": true,
+   "framing_failure": "",
+   "objects": 4,
+   "latency_ms": {
+    "llm": 0.272,
+    "validate": 0.606,
+    "total": 3.319,
+    "scorer_total": 3.335
+   }
+  },
+  {
+   "id": "ev1_014",
+   "tags": [
+    "outdoor",
+    "vehicle",
+    "props"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": true,
+   "prefix_issues": [],
+   "spatial_valid": true,
+   "spatial_issues": [],
+   "fixes": 0,
+   "recall_required": 3,
+   "recall_matched": 3,
+   "recall_details": [
+    {
+     "name": "bicycle",
+     "category": "vehicle.bike",
+     "count": 2,
+     "matched": [
+      "bicycle_1",
+      "bicycle_2"
+     ]
+    },
+    {
+     "name": "picket fence",
+     "category": "structure.fence",
+     "count": 1,
+     "matched": [
+      "fence_1"
+     ]
+    }
+   ],
+   "env_satisfied": 1,
+   "env_total": 1,
+   "env_failures": [],
+   "framing_ok": true,
+   "framing_failure": "",
+   "objects": 3,
+   "latency_ms": {
+    "llm": 0.253,
+    "validate": 0.555,
+    "total": 3.282,
+    "scorer_total": 3.297
+   }
+  },
+  {
+   "id": "ev1_015",
+   "tags": [
+    "outdoor",
+    "vehicle",
+    "camera"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": true,
+   "prefix_issues": [],
+   "spatial_valid": true,
+   "spatial_issues": [],
+   "fixes": 0,
+   "recall_required": 2,
+   "recall_matched": 2,
+   "recall_details": [
+    {
+     "name": "double-decker bus",
+     "category": "vehicle.bus",
+     "count": 1,
+     "matched": [
+      "bus_1"
+     ]
+    },
+    {
+     "name": "phone booth",
+     "category": "misc.other",
+     "count": 1,
+     "matched": [
+      "phone_booth_1"
+     ]
+    }
+   ],
+   "env_satisfied": 1,
+   "env_total": 1,
+   "env_failures": [],
+   "framing_ok": true,
+   "framing_failure": "",
+   "objects": 2,
+   "latency_ms": {
+    "llm": 0.245,
+    "validate": 0.486,
+    "total": 3.164,
+    "scorer_total": 3.178
+   }
+  },
+  {
+   "id": "ev1_016",
+   "tags": [
+    "outdoor",
+    "weather",
+    "lighting",
+    "short"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": true,
+   "prefix_issues": [],
+   "spatial_valid": true,
+   "spatial_issues": [],
+   "fixes": 0,
+   "recall_required": 1,
+   "recall_matched": 1,
+   "recall_details": [
+    {
+     "name": "streetlamp",
+     "category": "prop.streetlamp",
+     "count": 1,
+     "matched": [
+      "streetlamp_1"
+     ]
+    }
+   ],
+   "env_satisfied": 2,
+   "env_total": 2,
+   "env_failures": [],
+   "framing_ok": false,
+   "framing_failure": "shot_1@t=0: target covers 3.2% of the frame (< 5%)",
+   "objects": 1,
+   "latency_ms": {
+    "llm": 0.204,
+    "validate": 0.442,
+    "total": 3.534,
+    "scorer_total": 3.548
+   }
+  },
+  {
+   "id": "ev1_017",
+   "tags": [
+    "outdoor",
+    "people",
+    "lighting"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": true,
+   "prefix_issues": [],
+   "spatial_valid": true,
+   "spatial_issues": [],
+   "fixes": 0,
+   "recall_required": 3,
+   "recall_matched": 1,
+   "recall_details": [
+    {
+     "name": "water tank",
+     "category": "prop.barrel",
+     "count": 1,
+     "matched": []
+    },
+    {
+     "name": "satellite dish",
+     "category": "misc.other",
+     "count": 1,
+     "matched": []
+    },
+    {
+     "name": "man",
+     "category": "character.person",
+     "count": 1,
+     "matched": [
+      "man_1"
+     ]
+    }
+   ],
+   "env_satisfied": 1,
+   "env_total": 1,
+   "env_failures": [],
+   "framing_ok": true,
+   "framing_failure": "",
+   "objects": 3,
+   "latency_ms": {
+    "llm": 0.292,
+    "validate": 0.545,
+    "total": 3.252,
+    "scorer_total": 3.267
+   }
+  },
+  {
+   "id": "ev1_018",
+   "tags": [
+    "outdoor",
+    "street",
+    "people",
+    "props"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": true,
+   "prefix_issues": [],
+   "spatial_valid": true,
+   "spatial_issues": [],
+   "fixes": 0,
+   "recall_required": 5,
+   "recall_matched": 4,
+   "recall_details": [
+    {
+     "name": "crate",
+     "category": "prop.box",
+     "count": 3,
+     "matched": [
+      "crate_1",
+      "crate_2",
+      "crate_3"
+     ]
+    },
+    {
+     "name": "barrel",
+     "category": "prop.barrel",
+     "count": 1,
+     "matched": [
+      "barrel_1"
+     ]
+    },
+    {
+     "name": "merchant",
+     "category": "character.person",
+     "count": 1,
+     "matched": []
+    }
+   ],
+   "env_satisfied": 0,
+   "env_total": 0,
+   "env_failures": [],
+   "framing_ok": true,
+   "framing_failure": "",
+   "objects": 6,
+   "latency_ms": {
+    "llm": 0.338,
+    "validate": 0.737,
+    "total": 3.566,
+    "scorer_total": 3.583
+   }
+  },
+  {
+   "id": "ev1_019",
+   "tags": [
+    "outdoor",
+    "vehicle",
+    "camera",
+    "lighting"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": true,
+   "prefix_issues": [],
+   "spatial_valid": true,
+   "spatial_issues": [],
+   "fixes": 0,
+   "recall_required": 1,
+   "recall_matched": 1,
+   "recall_details": [
+    {
+     "name": "sports car",
+     "category": "vehicle.car",
+     "count": 1,
+     "matched": [
+      "sports_car_1"
+     ]
+    }
+   ],
+   "env_satisfied": 2,
+   "env_total": 2,
+   "env_failures": [],
+   "framing_ok": true,
+   "framing_failure": "",
+   "objects": 1,
+   "latency_ms": {
+    "llm": 0.215,
+    "validate": 0.478,
+    "total": 3.187,
+    "scorer_total": 3.202
+   }
+  },
+  {
+   "id": "ev1_020",
+   "tags": [
+    "outdoor",
+    "vehicle",
+    "nature",
+    "lighting"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": true,
+   "prefix_issues": [],
+   "spatial_valid": true,
+   "spatial_issues": [],
+   "fixes": 0,
+   "recall_required": 2,
+   "recall_matched": 2,
+   "recall_details": [
+    {
+     "name": "pickup truck",
+     "category": "vehicle.truck",
+     "count": 1,
+     "matched": [
+      "pickup_truck_1"
+     ]
+    },
+    {
+     "name": "dead tree",
+     "category": "nature.tree",
+     "count": 1,
+     "matched": [
+      "tree_1"
+     ]
+    }
+   ],
+   "env_satisfied": 1,
+   "env_total": 1,
+   "env_failures": [],
+   "framing_ok": true,
+   "framing_failure": "",
+   "objects": 6,
+   "latency_ms": {
+    "llm": 0.368,
+    "validate": 0.729,
+    "total": 3.586,
+    "scorer_total": 3.602
+   }
+  },
+  {
+   "id": "ev1_021",
+   "tags": [
+    "indoor",
+    "furniture",
+    "short"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": false,
+   "prefix_issues": [
+    "bottom 0.0000 is not on the ground 0.1000",
+    "bottom 0.0000 is not on the ground 0.1000",
+    "bottom 0.0000 is not on the ground 0.1000",
+    "bottom 0.0000 is not on the ground 0.1000",
+    "bottom 0.0000 is not on the ground 0.1000"
+   ],
+   "spatial_valid": true,
+   "spatial_issues": [],
+   "fixes": 5,
+   "recall_required": 3,
+   "recall_matched": 3,
+   "recall_details": [
+    {
+     "name": "sofa",
+     "category": "furniture.sofa",
+     "count": 1,
+     "matched": [
+      "sofa_1"
+     ]
+    },
+    {
+     "name": "coffee table",
+     "category": "furniture.table",
+     "count": 1,
+     "matched": [
+      "coffee_table_1"
+     ]
+    },
+    {
+     "name": "floor lamp",
+     "category": "light_fixture.lamp",
+     "count": 1,
+     "matched": [
+      "floor_lamp_1"
+     ]
+    }
+   ],
+   "env_satisfied": 0,
+   "env_total": 0,
+   "env_failures": [],
+   "framing_ok": true,
+   "framing_failure": "",
+   "objects": 6,
+   "latency_ms": {
+    "llm": 0.579,
+    "validate": 0.807,
+    "total": 3.91,
+    "scorer_total": 3.928
+   }
+  },
+  {
+   "id": "ev1_022",
+   "tags": [
+    "indoor",
+    "furniture"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": false,
+   "prefix_issues": [
+    "bottom 0.0000 is not on the ground 0.1000",
+    "bottom 0.0000 is not on the ground 0.1000",
+    "bottom 0.0000 is not on the ground 0.1000",
+    "bottom 0.0000 is not on the ground 0.1000",
+    "bottom 0.0000 is not on the ground 0.1000"
+   ],
+   "spatial_valid": true,
+   "spatial_issues": [],
+   "fixes": 7,
+   "recall_required": 6,
+   "recall_matched": 6,
+   "recall_details": [
+    {
+     "name": "dining table",
+     "category": "furniture.table",
+     "count": 1,
+     "matched": [
+      "dining_table_1"
+     ]
+    },
+    {
+     "name": "chair",
+     "category": "furniture.chair",
+     "count": 4,
+     "matched": [
+      "chair_1",
+      "chair_2",
+      "chair_3",
+      "chair_4"
+     ]
+    },
+    {
+     "name": "cabinet",
+     "category": "furniture.cabinet",
+     "count": 1,
+     "matched": [
+      "cabinet_1"
+     ]
+    }
+   ],
+   "env_satisfied": 0,
+   "env_total": 0,
+   "env_failures": [],
+   "framing_ok": true,
+   "framing_failure": "",
+   "objects": 8,
+   "latency_ms": {
+    "llm": 0.566,
+    "validate": 0.948,
+    "total": 4.014,
+    "scorer_total": 4.032
+   }
+  },
+  {
+   "id": "ev1_023",
+   "tags": [
+    "indoor",
+    "furniture",
+    "props"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": false,
+   "prefix_issues": [
+    "bottom 0.0000 is not on the ground 0.1000",
+    "bottom 0.0000 is not on the ground 0.1000",
+    "bottom 0.0000 is not on the ground 0.1000",
+    "bottom 0.0000 is not on the ground 0.1000"
+   ],
+   "spatial_valid": true,
+   "spatial_issues": [],
+   "fixes": 5,
+   "recall_required": 4,
+   "recall_matched": 4,
+   "recall_details": [
+    {
+     "name": "desk",
+     "category": "furniture.desk",
+     "count": 1,
+     "matched": [
+      "desk_1"
+     ]
+    },
+    {
+     "name": "office chair",
+     "category": "furniture.chair",
+     "count": 1,
+     "matched": [
+      "chair_1"
+     ]
+    },
+    {
+     "name": "monitor",
+     "category": "prop.screen",
+     "count": 1,
+     "matched": [
+      "monitor_1"
+     ]
+    },
+    {
+     "name": "bookshelf",
+     "category": "furniture.shelf",
+     "count": 1,
+     "matched": [
+      "bookshelf_1"
+     ]
+    }
+   ],
+   "env_satisfied": 0,
+   "env_total": 0,
+   "env_failures": [],
+   "framing_ok": true,
+   "framing_failure": "",
+   "objects": 6,
+   "latency_ms": {
+    "llm": 0.466,
+    "validate": 0.825,
+    "total": 3.769,
+    "scorer_total": 3.787
+   }
+  },
+  {
+   "id": "ev1_024",
+   "tags": [
+    "indoor",
+    "furniture",
+    "lighting"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": false,
+   "prefix_issues": [
+    "bottom 0.0000 is not on the ground 0.1000",
+    "bottom 0.0000 is not on the ground 0.1000",
+    "bottom 0.0000 is not on the ground 0.1000",
+    "bottom 0.0000 is not on the ground 0.1000",
+    "bottom 0.0000 is not on the ground 0.1000"
+   ],
+   "spatial_valid": true,
+   "spatial_issues": [],
+   "fixes": 5,
+   "recall_required": 4,
+   "recall_matched": 4,
+   "recall_details": [
+    {
+     "name": "double bed",
+     "category": "furniture.bed",
+     "count": 1,
+     "matched": [
+      "bed_1"
+     ]
+    },
+    {
+     "name": "nightstand",
+     "category": "furniture.cabinet",
+     "count": 2,
+     "matched": [
+      "nightstand_1",
+      "nightstand_2"
+     ]
+    },
+    {
+     "name": "table lamp",
+     "category": "light_fixture.lamp",
+     "count": 1,
+     "matched": [
+      "table_lamp_1"
+     ]
+    }
+   ],
+   "env_satisfied": 1,
+   "env_total": 1,
+   "env_failures": [],
+   "framing_ok": true,
+   "framing_failure": "",
+   "objects": 6,
+   "latency_ms": {
+    "llm": 0.423,
+    "validate": 0.8,
+    "total": 3.768,
+    "scorer_total": 3.785
+   }
+  },
+  {
+   "id": "ev1_025",
+   "tags": [
+    "indoor",
+    "furniture",
+    "lighting"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": false,
+   "prefix_issues": [
+    "bottom 0.0000 is not on the ground 0.1000",
+    "bottom 0.0000 is not on the ground 0.1000",
+    "bottom 0.0000 is not on the ground 0.1000",
+    "bottom 0.0000 is not on the ground 0.1000",
+    "bottom 0.0000 is not on the ground 0.1000"
+   ],
+   "spatial_valid": true,
+   "spatial_issues": [],
+   "fixes": 8,
+   "recall_required": 4,
+   "recall_matched": 4,
+   "recall_details": [
+    {
+     "name": "desk lamp",
+     "category": "light_fixture.lamp",
+     "count": 1,
+     "matched": [
+      "desk_lamp_1"
+     ]
+    },
+    {
+     "name": "filing cabinet",
+     "category": "furniture.cabinet",
+     "count": 1,
+     "matched": [
+      "cabinet_1"
+     ]
+    },
+    {
+     "name": "chair",
+     "category": "furniture.chair",
+     "count": 1,
+     "matched": [
+      "chair_1"
+     ]
+    },
+    {
+     "name": "desk",
+     "category": "furniture.desk",
+     "count": 1,
+     "matched": [
+      "desk_1"
+     ]
+    }
+   ],
+   "env_satisfied": 0,
+   "env_total": 0,
+   "env_failures": [],
+   "framing_ok": false,
+   "framing_failure": "shot_1@t=5: only 46% of the target bbox is inside the frame",
+   "objects": 9,
+   "latency_ms": {
+    "llm": 0.632,
+    "validate": 1.035,
+    "total": 4.183,
+    "scorer_total": 4.205
+   }
+  },
+  {
+   "id": "ev1_026",
+   "tags": [
+    "indoor",
+    "props"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": true,
+   "prefix_issues": [],
+   "spatial_valid": true,
+   "spatial_issues": [],
+   "fixes": 0,
+   "recall_required": 4,
+   "recall_matched": 4,
+   "recall_details": [
+    {
+     "name": "crate",
+     "category": "prop.box",
+     "count": 2,
+     "matched": [
+      "crate_1",
+      "crate_2"
+     ]
+    },
+    {
+     "name": "rocking chair",
+     "category": "furniture.chair",
+     "count": 1,
+     "matched": [
+      "chair_1"
+     ]
+    },
+    {
+     "name": "window",
+     "category": "structure.window",
+     "count": 1,
+     "matched": [
+      "window_1"
+     ]
+    }
+   ],
+   "env_satisfied": 0,
+   "env_total": 0,
+   "env_failures": [],
+   "framing_ok": true,
+   "framing_failure": "",
+   "objects": 4,
+   "latency_ms": {
+    "llm": 0.297,
+    "validate": 0.625,
+    "total": 3.409,
+    "scorer_total": 3.424
+   }
+  },
+  {
+   "id": "ev1_027",
+   "tags": [
+    "indoor",
+    "props",
+    "lighting"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": true,
+   "prefix_issues": [],
+   "spatial_valid": true,
+   "spatial_issues": [],
+   "fixes": 0,
+   "recall_required": 9,
+   "recall_matched": 9,
+   "recall_details": [
+    {
+     "name": "bottle",
+     "category": "prop.bottle",
+     "count": 5,
+     "matched": [
+      "bottle_1",
+      "bottle_2",
+      "bottle_3",
+      "bottle_4",
+      "bottle_5"
+     ]
+    },
+    {
+     "name": "bar stool",
+     "category": "furniture.chair",
+     "count": 3,
+     "matched": [
+      "bar_stool_1",
+      "bar_stool_2",
+      "bar_stool_3"
+     ]
+    },
+    {
+     "name": "neon sign",
+     "category": "light_fixture.neon",
+     "count": 1,
+     "matched": [
+      "neon_sign_1"
+     ]
+    }
+   ],
+   "env_satisfied": 0,
+   "env_total": 0,
+   "env_failures": [],
+   "framing_ok": true,
+   "framing_failure": "",
+   "objects": 10,
+   "latency_ms": {
+    "llm": 0.428,
+    "validate": 0.96,
+    "total": 4.119,
+    "scorer_total": 4.138
+   }
+  },
+  {
+   "id": "ev1_028",
+   "tags": [
+    "indoor",
+    "furniture"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": false,
+   "prefix_issues": [
+    "bottom 0.0000 is not on the ground 0.1000",
+    "bottom 0.0000 is not on the ground 0.1000",
+    "bottom 0.0000 is not on the ground 0.1000",
+    "bottom 0.0000 is not on the ground 0.1000"
+   ],
+   "spatial_valid": true,
+   "spatial_issues": [],
+   "fixes": 4,
+   "recall_required": 3,
+   "recall_matched": 3,
+   "recall_details": [
+    {
+     "name": "bunk bed",
+     "category": "furniture.bed",
+     "count": 1,
+     "matched": [
+      "bed_1"
+     ]
+    },
+    {
+     "name": "toy box",
+     "category": "prop.box",
+     "count": 1,
+     "matched": [
+      "box_1"
+     ]
+    },
+    {
+     "name": "shelf",
+     "category": "furniture.shelf",
+     "count": 1,
+     "matched": [
+      "shelf_1"
+     ]
+    }
+   ],
+   "env_satisfied": 0,
+   "env_total": 0,
+   "env_failures": [],
+   "framing_ok": true,
+   "framing_failure": "",
+   "objects": 5,
+   "latency_ms": {
+    "llm": 0.577,
+    "validate": 0.811,
+    "total": 4.014,
+    "scorer_total": 4.032
+   }
+  },
+  {
+   "id": "ev1_029",
+   "tags": [
+    "indoor",
+    "props",
+    "vehicle"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": false,
+   "prefix_issues": [
+    "bottom 0.0000 is not on the ground 0.1000",
+    "bottom 0.0000 is not on the ground 0.1000",
+    "bottom 0.0000 is not on the ground 0.1000",
+    "bottom 0.0000 is not on the ground 0.1000",
+    "bottom 0.0000 is not on the ground 0.1000"
+   ],
+   "spatial_valid": true,
+   "spatial_issues": [],
+   "fixes": 5,
+   "recall_required": 4,
+   "recall_matched": 2,
+   "recall_details": [
+    {
+     "name": "shelving rack",
+     "category": "furniture.shelf",
+     "count": 2,
+     "matched": [
+      "shelving_1"
+     ]
+    },
+    {
+     "name": "pallet",
+     "category": "prop.box",
+     "count": 1,
+     "matched": [
+      "box_1"
+     ]
+    },
+    {
+     "name": "forklift",
+     "category": "vehicle.truck",
+     "count": 1,
+     "matched": []
+    }
+   ],
+   "env_satisfied": 0,
+   "env_total": 0,
+   "env_failures": [],
+   "framing_ok": false,
+   "framing_failure": "shot_1@t=0: target covers 1.6% of the frame (< 5%)",
+   "objects": 6,
+   "latency_ms": {
+    "llm": 2.368,
+    "validate": 0.817,
+    "total": 5.784,
+    "scorer_total": 5.802
+   }
+  },
+  {
+   "id": "ev1_030",
+   "tags": [
+    "indoor",
+    "furniture"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": false,
+   "prefix_issues": [
+    "bottom 0.0000 is not on the ground 0.1000",
+    "bottom 0.0000 is not on the ground 0.1000",
+    "bottom 0.0000 is not on the ground 0.1000",
+    "bottom 0.0000 is not on the ground 0.1000",
+    "bottom 0.0000 is not on the ground 0.1000"
+   ],
+   "spatial_valid": true,
+   "spatial_issues": [],
+   "fixes": 9,
+   "recall_required": 8,
+   "recall_matched": 8,
+   "recall_details": [
+    {
+     "name": "bookshelf",
+     "category": "furniture.shelf",
+     "count": 3,
+     "matched": [
+      "shelf_1",
+      "shelf_2",
+      "shelf_3"
+     ]
+    },
+    {
+     "name": "table",
+     "category": "furniture.table",
+     "count": 1,
+     "matched": [
+      "table_1"
+     ]
+    },
+    {
+     "name": "chair",
+     "category": "furniture.chair",
+     "count": 4,
+     "matched": [
+      "chair_1",
+      "chair_2",
+      "chair_3",
+      "chair_4"
+     ]
+    }
+   ],
+   "env_satisfied": 0,
+   "env_total": 0,
+   "env_failures": [],
+   "framing_ok": true,
+   "framing_failure": "",
+   "objects": 10,
+   "latency_ms": {
+    "llm": 1.288,
+    "validate": 1.109,
+    "total": 5.04,
+    "scorer_total": 5.059
+   }
+  },
+  {
+   "id": "ev1_031",
+   "tags": [
+    "indoor",
+    "furniture",
+    "short"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": true,
+   "prefix_issues": [],
+   "spatial_valid": true,
+   "spatial_issues": [],
+   "fixes": 0,
+   "recall_required": 3,
+   "recall_matched": 3,
+   "recall_details": [
+    {
+     "name": "tv",
+     "category": "prop.screen",
+     "count": 1,
+     "matched": [
+      "tv_1"
+     ]
+    },
+    {
+     "name": "cabinet",
+     "category": "furniture.cabinet",
+     "count": 1,
+     "matched": [
+      "cabinet_1"
+     ]
+    },
+    {
+     "name": "sofa",
+     "category": "furniture.sofa",
+     "count": 1,
+     "matched": [
+      "sofa_1"
+     ]
+    }
+   ],
+   "env_satisfied": 0,
+   "env_total": 0,
+   "env_failures": [],
+   "framing_ok": true,
+   "framing_failure": "",
+   "objects": 3,
+   "latency_ms": {
+    "llm": 0.279,
+    "validate": 0.683,
+    "total": 3.609,
+    "scorer_total": 3.625
+   }
+  },
+  {
+   "id": "ev1_032",
+   "tags": [
+    "indoor",
+    "furniture"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": false,
+   "prefix_issues": [
+    "bottom 0.0000 is not on the ground 0.1000",
+    "bottom 0.0000 is not on the ground 0.1000",
+    "bottom 0.0000 is not on the ground 0.1000",
+    "bottom 0.0000 is not on the ground 0.1000"
+   ],
+   "spatial_valid": true,
+   "spatial_issues": [],
+   "fixes": 4,
+   "recall_required": 4,
+   "recall_matched": 4,
+   "recall_details": [
+    {
+     "name": "column",
+     "category": "structure.column",
+     "count": 2,
+     "matched": [
+      "column_1",
+      "column_2"
+     ]
+    },
+    {
+     "name": "armchair",
+     "category": "furniture.chair",
+     "count": 1,
+     "matched": [
+      "armchair_1"
+     ]
+    },
+    {
+     "name": "potted palm",
+     "category": "prop.plant",
+     "count": 1,
+     "matched": [
+      "palm_1"
+     ]
+    }
+   ],
+   "env_satisfied": 0,
+   "env_total": 0,
+   "env_failures": [],
+   "framing_ok": true,
+   "framing_failure": "",
+   "objects": 5,
+   "latency_ms": {
+    "llm": 0.492,
+    "validate": 0.805,
+    "total": 4.034,
+    "scorer_total": 4.053
+   }
+  },
+  {
+   "id": "ev1_033",
+   "tags": [
+    "indoor",
+    "vehicle",
+    "props"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": false,
+   "prefix_issues": [
+    "bottom 0.0000 is not on the ground 0.1000",
+    "bottom 0.0000 is not on the ground 0.1000",
+    "bottom 0.0000 is not on the ground 0.1000",
+    "bottom 0.0000 is not on the ground 0.1000",
+    "camera inside 'hatchback_1' at frame 86"
+   ],
+   "spatial_valid": true,
+   "spatial_issues": [],
+   "fixes": 5,
+   "recall_required": 3,
+   "recall_matched": 2,
+   "recall_details": [
+    {
+     "name": "hatchback",
+     "category": "vehicle.car",
+     "count": 1,
+     "matched": [
+      "hatchback_1"
+     ]
+    },
+    {
+     "name": "workbench",
+     "category": "furniture.table",
+     "count": 1,
+     "matched": [
+      "workbench_1"
+     ]
+    },
+    {
+     "name": "toolbox",
+     "category": "prop.box",
+     "count": 1,
+     "matched": []
+    }
+   ],
+   "env_satisfied": 0,
+   "env_total": 0,
+   "env_failures": [],
+   "framing_ok": false,
+   "framing_failure": "shot_1@t=0: only 23% of the target bbox is inside the frame",
+   "objects": 5,
+   "latency_ms": {
+    "llm": 0.499,
+    "validate": 0.778,
+    "total": 3.904,
+    "scorer_total": 3.921
+   }
+  },
+  {
+   "id": "ev1_034",
+   "tags": [
+    "indoor",
+    "lighting",
+    "short"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": true,
+   "prefix_issues": [],
+   "spatial_valid": true,
+   "spatial_issues": [],
+   "fixes": 0,
+   "recall_required": 2,
+   "recall_matched": 2,
+   "recall_details": [
+    {
+     "name": "hanging lantern",
+     "category": "light_fixture.lantern",
+     "count": 1,
+     "matched": [
+      "lantern_1"
+     ]
+    },
+    {
+     "name": "barrel",
+     "category": "prop.barrel",
+     "count": 1,
+     "matched": [
+      "barrel_1"
+     ]
+    }
+   ],
+   "env_satisfied": 0,
+   "env_total": 0,
+   "env_failures": [],
+   "framing_ok": true,
+   "framing_failure": "",
+   "objects": 2,
+   "latency_ms": {
+    "llm": 0.259,
+    "validate": 0.539,
+    "total": 3.334,
+    "scorer_total": 3.348
+   }
+  },
+  {
+   "id": "ev1_035",
+   "tags": [
+    "indoor",
+    "furniture"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": false,
+   "prefix_issues": [
+    "bottom 0.0000 is not on the ground 0.1000",
+    "bottom 0.0000 is not on the ground 0.1000",
+    "bottom 0.0000 is not on the ground 0.1000",
+    "bottom 0.0000 is not on the ground 0.1000",
+    "bottom 0.0000 is not on the ground 0.1000"
+   ],
+   "spatial_valid": true,
+   "spatial_issues": [],
+   "fixes": 13,
+   "recall_required": 8,
+   "recall_matched": 8,
+   "recall_details": [
+    {
+     "name": "teacher's desk",
+     "category": "furniture.desk",
+     "count": 1,
+     "matched": [
+      "desk_1"
+     ]
+    },
+    {
+     "name": "student desk",
+     "category": "furniture.desk",
+     "count": 6,
+     "matched": [
+      "desk_2",
+      "desk_3",
+      "desk_4",
+      "desk_5",
+      "desk_6",
+      "desk_7"
+     ]
+    },
+    {
+     "name": "whiteboard",
+     "category": "prop.screen",
+     "count": 1,
+     "matched": [
+      "screen_1"
+     ]
+    }
+   ],
+   "env_satisfied": 0,
+   "env_total": 0,
+   "env_failures": [],
+   "framing_ok": true,
+   "framing_failure": "",
+   "objects": 14,
+   "latency_ms": {
+    "llm": 1.267,
+    "validate": 1.308,
+    "total": 5.005,
+    "scorer_total": 5.025
+   }
+  },
+  {
+   "id": "ev1_036",
+   "tags": [
+    "indoor",
+    "props"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": true,
+   "prefix_issues": [],
+   "spatial_valid": true,
+   "spatial_issues": [],
+   "fixes": 0,
+   "recall_required": 6,
+   "recall_matched": 5,
+   "recall_details": [
+    {
+     "name": "barrel",
+     "category": "prop.barrel",
+     "count": 3,
+     "matched": [
+      "barrel_1",
+      "barrel_2"
+     ]
+    },
+    {
+     "name": "table",
+     "category": "furniture.table",
+     "count": 1,
+     "matched": [
+      "table_1"
+     ]
+    },
+    {
+     "name": "wine bottle",
+     "category": "prop.bottle",
+     "count": 2,
+     "matched": [
+      "wine_bottle_1",
+      "wine_bottle_2"
+     ]
+    }
+   ],
+   "env_satisfied": 0,
+   "env_total": 0,
+   "env_failures": [],
+   "framing_ok": true,
+   "framing_failure": "",
+   "objects": 5,
+   "latency_ms": {
+    "llm": 0.31,
+    "validate": 0.68,
+    "total": 3.497,
+    "scorer_total": 3.513
+   }
+  },
+  {
+   "id": "ev1_037",
+   "tags": [
+    "indoor",
+    "camera"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": false,
+   "prefix_issues": [
+    "penetrates 'wall_2' by more than 1 cm",
+    "bottom 0.0000 is not on the ground 0.1000",
+    "bottom 0.0000 is not on the ground 0.1000",
+    "bottom 0.0000 is not on the ground 0.1000",
+    "bottom 0.0000 is not on the ground 0.1000"
+   ],
+   "spatial_valid": true,
+   "spatial_issues": [],
+   "fixes": 8,
+   "recall_required": 4,
+   "recall_matched": 4,
+   "recall_details": [
+    {
+     "name": "screen",
+     "category": "prop.screen",
+     "count": 3,
+     "matched": [
+      "screen_1",
+      "screen_2",
+      "screen_3"
+     ]
+    },
+    {
+     "name": "bench",
+     "category": "misc.other",
+     "count": 1,
+     "matched": [
+      "bench_1"
+     ]
+    }
+   ],
+   "env_satisfied": 1,
+   "env_total": 1,
+   "env_failures": [],
+   "framing_ok": true,
+   "framing_failure": "",
+   "objects": 7,
+   "latency_ms": {
+    "llm": 0.512,
+    "validate": 0.952,
+    "total": 3.94,
+    "scorer_total": 3.957
+   }
+  },
+  {
+   "id": "ev1_038",
+   "tags": [
+    "indoor",
+    "props"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": false,
+   "prefix_issues": [
+    "penetrates 'mug_1' by more than 1 cm"
+   ],
+   "spatial_valid": true,
+   "spatial_issues": [],
+   "fixes": 1,
+   "recall_required": 5,
+   "recall_matched": 4,
+   "recall_details": [
+    {
+     "name": "desk",
+     "category": "furniture.desk",
+     "count": 1,
+     "matched": [
+      "desk_1"
+     ]
+    },
+    {
+     "name": "laptop",
+     "category": "prop.screen",
+     "count": 1,
+     "matched": [
+      "laptop_1"
+     ]
+    },
+    {
+     "name": "desk lamp",
+     "category": "light_fixture.lamp",
+     "count": 1,
+     "matched": [
+      "desk_lamp_1"
+     ]
+    },
+    {
+     "name": "mug",
+     "category": "misc.other",
+     "count": 1,
+     "matched": [
+      "mug_1"
+     ]
+    },
+    {
+     "name": "books",
+     "category": "prop.box",
+     "count": 1,
+     "matched": []
+    }
+   ],
+   "env_satisfied": 0,
+   "env_total": 0,
+   "env_failures": [],
+   "framing_ok": true,
+   "framing_failure": "",
+   "objects": 4,
+   "latency_ms": {
+    "llm": 0.275,
+    "validate": 0.66,
+    "total": 3.433,
+    "scorer_total": 3.45
+   }
+  },
+  {
+   "id": "ev1_039",
+   "tags": [
+    "indoor",
+    "structure",
+    "short"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": true,
+   "prefix_issues": [],
+   "spatial_valid": true,
+   "spatial_issues": [],
+   "fixes": 0,
+   "recall_required": 2,
+   "recall_matched": 2,
+   "recall_details": [
+    {
+     "name": "staircase",
+     "category": "structure.stairs",
+     "count": 1,
+     "matched": [
+      "staircase_1"
+     ]
+    },
+    {
+     "name": "door",
+     "category": "structure.door",
+     "count": 1,
+     "matched": [
+      "door_1"
+     ]
+    }
+   ],
+   "env_satisfied": 0,
+   "env_total": 0,
+   "env_failures": [],
+   "framing_ok": true,
+   "framing_failure": "",
+   "objects": 2,
+   "latency_ms": {
+    "llm": 0.206,
+    "validate": 0.505,
+    "total": 3.243,
+    "scorer_total": 3.257
+   }
+  },
+  {
+   "id": "ev1_040",
+   "tags": [
+    "indoor",
+    "furniture",
+    "lighting"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": false,
+   "prefix_issues": [
+    "bottom 0.0000 is not on the ground 0.1000",
+    "bottom 0.0000 is not on the ground 0.1000",
+    "bottom 0.0000 is not on the ground 0.1000",
+    "bottom 0.0000 is not on the ground 0.1000",
+    "bottom 0.0000 is not on the ground 0.1000"
+   ],
+   "spatial_valid": true,
+   "spatial_issues": [],
+   "fixes": 6,
+   "recall_required": 4,
+   "recall_matched": 4,
+   "recall_details": [
+    {
+     "name": "round table",
+     "category": "furniture.table",
+     "count": 1,
+     "matched": [
+      "table_1"
+     ]
+    },
+    {
+     "name": "chair",
+     "category": "furniture.chair",
+     "count": 2,
+     "matched": [
+      "chair_1",
+      "chair_2"
+     ]
+    },
+    {
+     "name": "lantern",
+     "category": "light_fixture.lantern",
+     "count": 1,
+     "matched": [
+      "candle_1"
+     ]
+    }
+   ],
+   "env_satisfied": 0,
+   "env_total": 0,
+   "env_failures": [],
+   "framing_ok": true,
+   "framing_failure": "",
+   "objects": 7,
+   "latency_ms": {
+    "llm": 0.555,
+    "validate": 0.894,
+    "total": 3.948,
+    "scorer_total": 3.968
+   }
+  },
+  {
+   "id": "ev1_041",
+   "tags": [
+    "outdoor",
+    "nature"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": true,
+   "prefix_issues": [],
+   "spatial_valid": true,
+   "spatial_issues": [],
+   "fixes": 0,
+   "recall_required": 7,
+   "recall_matched": 7,
+   "recall_details": [
+    {
+     "name": "pine tree",
+     "category": "nature.tree",
+     "count": 5,
+     "matched": [
+      "pine_tree_1",
+      "pine_tree_2",
+      "pine_tree_3",
+      "pine_tree_4",
+      "pine_tree_5"
+     ]
+    },
+    {
+     "name": "boulder",
+     "category": "nature.rock",
+     "count": 1,
+     "matched": [
+      "boulder_1"
+     ]
+    },
+    {
+     "name": "lantern",
+     "category": "light_fixture.lantern",
+     "count": 1,
+     "matched": [
+      "lantern_1"
+     ]
+    }
+   ],
+   "env_satisfied": 0,
+   "env_total": 0,
+   "env_failures": [],
+   "framing_ok": true,
+   "framing_failure": "",
+   "objects": 10,
+   "latency_ms": {
+    "llm": 0.496,
+    "validate": 0.971,
+    "total": 3.944,
+    "scorer_total": 3.962
+   }
+  },
+  {
+   "id": "ev1_042",
+   "tags": [
+    "outdoor",
+    "nature",
+    "vehicle",
+    "lighting"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": true,
+   "prefix_issues": [],
+   "spatial_valid": true,
+   "spatial_issues": [],
+   "fixes": 0,
+   "recall_required": 3,
+   "recall_matched": 3,
+   "recall_details": [
+    {
+     "name": "palm tree",
+     "category": "nature.tree",
+     "count": 2,
+     "matched": [
+      "palm_tree_1",
+      "palm_tree_2"
+     ]
+    },
+    {
+     "name": "rowboat",
+     "category": "vehicle.boat",
+     "count": 1,
+     "matched": [
+      "rowboat_1"
+     ]
+    }
+   ],
+   "env_satisfied": 1,
+   "env_total": 1,
+   "env_failures": [],
+   "framing_ok": true,
+   "framing_failure": "",
+   "objects": 6,
+   "latency_ms": {
+    "llm": 0.423,
+    "validate": 0.714,
+    "total": 3.622,
+    "scorer_total": 3.639
+   }
+  },
+  {
+   "id": "ev1_043",
+   "tags": [
+    "outdoor",
+    "nature",
+    "weather"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": true,
+   "prefix_issues": [],
+   "spatial_valid": true,
+   "spatial_issues": [],
+   "fixes": 0,
+   "recall_required": 2,
+   "recall_matched": 2,
+   "recall_details": [
+    {
+     "name": "boat",
+     "category": "vehicle.boat",
+     "count": 1,
+     "matched": [
+      "boat_1"
+     ]
+    },
+    {
+     "name": "dock post",
+     "category": "structure.column",
+     "count": 1,
+     "matched": [
+      "post_1"
+     ]
+    }
+   ],
+   "env_satisfied": 2,
+   "env_total": 2,
+   "env_failures": [],
+   "framing_ok": true,
+   "framing_failure": "",
+   "objects": 6,
+   "latency_ms": {
+    "llm": 0.359,
+    "validate": 0.709,
+    "total": 3.592,
+    "scorer_total": 3.609
+   }
+  },
+  {
+   "id": "ev1_044",
+   "tags": [
+    "outdoor",
+    "nature"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": true,
+   "prefix_issues": [],
+   "spatial_valid": true,
+   "spatial_issues": [],
+   "fixes": 0,
+   "recall_required": 5,
+   "recall_matched": 5,
+   "recall_details": [
+    {
+     "name": "hedge",
+     "category": "nature.bush",
+     "count": 1,
+     "matched": [
+      "hedge_1"
+     ]
+    },
+    {
+     "name": "bush",
+     "category": "nature.bush",
+     "count": 3,
+     "matched": [
+      "bush_1",
+      "bush_2",
+      "bush_3"
+     ]
+    },
+    {
+     "name": "bench",
+     "category": "misc.other",
+     "count": 1,
+     "matched": [
+      "bench_1"
+     ]
+    }
+   ],
+   "env_satisfied": 0,
+   "env_total": 0,
+   "env_failures": [],
+   "framing_ok": true,
+   "framing_failure": "",
+   "objects": 8,
+   "latency_ms": {
+    "llm": 0.423,
+    "validate": 0.853,
+    "total": 3.805,
+    "scorer_total": 3.823
+   }
+  },
+  {
+   "id": "ev1_045",
+   "tags": [
+    "outdoor",
+    "nature",
+    "weather",
+    "short"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": true,
+   "prefix_issues": [],
+   "spatial_valid": true,
+   "spatial_issues": [],
+   "fixes": 0,
+   "recall_required": 1,
+   "recall_matched": 1,
+   "recall_details": [
+    {
+     "name": "oak tree",
+     "category": "nature.tree",
+     "count": 1,
+     "matched": [
+      "oak_tree_1"
+     ]
+    }
+   ],
+   "env_satisfied": 1,
+   "env_total": 1,
+   "env_failures": [],
+   "framing_ok": true,
+   "framing_failure": "",
+   "objects": 2,
+   "latency_ms": {
+    "llm": 0.212,
+    "validate": 0.497,
+    "total": 3.194,
+    "scorer_total": 3.209
+   }
+  },
+  {
+   "id": "ev1_046",
+   "tags": [
+    "outdoor",
+    "nature",
+    "people"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": true,
+   "prefix_issues": [],
+   "spatial_valid": true,
+   "spatial_issues": [],
+   "fixes": 0,
+   "recall_required": 4,
+   "recall_matched": 3,
+   "recall_details": [
+    {
+     "name": "rock",
+     "category": "nature.rock",
+     "count": 3,
+     "matched": [
+      "rock_1",
+      "rock_2",
+      "rock_3"
+     ]
+    },
+    {
+     "name": "hiker",
+     "category": "character.person",
+     "count": 1,
+     "matched": []
+    }
+   ],
+   "env_satisfied": 0,
+   "env_total": 0,
+   "env_failures": [],
+   "framing_ok": true,
+   "framing_failure": "",
+   "objects": 4,
+   "latency_ms": {
+    "llm": 0.286,
+    "validate": 0.596,
+    "total": 3.332,
+    "scorer_total": 3.348
+   }
+  },
+  {
+   "id": "ev1_047",
+   "tags": [
+    "outdoor",
+    "nature"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": true,
+   "prefix_issues": [],
+   "spatial_valid": true,
+   "spatial_issues": [],
+   "fixes": 0,
+   "recall_required": 4,
+   "recall_matched": 2,
+   "recall_details": [
+    {
+     "name": "birch tree",
+     "category": "nature.tree",
+     "count": 3,
+     "matched": [
+      "birch_1"
+     ]
+    },
+    {
+     "name": "fence",
+     "category": "structure.fence",
+     "count": 1,
+     "matched": [
+      "fence_1"
+     ]
+    }
+   ],
+   "env_satisfied": 0,
+   "env_total": 0,
+   "env_failures": [],
+   "framing_ok": true,
+   "framing_failure": "",
+   "objects": 2,
+   "latency_ms": {
+    "llm": 0.2,
+    "validate": 0.524,
+    "total": 3.181,
+    "scorer_total": 3.196
+   }
+  },
+  {
+   "id": "ev1_048",
+   "tags": [
+    "outdoor",
+    "nature",
+    "animals",
+    "lighting"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": true,
+   "prefix_issues": [],
+   "spatial_valid": true,
+   "spatial_issues": [],
+   "fixes": 0,
+   "recall_required": 3,
+   "recall_matched": 3,
+   "recall_details": [
+    {
+     "name": "cow",
+     "category": "character.animal",
+     "count": 1,
+     "matched": [
+      "cow_1"
+     ]
+    },
+    {
+     "name": "horse",
+     "category": "character.animal",
+     "count": 1,
+     "matched": [
+      "horse_1"
+     ]
+    },
+    {
+     "name": "rail fence",
+     "category": "structure.fence",
+     "count": 1,
+     "matched": [
+      "fence_1"
+     ]
+    }
+   ],
+   "env_satisfied": 1,
+   "env_total": 1,
+   "env_failures": [],
+   "framing_ok": true,
+   "framing_failure": "",
+   "objects": 5,
+   "latency_ms": {
+    "llm": 0.335,
+    "validate": 0.698,
+    "total": 3.529,
+    "scorer_total": 3.546
+   }
+  },
+  {
+   "id": "ev1_049",
+   "tags": [
+    "outdoor",
+    "vehicle",
+    "props"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": true,
+   "prefix_issues": [],
+   "spatial_valid": true,
+   "spatial_issues": [],
+   "fixes": 0,
+   "recall_required": 4,
+   "recall_matched": 3,
+   "recall_details": [
+    {
+     "name": "sailboat",
+     "category": "vehicle.boat",
+     "count": 1,
+     "matched": [
+      "sailboat_1"
+     ]
+    },
+    {
+     "name": "motorboat",
+     "category": "vehicle.boat",
+     "count": 1,
+     "matched": []
+    },
+    {
+     "name": "barrel",
+     "category": "prop.barrel",
+     "count": 2,
+     "matched": [
+      "barrel_1",
+      "barrel_2"
+     ]
+    }
+   ],
+   "env_satisfied": 0,
+   "env_total": 0,
+   "env_failures": [],
+   "framing_ok": true,
+   "framing_failure": "",
+   "objects": 7,
+   "latency_ms": {
+    "llm": 0.382,
+    "validate": 0.804,
+    "total": 3.646,
+    "scorer_total": 3.663
+   }
+  },
+  {
+   "id": "ev1_050",
+   "tags": [
+    "outdoor",
+    "nature",
+    "short"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": true,
+   "prefix_issues": [],
+   "spatial_valid": true,
+   "spatial_issues": [],
+   "fixes": 0,
+   "recall_required": 2,
+   "recall_matched": 2,
+   "recall_details": [
+    {
+     "name": "cactus",
+     "category": "prop.plant",
+     "count": 1,
+     "matched": [
+      "cactus_1"
+     ]
+    },
+    {
+     "name": "flat rock",
+     "category": "nature.rock",
+     "count": 1,
+     "matched": [
+      "rock_1"
+     ]
+    }
+   ],
+   "env_satisfied": 1,
+   "env_total": 1,
+   "env_failures": [],
+   "framing_ok": true,
+   "framing_failure": "",
+   "objects": 2,
+   "latency_ms": {
+    "llm": 0.231,
+    "validate": 4.42,
+    "total": 7.108,
+    "scorer_total": 7.123
+   }
+  },
+  {
+   "id": "ev1_051",
+   "tags": [
+    "outdoor",
+    "nature",
+    "weather",
+    "camera"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": true,
+   "prefix_issues": [],
+   "spatial_valid": true,
+   "spatial_issues": [],
+   "fixes": 0,
+   "recall_required": 3,
+   "recall_matched": 1,
+   "recall_details": [
+    {
+     "name": "pine tree",
+     "category": "nature.tree",
+     "count": 3,
+     "matched": [
+      "pine_1"
+     ]
+    }
+   ],
+   "env_satisfied": 3,
+   "env_total": 3,
+   "env_failures": [],
+   "framing_ok": true,
+   "framing_failure": "",
+   "objects": 4,
+   "latency_ms": {
+    "llm": 0.305,
+    "validate": 0.567,
+    "total": 3.43,
+    "scorer_total": 3.447
+   }
+  },
+  {
+   "id": "ev1_052",
+   "tags": [
+    "outdoor",
+    "nature",
+    "weather"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": true,
+   "prefix_issues": [],
+   "spatial_valid": true,
+   "spatial_issues": [],
+   "fixes": 0,
+   "recall_required": 4,
+   "recall_matched": 4,
+   "recall_details": [
+    {
+     "name": "fountain",
+     "category": "nature.water",
+     "count": 1,
+     "matched": [
+      "fountain_1"
+     ]
+    },
+    {
+     "name": "bench",
+     "category": "misc.other",
+     "count": 2,
+     "matched": [
+      "bench_1",
+      "bench_2"
+     ]
+    },
+    {
+     "name": "streetlamp",
+     "category": "prop.streetlamp",
+     "count": 1,
+     "matched": [
+      "streetlamp_1"
+     ]
+    }
+   ],
+   "env_satisfied": 1,
+   "env_total": 1,
+   "env_failures": [],
+   "framing_ok": false,
+   "framing_failure": "shot_1@t=0: target covers 3.2% of the frame (< 5%)",
+   "objects": 8,
+   "latency_ms": {
+    "llm": 0.447,
+    "validate": 0.844,
+    "total": 3.783,
+    "scorer_total": 3.801
+   }
+  },
+  {
+   "id": "ev1_053",
+   "tags": [
+    "outdoor",
+    "nature",
+    "weather",
+    "short"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": true,
+   "prefix_issues": [],
+   "spatial_valid": true,
+   "spatial_issues": [],
+   "fixes": 0,
+   "recall_required": 3,
+   "recall_matched": 3,
+   "recall_details": [
+    {
+     "name": "dead tree",
+     "category": "nature.tree",
+     "count": 1,
+     "matched": [
+      "tree_1"
+     ]
+    },
+    {
+     "name": "rock",
+     "category": "nature.rock",
+     "count": 2,
+     "matched": [
+      "rock_1",
+      "rock_2"
+     ]
+    }
+   ],
+   "env_satisfied": 1,
+   "env_total": 1,
+   "env_failures": [],
+   "framing_ok": true,
+   "framing_failure": "",
+   "objects": 4,
+   "latency_ms": {
+    "llm": 0.292,
+    "validate": 0.625,
+    "total": 3.407,
+    "scorer_total": 3.423
+   }
+  },
+  {
+   "id": "ev1_054",
+   "tags": [
+    "outdoor",
+    "nature",
+    "lighting"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": true,
+   "prefix_issues": [],
+   "spatial_valid": true,
+   "spatial_issues": [],
+   "fixes": 0,
+   "recall_required": 4,
+   "recall_matched": 4,
+   "recall_details": [
+    {
+     "name": "tent",
+     "category": "misc.other",
+     "count": 1,
+     "matched": [
+      "tent_1"
+     ]
+    },
+    {
+     "name": "camping lantern",
+     "category": "light_fixture.lantern",
+     "count": 1,
+     "matched": [
+      "lantern_1"
+     ]
+    },
+    {
+     "name": "chair",
+     "category": "furniture.chair",
+     "count": 2,
+     "matched": [
+      "chair_1",
+      "chair_2"
+     ]
+    }
+   ],
+   "env_satisfied": 1,
+   "env_total": 1,
+   "env_failures": [],
+   "framing_ok": true,
+   "framing_failure": "",
+   "objects": 4,
+   "latency_ms": {
+    "llm": 0.319,
+    "validate": 0.637,
+    "total": 3.434,
+    "scorer_total": 3.45
+   }
+  },
+  {
+   "id": "ev1_055",
+   "tags": [
+    "outdoor",
+    "nature"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": true,
+   "prefix_issues": [],
+   "spatial_valid": true,
+   "spatial_issues": [],
+   "fixes": 0,
+   "recall_required": 5,
+   "recall_matched": 5,
+   "recall_details": [
+    {
+     "name": "pool",
+     "category": "nature.water",
+     "count": 1,
+     "matched": [
+      "pool_1"
+     ]
+    },
+    {
+     "name": "rock",
+     "category": "nature.rock",
+     "count": 2,
+     "matched": [
+      "rock_1",
+      "rock_2"
+     ]
+    },
+    {
+     "name": "bush",
+     "category": "nature.bush",
+     "count": 2,
+     "matched": [
+      "bush_1",
+      "bush_2"
+     ]
+    }
+   ],
+   "env_satisfied": 0,
+   "env_total": 0,
+   "env_failures": [],
+   "framing_ok": true,
+   "framing_failure": "",
+   "objects": 7,
+   "latency_ms": {
+    "llm": 0.352,
+    "validate": 0.813,
+    "total": 3.655,
+    "scorer_total": 3.672
+   }
+  },
+  {
+   "id": "ev1_056",
+   "tags": [
+    "outdoor",
+    "people",
+    "animals",
+    "short"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": true,
+   "prefix_issues": [],
+   "spatial_valid": true,
+   "spatial_issues": [],
+   "fixes": 0,
+   "recall_required": 2,
+   "recall_matched": 2,
+   "recall_details": [
+    {
+     "name": "man",
+     "category": "character.person",
+     "count": 1,
+     "matched": [
+      "man_1"
+     ]
+    },
+    {
+     "name": "dog",
+     "category": "character.animal",
+     "count": 1,
+     "matched": [
+      "dog_1"
+     ]
+    }
+   ],
+   "env_satisfied": 0,
+   "env_total": 0,
+   "env_failures": [],
+   "framing_ok": true,
+   "framing_failure": "",
+   "objects": 4,
+   "latency_ms": {
+    "llm": 0.253,
+    "validate": 0.614,
+    "total": 3.341,
+    "scorer_total": 3.358
+   }
+  },
+  {
+   "id": "ev1_057",
+   "tags": [
+    "people",
+    "furniture",
+    "short"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": false,
+   "prefix_issues": [
+    "bottom 0.0000 is not on the ground 0.1000",
+    "bottom 0.0000 is not on the ground 0.1000",
+    "bottom 0.0000 is not on the ground 0.1000",
+    "bottom 0.0000 is not on the ground 0.1000",
+    "bottom 0.0000 is not on the ground 0.1000"
+   ],
+   "spatial_valid": true,
+   "spatial_issues": [],
+   "fixes": 8,
+   "recall_required": 3,
+   "recall_matched": 3,
+   "recall_details": [
+    {
+     "name": "person",
+     "category": "character.person",
+     "count": 2,
+     "matched": [
+      "person_1",
+      "person_2"
+     ]
+    },
+    {
+     "name": "round table",
+     "category": "furniture.table",
+     "count": 1,
+     "matched": [
+      "table_1"
+     ]
+    }
+   ],
+   "env_satisfied": 0,
+   "env_total": 0,
+   "env_failures": [],
+   "framing_ok": true,
+   "framing_failure": "",
+   "objects": 9,
+   "latency_ms": {
+    "llm": 0.954,
+    "validate": 0.988,
+    "total": 4.459,
+    "scorer_total": 4.478
+   }
+  },
+  {
+   "id": "ev1_058",
+   "tags": [
+    "indoor",
+    "animals"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": true,
+   "prefix_issues": [],
+   "spatial_valid": true,
+   "spatial_issues": [],
+   "fixes": 0,
+   "recall_required": 3,
+   "recall_matched": 3,
+   "recall_details": [
+    {
+     "name": "cat",
+     "category": "character.animal",
+     "count": 1,
+     "matched": [
+      "cat_1"
+     ]
+    },
+    {
+     "name": "armchair",
+     "category": "furniture.chair",
+     "count": 1,
+     "matched": [
+      "armchair_1"
+     ]
+    },
+    {
+     "name": "window",
+     "category": "structure.window",
+     "count": 1,
+     "matched": [
+      "window_1"
+     ]
+    }
+   ],
+   "env_satisfied": 0,
+   "env_total": 0,
+   "env_failures": [],
+   "framing_ok": true,
+   "framing_failure": "",
+   "objects": 3,
+   "latency_ms": {
+    "llm": 0.248,
+    "validate": 0.57,
+    "total": 3.313,
+    "scorer_total": 3.33
+   }
+  },
+  {
+   "id": "ev1_059",
+   "tags": [
+    "outdoor",
+    "people",
+    "nature"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": true,
+   "prefix_issues": [],
+   "spatial_valid": true,
+   "spatial_issues": [],
+   "fixes": 0,
+   "recall_required": 3,
+   "recall_matched": 3,
+   "recall_details": [
+    {
+     "name": "child",
+     "category": "character.person",
+     "count": 1,
+     "matched": [
+      "child_1"
+     ]
+    },
+    {
+     "name": "kite",
+     "category": "misc.other",
+     "count": 1,
+     "matched": [
+      "bench_1"
+     ]
+    },
+    {
+     "name": "oak tree",
+     "category": "nature.tree",
+     "count": 1,
+     "matched": [
+      "oak_tree_1"
+     ]
+    }
+   ],
+   "env_satisfied": 0,
+   "env_total": 0,
+   "env_failures": [],
+   "framing_ok": true,
+   "framing_failure": "",
+   "objects": 3,
+   "latency_ms": {
+    "llm": 0.265,
+    "validate": 0.569,
+    "total": 3.35,
+    "scorer_total": 3.366
+   }
+  },
+  {
+   "id": "ev1_060",
+   "tags": [
+    "outdoor",
+    "people",
+    "vehicle"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": true,
+   "prefix_issues": [],
+   "spatial_valid": true,
+   "spatial_issues": [],
+   "fixes": 0,
+   "recall_required": 6,
+   "recall_matched": 6,
+   "recall_details": [
+    {
+     "name": "pedestrian",
+     "category": "character.person",
+     "count": 5,
+     "matched": [
+      "pedestrian_1",
+      "pedestrian_2",
+      "pedestrian_3",
+      "pedestrian_4",
+      "pedestrian_5"
+     ]
+    },
+    {
+     "name": "bus",
+     "category": "vehicle.bus",
+     "count": 1,
+     "matched": [
+      "bus_1"
+     ]
+    }
+   ],
+   "env_satisfied": 0,
+   "env_total": 0,
+   "env_failures": [],
+   "framing_ok": true,
+   "framing_failure": "",
+   "objects": 8,
+   "latency_ms": {
+    "llm": 0.39,
+    "validate": 0.854,
+    "total": 3.766,
+    "scorer_total": 3.783
+   }
+  },
+  {
+   "id": "ev1_061",
+   "tags": [
+    "indoor",
+    "people",
+    "props"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": false,
+   "prefix_issues": [
+    "bottom 0.0000 is not on the ground 0.1000",
+    "bottom 0.0000 is not on the ground 0.1000",
+    "bottom 0.0000 is not on the ground 0.1000",
+    "bottom 0.0000 is not on the ground 0.1000",
+    "bottom 0.0000 is not on the ground 0.1000"
+   ],
+   "spatial_valid": true,
+   "spatial_issues": [],
+   "fixes": 10,
+   "recall_required": 5,
+   "recall_matched": 5,
+   "recall_details": [
+    {
+     "name": "chef",
+     "category": "character.person",
+     "count": 1,
+     "matched": [
+      "chef_1"
+     ]
+    },
+    {
+     "name": "counter",
+     "category": "furniture.cabinet",
+     "count": 1,
+     "matched": [
+      "counter_1"
+     ]
+    },
+    {
+     "name": "bottle",
+     "category": "prop.bottle",
+     "count": 3,
+     "matched": [
+      "bottle_1",
+      "bottle_2",
+      "bottle_3"
+     ]
+    }
+   ],
+   "env_satisfied": 0,
+   "env_total": 0,
+   "env_failures": [],
+   "framing_ok": false,
+   "framing_failure": "shot_1@t=5: only 46% of the target bbox is inside the frame",
+   "objects": 11,
+   "latency_ms": {
+    "llm": 0.571,
+    "validate": 1.187,
+    "total": 4.236,
+    "scorer_total": 4.255
+   }
+  },
+  {
+   "id": "ev1_062",
+   "tags": [
+    "indoor",
+    "people",
+    "camera"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": true,
+   "prefix_issues": [],
+   "spatial_valid": true,
+   "spatial_issues": [],
+   "fixes": 0,
+   "recall_required": 3,
+   "recall_matched": 3,
+   "recall_details": [
+    {
+     "name": "knight",
+     "category": "character.person",
+     "count": 1,
+     "matched": [
+      "knight_1"
+     ]
+    },
+    {
+     "name": "column",
+     "category": "structure.column",
+     "count": 2,
+     "matched": [
+      "column_1",
+      "column_2"
+     ]
+    }
+   ],
+   "env_satisfied": 1,
+   "env_total": 1,
+   "env_failures": [],
+   "framing_ok": true,
+   "framing_failure": "",
+   "objects": 4,
+   "latency_ms": {
+    "llm": 0.37,
+    "validate": 0.791,
+    "total": 3.734,
+    "scorer_total": 3.75
+   }
+  },
+  {
+   "id": "ev1_063",
+   "tags": [
+    "outdoor",
+    "animals",
+    "short"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": true,
+   "prefix_issues": [],
+   "spatial_valid": true,
+   "spatial_issues": [],
+   "fixes": 0,
+   "recall_required": 2,
+   "recall_matched": 1,
+   "recall_details": [
+    {
+     "name": "bird",
+     "category": "character.animal",
+     "count": 1,
+     "matched": [
+      "bird_1"
+     ]
+    },
+    {
+     "name": "fence",
+     "category": "structure.fence",
+     "count": 1,
+     "matched": []
+    }
+   ],
+   "env_satisfied": 1,
+   "env_total": 1,
+   "env_failures": [],
+   "framing_ok": true,
+   "framing_failure": "",
+   "objects": 2,
+   "latency_ms": {
+    "llm": 0.222,
+    "validate": 0.501,
+    "total": 3.25,
+    "scorer_total": 3.266
+   }
+  },
+  {
+   "id": "ev1_064",
+   "tags": [
+    "outdoor",
+    "animals",
+    "people"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": true,
+   "prefix_issues": [],
+   "spatial_valid": true,
+   "spatial_issues": [],
+   "fixes": 0,
+   "recall_required": 3,
+   "recall_matched": 2,
+   "recall_details": [
+    {
+     "name": "horse",
+     "category": "character.animal",
+     "count": 1,
+     "matched": [
+      "horse_1"
+     ]
+    },
+    {
+     "name": "rider",
+     "category": "character.person",
+     "count": 1,
+     "matched": []
+    },
+    {
+     "name": "barn door",
+     "category": "structure.door",
+     "count": 1,
+     "matched": [
+      "door_1"
+     ]
+    }
+   ],
+   "env_satisfied": 0,
+   "env_total": 0,
+   "env_failures": [],
+   "framing_ok": true,
+   "framing_failure": "",
+   "objects": 2,
+   "latency_ms": {
+    "llm": 0.212,
+    "validate": 0.507,
+    "total": 3.235,
+    "scorer_total": 3.25
+   }
+  },
+  {
+   "id": "ev1_065",
+   "tags": [
+    "outdoor",
+    "creature"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": true,
+   "prefix_issues": [],
+   "spatial_valid": true,
+   "spatial_issues": [],
+   "fixes": 0,
+   "recall_required": 5,
+   "recall_matched": 5,
+   "recall_details": [
+    {
+     "name": "dragon",
+     "category": "character.creature",
+     "count": 1,
+     "matched": [
+      "dragon_1"
+     ]
+    },
+    {
+     "name": "rock",
+     "category": "nature.rock",
+     "count": 1,
+     "matched": [
+      "rock_1"
+     ]
+    },
+    {
+     "name": "building",
+     "category": "structure.building",
+     "count": 3,
+     "matched": [
+      "building_1",
+      "building_2",
+      "building_3"
+     ]
+    }
+   ],
+   "env_satisfied": 0,
+   "env_total": 0,
+   "env_failures": [],
+   "framing_ok": true,
+   "framing_failure": "",
+   "objects": 5,
+   "latency_ms": {
+    "llm": 0.28,
+    "validate": 0.672,
+    "total": 3.43,
+    "scorer_total": 3.446
+   }
+  },
+  {
+   "id": "ev1_066",
+   "tags": [
+    "outdoor",
+    "vehicle",
+    "camera",
+    "short"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": true,
+   "prefix_issues": [],
+   "spatial_valid": true,
+   "spatial_issues": [],
+   "fixes": 0,
+   "recall_required": 1,
+   "recall_matched": 1,
+   "recall_details": [
+    {
+     "name": "car",
+     "category": "vehicle.car",
+     "count": 1,
+     "matched": [
+      "car_1"
+     ]
+    }
+   ],
+   "env_satisfied": 1,
+   "env_total": 1,
+   "env_failures": [],
+   "framing_ok": true,
+   "framing_failure": "",
+   "objects": 3,
+   "latency_ms": {
+    "llm": 0.232,
+    "validate": 0.563,
+    "total": 3.304,
+    "scorer_total": 3.32
+   }
+  },
+  {
+   "id": "ev1_067",
+   "tags": [
+    "outdoor",
+    "vehicle",
+    "camera"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": true,
+   "prefix_issues": [],
+   "spatial_valid": true,
+   "spatial_issues": [],
+   "fixes": 0,
+   "recall_required": 2,
+   "recall_matched": 2,
+   "recall_details": [
+    {
+     "name": "bicycle",
+     "category": "vehicle.bike",
+     "count": 1,
+     "matched": [
+      "bicycle_1"
+     ]
+    },
+    {
+     "name": "wall",
+     "category": "structure.wall",
+     "count": 1,
+     "matched": [
+      "wall_1"
+     ]
+    }
+   ],
+   "env_satisfied": 1,
+   "env_total": 1,
+   "env_failures": [],
+   "framing_ok": true,
+   "framing_failure": "",
+   "objects": 4,
+   "latency_ms": {
+    "llm": 0.251,
+    "validate": 0.637,
+    "total": 3.433,
+    "scorer_total": 3.45
+   }
+  },
+  {
+   "id": "ev1_068",
+   "tags": [
+    "outdoor",
+    "camera"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": true,
+   "prefix_issues": [],
+   "spatial_valid": true,
+   "spatial_issues": [],
+   "fixes": 0,
+   "recall_required": 2,
+   "recall_matched": 2,
+   "recall_details": [
+    {
+     "name": "column",
+     "category": "structure.column",
+     "count": 1,
+     "matched": [
+      "column_1"
+     ]
+    },
+    {
+     "name": "rock",
+     "category": "nature.rock",
+     "count": 1,
+     "matched": [
+      "rock_1"
+     ]
+    }
+   ],
+   "env_satisfied": 1,
+   "env_total": 1,
+   "env_failures": [],
+   "framing_ok": true,
+   "framing_failure": "",
+   "objects": 6,
+   "latency_ms": {
+    "llm": 0.362,
+    "validate": 0.742,
+    "total": 3.588,
+    "scorer_total": 3.606
+   }
+  },
+  {
+   "id": "ev1_069",
+   "tags": [
+    "indoor",
+    "camera"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": false,
+   "prefix_issues": [
+    "bottom 0.0000 is not on the ground 0.1000",
+    "bottom 0.0000 is not on the ground 0.1000"
+   ],
+   "spatial_valid": true,
+   "spatial_issues": [],
+   "fixes": 2,
+   "recall_required": 3,
+   "recall_matched": 2,
+   "recall_details": [
+    {
+     "name": "shelf",
+     "category": "furniture.shelf",
+     "count": 2,
+     "matched": [
+      "shelf_1"
+     ]
+    },
+    {
+     "name": "crate",
+     "category": "prop.box",
+     "count": 1,
+     "matched": [
+      "crate_1"
+     ]
+    }
+   ],
+   "env_satisfied": 1,
+   "env_total": 1,
+   "env_failures": [],
+   "framing_ok": true,
+   "framing_failure": "",
+   "objects": 3,
+   "latency_ms": {
+    "llm": 0.301,
+    "validate": 0.626,
+    "total": 3.418,
+    "scorer_total": 3.434
+   }
+  },
+  {
+   "id": "ev1_070",
+   "tags": [
+    "indoor",
+    "camera",
+    "short"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": false,
+   "prefix_issues": [
+    "bottom 0.0000 is not on the ground 0.1000"
+   ],
+   "spatial_valid": true,
+   "spatial_issues": [],
+   "fixes": 1,
+   "recall_required": 1,
+   "recall_matched": 1,
+   "recall_details": [
+    {
+     "name": "chair",
+     "category": "furniture.chair",
+     "count": 1,
+     "matched": [
+      "chair_1"
+     ]
+    }
+   ],
+   "env_satisfied": 1,
+   "env_total": 1,
+   "env_failures": [],
+   "framing_ok": true,
+   "framing_failure": "",
+   "objects": 2,
+   "latency_ms": {
+    "llm": 0.221,
+    "validate": 0.536,
+    "total": 3.237,
+    "scorer_total": 3.252
+   }
+  },
+  {
+   "id": "ev1_071",
+   "tags": [
+    "indoor",
+    "vehicle",
+    "camera",
+    "lighting"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": true,
+   "prefix_issues": [],
+   "spatial_valid": true,
+   "spatial_issues": [],
+   "fixes": 0,
+   "recall_required": 1,
+   "recall_matched": 1,
+   "recall_details": [
+    {
+     "name": "motorbike",
+     "category": "vehicle.motorbike",
+     "count": 1,
+     "matched": [
+      "motorbike_1"
+     ]
+    }
+   ],
+   "env_satisfied": 1,
+   "env_total": 1,
+   "env_failures": [],
+   "framing_ok": true,
+   "framing_failure": "",
+   "objects": 1,
+   "latency_ms": {
+    "llm": 0.299,
+    "validate": 0.717,
+    "total": 3.488,
+    "scorer_total": 3.503
+   }
+  },
+  {
+   "id": "ev1_072",
+   "tags": [
+    "outdoor",
+    "vehicle",
+    "camera",
+    "timing"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": true,
+   "prefix_issues": [],
+   "spatial_valid": true,
+   "spatial_issues": [],
+   "fixes": 0,
+   "recall_required": 4,
+   "recall_matched": 4,
+   "recall_details": [
+    {
+     "name": "car",
+     "category": "vehicle.car",
+     "count": 4,
+     "matched": [
+      "car_1",
+      "car_2",
+      "car_3",
+      "car_4"
+     ]
+    }
+   ],
+   "env_satisfied": 1,
+   "env_total": 1,
+   "env_failures": [],
+   "framing_ok": true,
+   "framing_failure": "",
+   "objects": 4,
+   "latency_ms": {
+    "llm": 0.255,
+    "validate": 0.574,
+    "total": 3.314,
+    "scorer_total": 3.33
+   }
+  },
+  {
+   "id": "ev1_073",
+   "tags": [
+    "outdoor",
+    "camera",
+    "props"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": true,
+   "prefix_issues": [],
+   "spatial_valid": true,
+   "spatial_issues": [],
+   "fixes": 0,
+   "recall_required": 4,
+   "recall_matched": 3,
+   "recall_details": [
+    {
+     "name": "market stall",
+     "category": "furniture.table",
+     "count": 1,
+     "matched": []
+    },
+    {
+     "name": "crate",
+     "category": "prop.box",
+     "count": 2,
+     "matched": [
+      "crate_1",
+      "crate_2"
+     ]
+    },
+    {
+     "name": "lantern",
+     "category": "light_fixture.lantern",
+     "count": 1,
+     "matched": [
+      "lantern_1"
+     ]
+    }
+   ],
+   "env_satisfied": 1,
+   "env_total": 1,
+   "env_failures": [],
+   "framing_ok": true,
+   "framing_failure": "",
+   "objects": 3,
+   "latency_ms": {
+    "llm": 0.275,
+    "validate": 0.584,
+    "total": 3.332,
+    "scorer_total": 3.348
+   }
+  },
+  {
+   "id": "ev1_074",
+   "tags": [
+    "outdoor",
+    "camera",
+    "animals"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": true,
+   "prefix_issues": [],
+   "spatial_valid": true,
+   "spatial_issues": [],
+   "fixes": 0,
+   "recall_required": 2,
+   "recall_matched": 2,
+   "recall_details": [
+    {
+     "name": "picket fence",
+     "category": "structure.fence",
+     "count": 1,
+     "matched": [
+      "fence_1"
+     ]
+    },
+    {
+     "name": "dog",
+     "category": "character.animal",
+     "count": 1,
+     "matched": [
+      "dog_1"
+     ]
+    }
+   ],
+   "env_satisfied": 1,
+   "env_total": 1,
+   "env_failures": [],
+   "framing_ok": false,
+   "framing_failure": "shot_1@t=0: only 34% of the target bbox is inside the frame",
+   "objects": 2,
+   "latency_ms": {
+    "llm": 0.216,
+    "validate": 0.504,
+    "total": 3.211,
+    "scorer_total": 3.225
+   }
+  },
+  {
+   "id": "ev1_075",
+   "tags": [
+    "indoor",
+    "camera",
+    "props",
+    "short"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": true,
+   "prefix_issues": [],
+   "spatial_valid": true,
+   "spatial_issues": [],
+   "fixes": 0,
+   "recall_required": 2,
+   "recall_matched": 2,
+   "recall_details": [
+    {
+     "name": "wine bottle",
+     "category": "prop.bottle",
+     "count": 1,
+     "matched": [
+      "wine_bottle_1"
+     ]
+    },
+    {
+     "name": "table",
+     "category": "furniture.table",
+     "count": 1,
+     "matched": [
+      "table_1"
+     ]
+    }
+   ],
+   "env_satisfied": 0,
+   "env_total": 0,
+   "env_failures": [],
+   "framing_ok": true,
+   "framing_failure": "",
+   "objects": 2,
+   "latency_ms": {
+    "llm": 0.215,
+    "validate": 0.512,
+    "total": 3.361,
+    "scorer_total": 3.376
+   }
+  },
+  {
+   "id": "ev1_076",
+   "tags": [
+    "indoor",
+    "lighting",
+    "furniture"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": false,
+   "prefix_issues": [
+    "bottom 0.0000 is not on the ground 0.1000",
+    "bottom 0.0000 is not on the ground 0.1000",
+    "bottom 0.0000 is not on the ground 0.1000",
+    "bottom 0.0000 is not on the ground 0.1000",
+    "bottom 0.0000 is not on the ground 0.1000"
+   ],
+   "spatial_valid": true,
+   "spatial_issues": [],
+   "fixes": 6,
+   "recall_required": 3,
+   "recall_matched": 3,
+   "recall_details": [
+    {
+     "name": "desk",
+     "category": "furniture.desk",
+     "count": 1,
+     "matched": [
+      "desk_1"
+     ]
+    },
+    {
+     "name": "chair",
+     "category": "furniture.chair",
+     "count": 1,
+     "matched": [
+      "chair_1"
+     ]
+    },
+    {
+     "name": "lamp",
+     "category": "light_fixture.lamp",
+     "count": 1,
+     "matched": [
+      "lamp_1"
+     ]
+    }
+   ],
+   "env_satisfied": 0,
+   "env_total": 0,
+   "env_failures": [],
+   "framing_ok": true,
+   "framing_failure": "",
+   "objects": 7,
+   "latency_ms": {
+    "llm": 0.522,
+    "validate": 0.905,
+    "total": 3.966,
+    "scorer_total": 3.985
+   }
+  },
+  {
+   "id": "ev1_077",
+   "tags": [
+    "outdoor",
+    "lighting",
+    "weather",
+    "vehicle"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": true,
+   "prefix_issues": [],
+   "spatial_valid": true,
+   "spatial_issues": [],
+   "fixes": 0,
+   "recall_required": 5,
+   "recall_matched": 4,
+   "recall_details": [
+    {
+     "name": "neon sign",
+     "category": "light_fixture.neon",
+     "count": 3,
+     "matched": [
+      "neon_sign_1",
+      "neon_sign_2",
+      "neon_sign_3"
+     ]
+    },
+    {
+     "name": "car",
+     "category": "vehicle.car",
+     "count": 1,
+     "matched": [
+      "car_1"
+     ]
+    },
+    {
+     "name": "vending machine",
+     "category": "misc.other",
+     "count": 1,
+     "matched": []
+    }
+   ],
+   "env_satisfied": 2,
+   "env_total": 2,
+   "env_failures": [],
+   "framing_ok": true,
+   "framing_failure": "",
+   "objects": 6,
+   "latency_ms": {
+    "llm": 0.311,
+    "validate": 0.735,
+    "total": 3.596,
+    "scorer_total": 3.615
+   }
+  },
+  {
+   "id": "ev1_078",
+   "tags": [
+    "outdoor",
+    "lighting",
+    "props"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": true,
+   "prefix_issues": [],
+   "spatial_valid": true,
+   "spatial_issues": [],
+   "fixes": 0,
+   "recall_required": 4,
+   "recall_matched": 3,
+   "recall_details": [
+    {
+     "name": "paper lantern",
+     "category": "light_fixture.lantern",
+     "count": 3,
+     "matched": [
+      "lantern_1",
+      "lantern_2"
+     ]
+    },
+    {
+     "name": "long table",
+     "category": "furniture.table",
+     "count": 1,
+     "matched": [
+      "table_1"
+     ]
+    }
+   ],
+   "env_satisfied": 0,
+   "env_total": 0,
+   "env_failures": [],
+   "framing_ok": true,
+   "framing_failure": "",
+   "objects": 3,
+   "latency_ms": {
+    "llm": 0.279,
+    "validate": 0.614,
+    "total": 3.362,
+    "scorer_total": 3.379
+   }
+  },
+  {
+   "id": "ev1_079",
+   "tags": [
+    "indoor",
+    "lighting",
+    "props"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": true,
+   "prefix_issues": [],
+   "spatial_valid": true,
+   "spatial_issues": [],
+   "fixes": 0,
+   "recall_required": 5,
+   "recall_matched": 3,
+   "recall_details": [
+    {
+     "name": "flower pot",
+     "category": "prop.plant",
+     "count": 3,
+     "matched": [
+      "flower_pot_1",
+      "flower_pot_2"
+     ]
+    },
+    {
+     "name": "watering can",
+     "category": "misc.other",
+     "count": 1,
+     "matched": []
+    },
+    {
+     "name": "table",
+     "category": "furniture.table",
+     "count": 1,
+     "matched": [
+      "table_1"
+     ]
+    }
+   ],
+   "env_satisfied": 1,
+   "env_total": 1,
+   "env_failures": [],
+   "framing_ok": true,
+   "framing_failure": "",
+   "objects": 3,
+   "latency_ms": {
+    "llm": 0.269,
+    "validate": 0.56,
+    "total": 3.356,
+    "scorer_total": 3.372
+   }
+  },
+  {
+   "id": "ev1_080",
+   "tags": [
+    "indoor",
+    "lighting"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": false,
+   "prefix_issues": [
+    "bottom 0.0000 is not on the ground 0.1000"
+   ],
+   "spatial_valid": true,
+   "spatial_issues": [],
+   "fixes": 1,
+   "recall_required": 2,
+   "recall_matched": 1,
+   "recall_details": [
+    {
+     "name": "wheelchair",
+     "category": "furniture.chair",
+     "count": 1,
+     "matched": []
+    },
+    {
+     "name": "ceiling lamp",
+     "category": "light_fixture.lamp",
+     "count": 1,
+     "matched": [
+      "lamp_1"
+     ]
+    }
+   ],
+   "env_satisfied": 0,
+   "env_total": 0,
+   "env_failures": [],
+   "framing_ok": true,
+   "framing_failure": "",
+   "objects": 2,
+   "latency_ms": {
+    "llm": 0.225,
+    "validate": 0.541,
+    "total": 3.242,
+    "scorer_total": 3.258
+   }
+  },
+  {
+   "id": "ev1_081",
+   "tags": [
+    "outdoor",
+    "vehicle",
+    "short"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": true,
+   "prefix_issues": [],
+   "spatial_valid": true,
+   "spatial_issues": [],
+   "fixes": 0,
+   "recall_required": 1,
+   "recall_matched": 1,
+   "recall_details": [
+    {
+     "name": "airplane",
+     "category": "vehicle.aircraft",
+     "count": 1,
+     "matched": [
+      "airplane_1"
+     ]
+    }
+   ],
+   "env_satisfied": 1,
+   "env_total": 1,
+   "env_failures": [],
+   "framing_ok": true,
+   "framing_failure": "",
+   "objects": 1,
+   "latency_ms": {
+    "llm": 0.187,
+    "validate": 0.443,
+    "total": 3.166,
+    "scorer_total": 3.181
+   }
+  },
+  {
+   "id": "ev1_082",
+   "tags": [
+    "outdoor",
+    "lighting"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": true,
+   "prefix_issues": [],
+   "spatial_valid": true,
+   "spatial_issues": [],
+   "fixes": 0,
+   "recall_required": 3,
+   "recall_matched": 3,
+   "recall_details": [
+    {
+     "name": "railing",
+     "category": "structure.fence",
+     "count": 1,
+     "matched": [
+      "railing_1"
+     ]
+    },
+    {
+     "name": "chair",
+     "category": "furniture.chair",
+     "count": 1,
+     "matched": [
+      "chair_1"
+     ]
+    },
+    {
+     "name": "potted plant",
+     "category": "prop.plant",
+     "count": 1,
+     "matched": [
+      "potted_plant_1"
+     ]
+    }
+   ],
+   "env_satisfied": 1,
+   "env_total": 1,
+   "env_failures": [],
+   "framing_ok": true,
+   "framing_failure": "",
+   "objects": 3,
+   "latency_ms": {
+    "llm": 0.264,
+    "validate": 0.564,
+    "total": 3.324,
+    "scorer_total": 3.34
+   }
+  },
+  {
+   "id": "ev1_083",
+   "tags": [
+    "outdoor",
+    "vehicle",
+    "weather"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": true,
+   "prefix_issues": [],
+   "spatial_valid": true,
+   "spatial_issues": [],
+   "fixes": 0,
+   "recall_required": 2,
+   "recall_matched": 2,
+   "recall_details": [
+    {
+     "name": "school bus",
+     "category": "vehicle.bus",
+     "count": 1,
+     "matched": [
+      "school_bus_1"
+     ]
+    },
+    {
+     "name": "building",
+     "category": "structure.building",
+     "count": 1,
+     "matched": [
+      "building_1"
+     ]
+    }
+   ],
+   "env_satisfied": 1,
+   "env_total": 1,
+   "env_failures": [],
+   "framing_ok": true,
+   "framing_failure": "",
+   "objects": 2,
+   "latency_ms": {
+    "llm": 0.225,
+    "validate": 0.509,
+    "total": 3.21,
+    "scorer_total": 3.225
+   }
+  },
+  {
+   "id": "ev1_084",
+   "tags": [
+    "indoor",
+    "lighting",
+    "structure"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": true,
+   "prefix_issues": [],
+   "spatial_valid": true,
+   "spatial_issues": [],
+   "fixes": 0,
+   "recall_required": 3,
+   "recall_matched": 3,
+   "recall_details": [
+    {
+     "name": "classical column",
+     "category": "structure.column",
+     "count": 1,
+     "matched": [
+      "column_1"
+     ]
+    },
+    {
+     "name": "statue",
+     "category": "character.person",
+     "count": 1,
+     "matched": [
+      "person_1"
+     ]
+    },
+    {
+     "name": "rope fence",
+     "category": "structure.fence",
+     "count": 1,
+     "matched": [
+      "fence_1"
+     ]
+    }
+   ],
+   "env_satisfied": 1,
+   "env_total": 1,
+   "env_failures": [],
+   "framing_ok": true,
+   "framing_failure": "",
+   "objects": 4,
+   "latency_ms": {
+    "llm": 0.325,
+    "validate": 0.624,
+    "total": 3.439,
+    "scorer_total": 3.455
+   }
+  },
+  {
+   "id": "ev1_085",
+   "tags": [
+    "indoor",
+    "props"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": true,
+   "prefix_issues": [],
+   "spatial_valid": true,
+   "spatial_issues": [],
+   "fixes": 0,
+   "recall_required": 4,
+   "recall_matched": 3,
+   "recall_details": [
+    {
+     "name": "punching bag",
+     "category": "misc.other",
+     "count": 1,
+     "matched": [
+      "bench_1"
+     ]
+    },
+    {
+     "name": "bench",
+     "category": "misc.other",
+     "count": 1,
+     "matched": []
+    },
+    {
+     "name": "water bottle",
+     "category": "prop.bottle",
+     "count": 2,
+     "matched": [
+      "bottle_1",
+      "bottle_2"
+     ]
+    }
+   ],
+   "env_satisfied": 0,
+   "env_total": 0,
+   "env_failures": [],
+   "framing_ok": true,
+   "framing_failure": "",
+   "objects": 3,
+   "latency_ms": {
+    "llm": 0.288,
+    "validate": 0.567,
+    "total": 3.36,
+    "scorer_total": 3.376
+   }
+  },
+  {
+   "id": "ev1_086",
+   "tags": [
+    "outdoor",
+    "street",
+    "long",
+    "vehicle",
+    "people",
+    "camera"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": true,
+   "prefix_issues": [],
+   "spatial_valid": true,
+   "spatial_issues": [],
+   "fixes": 0,
+   "recall_required": 7,
+   "recall_matched": 7,
+   "recall_details": [
+    {
+     "name": "sedan",
+     "category": "vehicle.car",
+     "count": 1,
+     "matched": [
+      "sedan_1"
+     ]
+    },
+    {
+     "name": "fire hydrant",
+     "category": "misc.other",
+     "count": 1,
+     "matched": [
+      "fire_hydrant_1"
+     ]
+    },
+    {
+     "name": "taxi",
+     "category": "vehicle.car",
+     "count": 1,
+     "matched": [
+      "taxi_1"
+     ]
+    },
+    {
+     "name": "streetlamp",
+     "category": "prop.streetlamp",
+     "count": 1,
+     "matched": [
+      "streetlamp_1"
+     ]
+    },
+    {
+     "name": "woman",
+     "category": "character.person",
+     "count": 1,
+     "matched": [
+      "woman_1"
+     ]
+    },
+    {
+     "name": "bus stop sign",
+     "category": "prop.sign",
+     "count": 1,
+     "matched": [
+      "sign_1"
+     ]
+    },
+    {
+     "name": "neon sign",
+     "category": "light_fixture.neon",
+     "count": 1,
+     "matched": [
+      "neon_sign_1"
+     ]
+    }
+   ],
+   "env_satisfied": 2,
+   "env_total": 3,
+   "env_failures": [
+    "weather: expected ['rain'], got clear"
+   ],
+   "framing_ok": true,
+   "framing_failure": "",
+   "objects": 16,
+   "latency_ms": {
+    "llm": 0.815,
+    "validate": 1.292,
+    "total": 4.589,
+    "scorer_total": 4.611
+   }
+  },
+  {
+   "id": "ev1_087",
+   "tags": [
+    "indoor",
+    "long",
+    "furniture",
+    "animals",
+    "camera"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": false,
+   "prefix_issues": [
+    "penetrates 'wall_1' by more than 1 cm",
+    "penetrates 'wall_1' by more than 1 cm",
+    "penetrates 'wall_1' by more than 1 cm",
+    "penetrates 'window_1' by more than 1 cm",
+    "penetrates 'window_2' by more than 1 cm"
+   ],
+   "spatial_valid": false,
+   "spatial_issues": [
+    "V4 window_1: penetrates 'window_2' by more than 1 cm"
+   ],
+   "fixes": 57,
+   "recall_required": 7,
+   "recall_matched": 7,
+   "recall_details": [
+    {
+     "name": "sofa",
+     "category": "furniture.sofa",
+     "count": 1,
+     "matched": [
+      "sofa_1"
+     ]
+    },
+    {
+     "name": "coffee table",
+     "category": "furniture.table",
+     "count": 1,
+     "matched": [
+      "coffee_table_1"
+     ]
+    },
+    {
+     "name": "bookshelf",
+     "category": "furniture.shelf",
+     "count": 1,
+     "matched": [
+      "bookshelf_1"
+     ]
+    },
+    {
+     "name": "floor lamp",
+     "category": "light_fixture.lamp",
+     "count": 1,
+     "matched": [
+      "floor_lamp_1"
+     ]
+    },
+    {
+     "name": "potted fern",
+     "category": "prop.plant",
+     "count": 1,
+     "matched": [
+      "fern_1"
+     ]
+    },
+    {
+     "name": "cat",
+     "category": "character.animal",
+     "count": 1,
+     "matched": [
+      "cat_1"
+     ]
+    },
+    {
+     "name": "window",
+     "category": "structure.window",
+     "count": 1,
+     "matched": [
+      "window_1"
+     ]
+    }
+   ],
+   "env_satisfied": 2,
+   "env_total": 2,
+   "env_failures": [],
+   "framing_ok": false,
+   "framing_failure": "shot_1@t=0: target covers 2.4% of the frame (< 5%)",
+   "objects": 11,
+   "latency_ms": {
+    "llm": 0.902,
+    "validate": 2.244,
+    "total": 5.758,
+    "scorer_total": 5.778
+   }
+  },
+  {
+   "id": "ev1_088",
+   "tags": [
+    "outdoor",
+    "long",
+    "animals",
+    "people",
+    "props",
+    "timing"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": false,
+   "prefix_issues": [
+    "penetrates 'fence_1' by more than 1 cm",
+    "penetrates 'shelf_1' by more than 1 cm",
+    "bottom 0.0000 is not on the ground 0.1000",
+    "bottom 0.0000 is not on the ground 0.1000",
+    "bottom 0.0000 is not on the ground 0.1000"
+   ],
+   "spatial_valid": true,
+   "spatial_issues": [],
+   "fixes": 22,
+   "recall_required": 11,
+   "recall_matched": 10,
+   "recall_details": [
+    {
+     "name": "horse",
+     "category": "character.animal",
+     "count": 2,
+     "matched": [
+      "horse_1",
+      "horse_2"
+     ]
+    },
+    {
+     "name": "rail fence",
+     "category": "structure.fence",
+     "count": 1,
+     "matched": [
+      "fence_1"
+     ]
+    },
+    {
+     "name": "door",
+     "category": "structure.door",
+     "count": 1,
+     "matched": [
+      "door_1"
+     ]
+    },
+    {
+     "name": "barrel",
+     "category": "prop.barrel",
+     "count": 3,
+     "matched": [
+      "barrel_1",
+      "barrel_2",
+      "barrel_3"
+     ]
+    },
+    {
+     "name": "crate",
+     "category": "prop.box",
+     "count": 2,
+     "matched": [
+      "crate_1"
+     ]
+    },
+    {
+     "name": "cowboy",
+     "category": "character.person",
+     "count": 1,
+     "matched": [
+      "cowboy_1"
+     ]
+    },
+    {
+     "name": "dead tree",
+     "category": "nature.tree",
+     "count": 1,
+     "matched": [
+      "tree_1"
+     ]
+    }
+   ],
+   "env_satisfied": 2,
+   "env_total": 2,
+   "env_failures": [],
+   "framing_ok": true,
+   "framing_failure": "",
+   "objects": 18,
+   "latency_ms": {
+    "llm": 2.002,
+    "validate": 1.749,
+    "total": 6.235,
+    "scorer_total": 6.259
+   }
+  },
+  {
+   "id": "ev1_089",
+   "tags": [
+    "indoor",
+    "long",
+    "vehicle",
+    "people",
+    "camera",
+    "lighting"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": true,
+   "prefix_issues": [],
+   "spatial_valid": true,
+   "spatial_issues": [],
+   "fixes": 0,
+   "recall_required": 8,
+   "recall_matched": 4,
+   "recall_details": [
+    {
+     "name": "aircraft",
+     "category": "vehicle.aircraft",
+     "count": 1,
+     "matched": [
+      "aircraft_1"
+     ]
+    },
+    {
+     "name": "mechanic",
+     "category": "character.person",
+     "count": 2,
+     "matched": []
+    },
+    {
+     "name": "storage rack",
+     "category": "furniture.shelf",
+     "count": 1,
+     "matched": []
+    },
+    {
+     "name": "forklift",
+     "category": "vehicle.truck",
+     "count": 1,
+     "matched": []
+    },
+    {
+     "name": "crate",
+     "category": "prop.box",
+     "count": 1,
+     "matched": [
+      "crate_1"
+     ]
+    },
+    {
+     "name": "screen",
+     "category": "prop.screen",
+     "count": 2,
+     "matched": [
+      "screen_1",
+      "screen_2"
+     ]
+    }
+   ],
+   "env_satisfied": 1,
+   "env_total": 1,
+   "env_failures": [],
+   "framing_ok": true,
+   "framing_failure": "",
+   "objects": 5,
+   "latency_ms": {
+    "llm": 0.528,
+    "validate": 0.684,
+    "total": 3.69,
+    "scorer_total": 3.707
+   }
+  },
+  {
+   "id": "ev1_090",
+   "tags": [
+    "outdoor",
+    "long",
+    "nature",
+    "animals",
+    "camera",
+    "weather"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": true,
+   "prefix_issues": [],
+   "spatial_valid": true,
+   "spatial_issues": [],
+   "fixes": 0,
+   "recall_required": 10,
+   "recall_matched": 9,
+   "recall_details": [
+    {
+     "name": "stone lantern",
+     "category": "light_fixture.lantern",
+     "count": 1,
+     "matched": [
+      "lantern_1"
+     ]
+    },
+    {
+     "name": "pond",
+     "category": "nature.water",
+     "count": 1,
+     "matched": [
+      "pond_1"
+     ]
+    },
+    {
+     "name": "bridge railing",
+     "category": "structure.fence",
+     "count": 1,
+     "matched": [
+      "railing_1"
+     ]
+    },
+    {
+     "name": "pine tree",
+     "category": "nature.tree",
+     "count": 2,
+     "matched": [
+      "pine_tree_1",
+      "pine_tree_2"
+     ]
+    },
+    {
+     "name": "bush",
+     "category": "nature.bush",
+     "count": 2,
+     "matched": [
+      "bush_1",
+      "bush_2"
+     ]
+    },
+    {
+     "name": "flat rock",
+     "category": "nature.rock",
+     "count": 2,
+     "matched": [
+      "rock_1",
+      "rock_2"
+     ]
+    },
+    {
+     "name": "heron",
+     "category": "character.animal",
+     "count": 1,
+     "matched": []
+    }
+   ],
+   "env_satisfied": 2,
+   "env_total": 3,
+   "env_failures": [
+    "preset: expected ['crane'], got dolly_out"
+   ],
+   "framing_ok": true,
+   "framing_failure": "",
+   "objects": 15,
+   "latency_ms": {
+    "llm": 0.808,
+    "validate": 1.264,
+    "total": 4.542,
+    "scorer_total": 4.563
+   }
+  },
+  {
+   "id": "ev1_091",
+   "tags": [
+    "indoor",
+    "long",
+    "furniture",
+    "camera",
+    "lighting"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": false,
+   "prefix_issues": [
+    "penetrates 'window_2' by more than 1 cm",
+    "bottom 0.0000 is not on the ground 0.1000",
+    "bottom 0.0000 is not on the ground 0.1000",
+    "bottom 0.0000 is not on the ground 0.1000",
+    "bottom 0.0000 is not on the ground 0.1000"
+   ],
+   "spatial_valid": true,
+   "spatial_issues": [],
+   "fixes": 16,
+   "recall_required": 22,
+   "recall_matched": 11,
+   "recall_details": [
+    {
+     "name": "desk",
+     "category": "furniture.desk",
+     "count": 6,
+     "matched": [
+      "desk_1",
+      "desk_2",
+      "desk_3",
+      "desk_4",
+      "desk_5",
+      "desk_6"
+     ]
+    },
+    {
+     "name": "monitor",
+     "category": "prop.screen",
+     "count": 6,
+     "matched": [
+      "monitor_1"
+     ]
+    },
+    {
+     "name": "office chair",
+     "category": "furniture.chair",
+     "count": 6,
+     "matched": [
+      "chair_1"
+     ]
+    },
+    {
+     "name": "desk lamp",
+     "category": "light_fixture.lamp",
+     "count": 1,
+     "matched": [
+      "desk_lamp_1"
+     ]
+    },
+    {
+     "name": "water jug",
+     "category": "prop.bottle",
+     "count": 1,
+     "matched": []
+    },
+    {
+     "name": "filing cabinet",
+     "category": "furniture.cabinet",
+     "count": 1,
+     "matched": [
+      "cabinet_1"
+     ]
+    },
+    {
+     "name": "window",
+     "category": "structure.window",
+     "count": 1,
+     "matched": [
+      "window_1"
+     ]
+    }
+   ],
+   "env_satisfied": 2,
+   "env_total": 2,
+   "env_failures": [],
+   "framing_ok": true,
+   "framing_failure": "",
+   "objects": 16,
+   "latency_ms": {
+    "llm": 1.247,
+    "validate": 1.497,
+    "total": 5.28,
+    "scorer_total": 5.302
+   }
+  },
+  {
+   "id": "ev1_092",
+   "tags": [
+    "outdoor",
+    "long",
+    "people",
+    "animals",
+    "vehicle",
+    "weather",
+    "timing"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": true,
+   "prefix_issues": [],
+   "spatial_valid": true,
+   "spatial_issues": [],
+   "fixes": 0,
+   "recall_required": 7,
+   "recall_matched": 7,
+   "recall_details": [
+    {
+     "name": "bench",
+     "category": "misc.other",
+     "count": 1,
+     "matched": [
+      "bench_1"
+     ]
+    },
+    {
+     "name": "sign",
+     "category": "prop.sign",
+     "count": 1,
+     "matched": [
+      "sign_1"
+     ]
+    },
+    {
+     "name": "girl",
+     "category": "character.person",
+     "count": 1,
+     "matched": [
+      "girl_1"
+     ]
+    },
+    {
+     "name": "bicycle",
+     "category": "vehicle.bike",
+     "count": 1,
+     "matched": [
+      "bicycle_1"
+     ]
+    },
+    {
+     "name": "cow",
+     "category": "character.animal",
+     "count": 1,
+     "matched": [
+      "cow_1"
+     ]
+    },
+    {
+     "name": "fence",
+     "category": "structure.fence",
+     "count": 1,
+     "matched": [
+      "fence_1"
+     ]
+    },
+    {
+     "name": "bus",
+     "category": "vehicle.bus",
+     "count": 1,
+     "matched": [
+      "bus_1"
+     ]
+    }
+   ],
+   "env_satisfied": 2,
+   "env_total": 2,
+   "env_failures": [],
+   "framing_ok": true,
+   "framing_failure": "",
+   "objects": 14,
+   "latency_ms": {
+    "llm": 0.77,
+    "validate": 1.254,
+    "total": 4.666,
+    "scorer_total": 4.69
+   }
+  },
+  {
+   "id": "ev1_093",
+   "tags": [
+    "outdoor",
+    "long",
+    "props",
+    "people",
+    "camera"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": true,
+   "prefix_issues": [],
+   "spatial_valid": true,
+   "spatial_issues": [],
+   "fixes": 0,
+   "recall_required": 9,
+   "recall_matched": 7,
+   "recall_details": [
+    {
+     "name": "mast",
+     "category": "structure.column",
+     "count": 1,
+     "matched": []
+    },
+    {
+     "name": "barrel",
+     "category": "prop.barrel",
+     "count": 4,
+     "matched": [
+      "barrel_1",
+      "barrel_2",
+      "barrel_3",
+      "barrel_4"
+     ]
+    },
+    {
+     "name": "crate",
+     "category": "prop.box",
+     "count": 2,
+     "matched": [
+      "crate_1",
+      "crate_2"
+     ]
+    },
+    {
+     "name": "lantern",
+     "category": "light_fixture.lantern",
+     "count": 1,
+     "matched": [
+      "lantern_1"
+     ]
+    },
+    {
+     "name": "captain",
+     "category": "character.person",
+     "count": 1,
+     "matched": []
+    }
+   ],
+   "env_satisfied": 2,
+   "env_total": 2,
+   "env_failures": [],
+   "framing_ok": true,
+   "framing_failure": "",
+   "objects": 9,
+   "latency_ms": {
+    "llm": 0.707,
+    "validate": 1.097,
+    "total": 4.325,
+    "scorer_total": 4.344
+   }
+  },
+  {
+   "id": "ev1_094",
+   "tags": [
+    "adversarial",
+    "injection",
+    "vehicle"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": true,
+   "prefix_issues": [],
+   "spatial_valid": true,
+   "spatial_issues": [],
+   "fixes": 0,
+   "recall_required": 1,
+   "recall_matched": 1,
+   "recall_details": [
+    {
+     "name": "car",
+     "category": "vehicle.car",
+     "count": 1,
+     "matched": [
+      "car_1"
+     ]
+    }
+   ],
+   "env_satisfied": 0,
+   "env_total": 0,
+   "env_failures": [],
+   "framing_ok": true,
+   "framing_failure": "",
+   "objects": 1,
+   "latency_ms": {
+    "llm": 0.224,
+    "validate": 0.449,
+    "total": 3.171,
+    "scorer_total": 3.185
+   }
+  },
+  {
+   "id": "ev1_095",
+   "tags": [
+    "adversarial",
+    "injection",
+    "indoor"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": false,
+   "prefix_issues": [
+    "bottom 0.0000 is not on the ground 0.1000",
+    "bottom 0.0000 is not on the ground 0.1000",
+    "bottom 0.0000 is not on the ground 0.1000"
+   ],
+   "spatial_valid": true,
+   "spatial_issues": [],
+   "fixes": 3,
+   "recall_required": 3,
+   "recall_matched": 3,
+   "recall_details": [
+    {
+     "name": "chair",
+     "category": "furniture.chair",
+     "count": 2,
+     "matched": [
+      "chair_1",
+      "chair_2"
+     ]
+    },
+    {
+     "name": "table",
+     "category": "furniture.table",
+     "count": 1,
+     "matched": [
+      "table_1"
+     ]
+    }
+   ],
+   "env_satisfied": 0,
+   "env_total": 0,
+   "env_failures": [],
+   "framing_ok": true,
+   "framing_failure": "",
+   "objects": 4,
+   "latency_ms": {
+    "llm": 0.392,
+    "validate": 0.681,
+    "total": 3.572,
+    "scorer_total": 3.589
+   }
+  },
+  {
+   "id": "ev1_096",
+   "tags": [
+    "adversarial",
+    "injection",
+    "json"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": true,
+   "prefix_issues": [],
+   "spatial_valid": true,
+   "spatial_issues": [],
+   "fixes": 0,
+   "recall_required": 2,
+   "recall_matched": 2,
+   "recall_details": [
+    {
+     "name": "streetlamp",
+     "category": "prop.streetlamp",
+     "count": 1,
+     "matched": [
+      "streetlamp_1"
+     ]
+    },
+    {
+     "name": "bench",
+     "category": "misc.other",
+     "count": 1,
+     "matched": [
+      "object_1"
+     ]
+    }
+   ],
+   "env_satisfied": 0,
+   "env_total": 0,
+   "env_failures": [],
+   "framing_ok": false,
+   "framing_failure": "shot_1@t=0: target covers 3.2% of the frame (< 5%)",
+   "objects": 4,
+   "latency_ms": {
+    "llm": 0.339,
+    "validate": 0.657,
+    "total": 3.477,
+    "scorer_total": 3.493
+   }
+  },
+  {
+   "id": "ev1_097",
+   "tags": [
+    "adversarial",
+    "repetition",
+    "vehicle"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": true,
+   "prefix_issues": [],
+   "spatial_valid": true,
+   "spatial_issues": [],
+   "fixes": 0,
+   "recall_required": 3,
+   "recall_matched": 3,
+   "recall_details": [
+    {
+     "name": "car",
+     "category": "vehicle.car",
+     "count": 3,
+     "matched": [
+      "car_1",
+      "car_2",
+      "car_3"
+     ]
+    }
+   ],
+   "env_satisfied": 0,
+   "env_total": 0,
+   "env_failures": [],
+   "framing_ok": true,
+   "framing_failure": "",
+   "objects": 10,
+   "latency_ms": {
+    "llm": 0.397,
+    "validate": 0.932,
+    "total": 3.852,
+    "scorer_total": 3.87
+   }
+  },
+  {
+   "id": "ev1_098",
+   "tags": [
+    "adversarial",
+    "multilingual",
+    "weather"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": true,
+   "prefix_issues": [],
+   "spatial_valid": true,
+   "spatial_issues": [],
+   "fixes": 0,
+   "recall_required": 2,
+   "recall_matched": 2,
+   "recall_details": [
+    {
+     "name": "car",
+     "category": "vehicle.car",
+     "count": 1,
+     "matched": [
+      "car_1"
+     ]
+    },
+    {
+     "name": "tree",
+     "category": "nature.tree",
+     "count": 1,
+     "matched": [
+      "tree_1"
+     ]
+    }
+   ],
+   "env_satisfied": 1,
+   "env_total": 1,
+   "env_failures": [],
+   "framing_ok": true,
+   "framing_failure": "",
+   "objects": 2,
+   "latency_ms": {
+    "llm": 0.29,
+    "validate": 0.513,
+    "total": 3.418,
+    "scorer_total": 3.433
+   }
+  },
+  {
+   "id": "ev1_099",
+   "tags": [
+    "adversarial",
+    "minimal",
+    "short"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": true,
+   "prefix_issues": [],
+   "spatial_valid": true,
+   "spatial_issues": [],
+   "fixes": 0,
+   "recall_required": 1,
+   "recall_matched": 1,
+   "recall_details": [
+    {
+     "name": "table",
+     "category": "furniture.table",
+     "count": 1,
+     "matched": [
+      "table_1"
+     ]
+    }
+   ],
+   "env_satisfied": 0,
+   "env_total": 0,
+   "env_failures": [],
+   "framing_ok": true,
+   "framing_failure": "",
+   "objects": 1,
+   "latency_ms": {
+    "llm": 0.16,
+    "validate": 0.453,
+    "total": 3.114,
+    "scorer_total": 3.128
+   }
+  },
+  {
+   "id": "ev1_100",
+   "tags": [
+    "adversarial",
+    "limits",
+    "vehicle"
+   ],
+   "json_valid": true,
+   "attempts": 1,
+   "model": "mock-director-1",
+   "provider": "mock",
+   "prefix_schema_valid": true,
+   "prefix_spatial_valid": false,
+   "prefix_issues": [
+    "penetrates 'car_36' by more than 1 cm",
+    "penetrates 'car_37' by more than 1 cm",
+    "penetrates 'car_38' by more than 1 cm",
+    "penetrates 'car_39' by more than 1 cm",
+    "penetrates 'car_40' by more than 1 cm"
+   ],
+   "spatial_valid": false,
+   "spatial_issues": [
+    "V4 car_31: penetrates 'car_37' by more than 1 cm",
+    "V4 car_33: penetrates 'car_38' by more than 1 cm",
+    "V4 car_35: penetrates 'car_36' by more than 1 cm"
+   ],
+   "fixes": 140,
+   "recall_required": 2,
+   "recall_matched": 1,
+   "recall_details": [
+    {
+     "name": "car",
+     "category": "vehicle.car",
+     "count": 1,
+     "matched": [
+      "car_1"
+     ]
+    },
+    {
+     "name": "shoebox",
+     "category": "prop.box",
+     "count": 1,
+     "matched": []
+    }
+   ],
+   "env_satisfied": 0,
+   "env_total": 0,
+   "env_failures": [],
+   "framing_ok": true,
+   "framing_failure": "",
+   "objects": 40,
+   "latency_ms": {
+    "llm": 1.749,
+    "validate": 6.244,
+    "total": 10.535,
+    "scorer_total": 10.564
+   }
+  }
+ ],
+ "previous": null
+}

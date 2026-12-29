@@ -1,0 +1,2742 @@
+{
+ "version": "lib-1.0",
+ "conventions": "meters, +Y up, front faces +Z, centered on bounding-box center; dimensions = native bbox [w,h,d]",
+ "items": [
+  {
+   "asset_id": "lib_car_sedan",
+   "name": "sedan car",
+   "category": "vehicle.car",
+   "tags": [
+    "car",
+    "sedan",
+    "automobile",
+    "saloon"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_car_sedan.glb",
+   "content_hash": "sha256:6c4ccfbc9740953a444ebd6c65445a0770a4c67e3a9db2bf0ded02575e1798a2",
+   "bytes": 27436,
+   "dimensions": [
+    1.85,
+    1.422,
+    4.64
+   ]
+  },
+  {
+   "asset_id": "lib_car_hatchback",
+   "name": "red hatchback",
+   "category": "vehicle.car",
+   "tags": [
+    "car",
+    "hatchback",
+    "compact",
+    "red"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_car_hatchback.glb",
+   "content_hash": "sha256:7a17960f7ae874e8a6cb092ea7dc2bae4e7628366ebd2b4c91c2a93cdf183f32",
+   "bytes": 27456,
+   "dimensions": [
+    1.8,
+    1.456,
+    3.94
+   ]
+  },
+  {
+   "asset_id": "lib_car_suv",
+   "name": "suv",
+   "category": "vehicle.car",
+   "tags": [
+    "car",
+    "suv",
+    "jeep",
+    "crossover",
+    "4x4"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_car_suv.glb",
+   "content_hash": "sha256:7c37b19ac7777cf6f6361f535daa2954cd3e4b4cd1cbe12fd26fa680e07e93e8",
+   "bytes": 27432,
+   "dimensions": [
+    2.0,
+    1.82,
+    4.74
+   ]
+  },
+  {
+   "asset_id": "lib_car_sports",
+   "name": "yellow sports car",
+   "category": "vehicle.car",
+   "tags": [
+    "car",
+    "sports",
+    "coupe",
+    "racecar",
+    "yellow"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_car_sports.glb",
+   "content_hash": "sha256:eb4c7e72a95234181c5666d6975083eba8961538f0fab460be66a7414a98b532",
+   "bytes": 27440,
+   "dimensions": [
+    1.95,
+    1.164,
+    4.44
+   ]
+  },
+  {
+   "asset_id": "lib_car_taxi",
+   "name": "taxi cab",
+   "category": "vehicle.car",
+   "tags": [
+    "car",
+    "taxi",
+    "cab",
+    "yellow"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_car_taxi.glb",
+   "content_hash": "sha256:23e43e0e2a5d88f387e7362ac15eb8621241552ab04ad7d393dc81a4c38abc85",
+   "bytes": 28808,
+   "dimensions": [
+    1.85,
+    1.622,
+    4.64
+   ]
+  },
+  {
+   "asset_id": "lib_car_police",
+   "name": "police car",
+   "category": "vehicle.car",
+   "tags": [
+    "car",
+    "police",
+    "cop",
+    "patrol"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_car_police.glb",
+   "content_hash": "sha256:f882c9c878b28cda4529ff4d90260e8cb4de9e9aef4295d61e6fdff1c89ada84",
+   "bytes": 30192,
+   "dimensions": [
+    1.9,
+    1.57,
+    4.84
+   ]
+  },
+  {
+   "asset_id": "lib_truck_box",
+   "name": "box truck",
+   "category": "vehicle.truck",
+   "tags": [
+    "truck",
+    "lorry",
+    "delivery",
+    "van"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_truck_box.glb",
+   "content_hash": "sha256:269575d523ddc8fc77d44ce15ff5869cd02b904da909991bd9ec94a6834f356d",
+   "bytes": 23088,
+   "dimensions": [
+    2.45,
+    3.4,
+    7.5
+   ]
+  },
+  {
+   "asset_id": "lib_truck_pickup",
+   "name": "pickup truck",
+   "category": "vehicle.truck",
+   "tags": [
+    "truck",
+    "pickup",
+    "ute"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_truck_pickup.glb",
+   "content_hash": "sha256:a76d1e204c0967e54cacefb164d7ed55b1e4e84f8f24915399e60924eb55811a",
+   "bytes": 26068,
+   "dimensions": [
+    2.0,
+    2.21,
+    5.4
+   ]
+  },
+  {
+   "asset_id": "lib_truck_flatbed",
+   "name": "flatbed truck",
+   "category": "vehicle.truck",
+   "tags": [
+    "truck",
+    "flatbed",
+    "lorry"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_truck_flatbed.glb",
+   "content_hash": "sha256:2002a8ddc75ae17dfba2cb97fc8a7777d1a663244787d83553c88a8ba9d226ac",
+   "bytes": 23116,
+   "dimensions": [
+    2.5,
+    2.6,
+    8.5
+   ]
+  },
+  {
+   "asset_id": "lib_truck_dump",
+   "name": "dump truck",
+   "category": "vehicle.truck",
+   "tags": [
+    "truck",
+    "dump",
+    "construction",
+    "tipper"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_truck_dump.glb",
+   "content_hash": "sha256:1ae37ee9af741c2c3b8e06d2df0787dd8d1879a452475a98185d31ad47fbe66b",
+   "bytes": 25708,
+   "dimensions": [
+    2.55,
+    2.75,
+    8.0
+   ]
+  },
+  {
+   "asset_id": "lib_bus_city",
+   "name": "city bus",
+   "category": "vehicle.bus",
+   "tags": [
+    "bus",
+    "coach",
+    "transit"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_bus_city.glb",
+   "content_hash": "sha256:d75881b6c63395734a86d713e9c31347b1079a691b305917b9c04835cfc6011a",
+   "bytes": 22100,
+   "dimensions": [
+    2.6,
+    3.15,
+    12.02
+   ]
+  },
+  {
+   "asset_id": "lib_bus_school",
+   "name": "yellow school bus",
+   "category": "vehicle.bus",
+   "tags": [
+    "bus",
+    "school",
+    "yellow"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_bus_school.glb",
+   "content_hash": "sha256:6e1e72d399db122dfb734d172641c64fd352b71777595c478f9abe4ff33cfb09",
+   "bytes": 22968,
+   "dimensions": [
+    2.5,
+    2.95,
+    11.0
+   ]
+  },
+  {
+   "asset_id": "lib_bus_double",
+   "name": "double-decker bus",
+   "category": "vehicle.bus",
+   "tags": [
+    "bus",
+    "double",
+    "decker",
+    "london"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_bus_double.glb",
+   "content_hash": "sha256:e17cffb8800d4b5a2b7388e75a210d1d8cd9d5ca6340ac49dd186cb605982109",
+   "bytes": 24700,
+   "dimensions": [
+    2.6,
+    4.35,
+    10.52
+   ]
+  },
+  {
+   "asset_id": "lib_bike_bicycle",
+   "name": "bicycle",
+   "category": "vehicle.bike",
+   "tags": [
+    "bike",
+    "bicycle",
+    "cycle"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_bike_bicycle.glb",
+   "content_hash": "sha256:860e4c67b95388274a7a1afbf5774a17880d610e2a4349e2d05530d9acde880e",
+   "bytes": 14412,
+   "dimensions": [
+    0.5,
+    0.865,
+    1.703
+   ]
+  },
+  {
+   "asset_id": "lib_bike_kids",
+   "name": "kids bicycle",
+   "category": "vehicle.bike",
+   "tags": [
+    "bike",
+    "bicycle",
+    "kids",
+    "child",
+    "small"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_bike_kids.glb",
+   "content_hash": "sha256:e263d640f351fbf8a4b1eedebbd47ca99871cb0d0ef986fb5d9ddea40a580da6",
+   "bytes": 14408,
+   "dimensions": [
+    0.465,
+    0.8062,
+    1.5837
+   ]
+  },
+  {
+   "asset_id": "lib_motorbike",
+   "name": "motorbike",
+   "category": "vehicle.motorbike",
+   "tags": [
+    "motorbike",
+    "motorcycle",
+    "bike"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_motorbike.glb",
+   "content_hash": "sha256:704bc64f0dbf013cd8ba7e86e8f739fb53085c2156cba10fcc62eb5105098f31",
+   "bytes": 12888,
+   "dimensions": [
+    0.7,
+    0.955,
+    2.1
+   ]
+  },
+  {
+   "asset_id": "lib_motorbike_scooter",
+   "name": "scooter",
+   "category": "vehicle.motorbike",
+   "tags": [
+    "scooter",
+    "moped",
+    "vespa"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_motorbike_scooter.glb",
+   "content_hash": "sha256:aeaf2b70e3e904e04d953bccf0d2335bcaea8e4b3aa47f4e749034fba911ec12",
+   "bytes": 15152,
+   "dimensions": [
+    0.7,
+    1.1188,
+    1.8
+   ]
+  },
+  {
+   "asset_id": "lib_boat_rowboat",
+   "name": "wooden rowboat",
+   "category": "vehicle.boat",
+   "tags": [
+    "boat",
+    "rowboat",
+    "dinghy",
+    "wooden"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_boat_rowboat.glb",
+   "content_hash": "sha256:b5ccf9e268a0fa7cea68eb7241d255589bfa19c6e6bd56d1f38dd8c70749fb46",
+   "bytes": 3796,
+   "dimensions": [
+    1.26,
+    0.525,
+    3.2
+   ]
+  },
+  {
+   "asset_id": "lib_boat_sailboat",
+   "name": "sailboat",
+   "category": "vehicle.boat",
+   "tags": [
+    "boat",
+    "sailboat",
+    "yacht",
+    "sail"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_boat_sailboat.glb",
+   "content_hash": "sha256:c4b94f66d1695454e744e56c8ad9306a1bcc1f52336f77a20ba1d93dd5b766a2",
+   "bytes": 7204,
+   "dimensions": [
+    2.1,
+    7.9225,
+    6.0
+   ]
+  },
+  {
+   "asset_id": "lib_boat_motorboat",
+   "name": "motorboat",
+   "category": "vehicle.boat",
+   "tags": [
+    "boat",
+    "motorboat",
+    "speedboat",
+    "launch"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_boat_motorboat.glb",
+   "content_hash": "sha256:5ed92bc51542a6d7e0333b3916e8c5193b80a26966afe4975b42b17286b36c09",
+   "bytes": 5152,
+   "dimensions": [
+    2.1,
+    1.42,
+    5.5
+   ]
+  },
+  {
+   "asset_id": "lib_aircraft_light",
+   "name": "light aircraft",
+   "category": "vehicle.aircraft",
+   "tags": [
+    "aircraft",
+    "plane",
+    "airplane",
+    "propeller"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_aircraft_light.glb",
+   "content_hash": "sha256:4a51a0ddab82127a8ce6c6823aaecc51e93d0ecc86c71bdb9338e7a78653b3db",
+   "bytes": 19660,
+   "dimensions": [
+    11.0,
+    3.15,
+    9.04
+   ]
+  },
+  {
+   "asset_id": "lib_streetlamp_classic",
+   "name": "classic street lamp",
+   "category": "prop.streetlamp",
+   "tags": [
+    "streetlamp",
+    "lamp",
+    "lamppost",
+    "lantern",
+    "victorian"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_streetlamp_classic.glb",
+   "content_hash": "sha256:354f3233440890820fd61bfdc86931d1d8b17897e51bc4e26b850fecfcb1b5c0",
+   "bytes": 8716,
+   "dimensions": [
+    0.6,
+    4.575,
+    0.6
+   ]
+  },
+  {
+   "asset_id": "lib_streetlamp_modern",
+   "name": "modern street light",
+   "category": "prop.streetlamp",
+   "tags": [
+    "streetlamp",
+    "streetlight",
+    "lamppost",
+    "light",
+    "modern"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_streetlamp_modern.glb",
+   "content_hash": "sha256:d9db41d4a692094bd047ff83f8539ba4f64036420037e995ed613c487777ccd3",
+   "bytes": 8996,
+   "dimensions": [
+    1.3,
+    6.0,
+    0.3804
+   ]
+  },
+  {
+   "asset_id": "lib_streetlamp_double",
+   "name": "double-arm street light",
+   "category": "prop.streetlamp",
+   "tags": [
+    "streetlamp",
+    "streetlight",
+    "lamppost",
+    "double"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_streetlamp_double.glb",
+   "content_hash": "sha256:5c504676348c59f772e675319903fe1c64ebd65fa6179a44f9e25e291b27377e",
+   "bytes": 10724,
+   "dimensions": [
+    1.36,
+    6.0,
+    0.3804
+   ]
+  },
+  {
+   "asset_id": "lib_sign_stop",
+   "name": "stop sign",
+   "category": "prop.sign",
+   "tags": [
+    "sign",
+    "stop",
+    "traffic",
+    "road"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_sign_stop.glb",
+   "content_hash": "sha256:ccb03a759cd11dd44737c8331a209d8a5b1ac1d60df19995fff2f5a5ab253e26",
+   "bytes": 6696,
+   "dimensions": [
+    0.7021,
+    2.5511,
+    0.0835
+   ]
+  },
+  {
+   "asset_id": "lib_sign_street",
+   "name": "street name sign",
+   "category": "prop.sign",
+   "tags": [
+    "sign",
+    "street",
+    "name",
+    "road"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_sign_street.glb",
+   "content_hash": "sha256:011698fc8b601acddecbb85de9511d96a39a3a5c74960b186c1cfe20685e4bf1",
+   "bytes": 6108,
+   "dimensions": [
+    0.9,
+    2.77,
+    0.9
+   ]
+  },
+  {
+   "asset_id": "lib_sign_billboard",
+   "name": "billboard",
+   "category": "prop.sign",
+   "tags": [
+    "sign",
+    "billboard",
+    "advert",
+    "hoarding",
+    "poster"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_sign_billboard.glb",
+   "content_hash": "sha256:6f7090dc3d0ca7d9a99fb6f7606840845d317964a1d123b5ef237d0dab2f9477",
+   "bytes": 5460,
+   "dimensions": [
+    5.0,
+    5.75,
+    0.345
+   ]
+  },
+  {
+   "asset_id": "lib_sign_arrow",
+   "name": "arrow sign",
+   "category": "prop.sign",
+   "tags": [
+    "sign",
+    "arrow",
+    "direction",
+    "wayfinding"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_sign_arrow.glb",
+   "content_hash": "sha256:d9504e0c8970f74f04c2ad9b71b1b9cdb307db701c4985db6cced13bcdca1089",
+   "bytes": 5692,
+   "dimensions": [
+    0.875,
+    2.025,
+    0.3811
+   ]
+  },
+  {
+   "asset_id": "lib_bottle_wine",
+   "name": "wine bottle",
+   "category": "prop.bottle",
+   "tags": [
+    "bottle",
+    "wine",
+    "glass"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_bottle_wine.glb",
+   "content_hash": "sha256:82470581ccb49d513abc51619933853880859232b6d489dd05caba330fc50d8c",
+   "bytes": 9640,
+   "dimensions": [
+    0.074,
+    0.33,
+    0.0704
+   ]
+  },
+  {
+   "asset_id": "lib_bottle_soda",
+   "name": "soda bottle",
+   "category": "prop.bottle",
+   "tags": [
+    "bottle",
+    "soda",
+    "plastic",
+    "drink"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_bottle_soda.glb",
+   "content_hash": "sha256:ff18da1480728a9efa6d629f0a2bccf50cbb38cc97182d410ac5f7ee579fc0d9",
+   "bytes": 10656,
+   "dimensions": [
+    0.08,
+    0.26,
+    0.0761
+   ]
+  },
+  {
+   "asset_id": "lib_bottle_jug",
+   "name": "water jug",
+   "category": "prop.bottle",
+   "tags": [
+    "bottle",
+    "jug",
+    "water",
+    "flask"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_bottle_jug.glb",
+   "content_hash": "sha256:05342ededfab4960e772c59da5f6e97ada1908e7c8395fd18fd3d0a3dcb11ea4",
+   "bytes": 10140,
+   "dimensions": [
+    0.18,
+    0.4,
+    0.1712
+   ]
+  },
+  {
+   "asset_id": "lib_box_cardboard",
+   "name": "cardboard box",
+   "category": "prop.box",
+   "tags": [
+    "box",
+    "cardboard",
+    "package",
+    "carton"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_box_cardboard.glb",
+   "content_hash": "sha256:5d8f23ef0768dab6d64cf47d46e6d6c9d56040218f110385a5ed82bcb7f74865",
+   "bytes": 3224,
+   "dimensions": [
+    0.6,
+    0.402,
+    0.45
+   ]
+  },
+  {
+   "asset_id": "lib_box_crate",
+   "name": "wooden crate",
+   "category": "prop.box",
+   "tags": [
+    "box",
+    "crate",
+    "wooden",
+    "cargo"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_box_crate.glb",
+   "content_hash": "sha256:58ce9f0c4b1068e2c78f657e569dec2a5c0787f37dc11635fcdc7d5669610712",
+   "bytes": 7532,
+   "dimensions": [
+    0.8,
+    0.8,
+    0.84
+   ]
+  },
+  {
+   "asset_id": "lib_box_crate_small",
+   "name": "small crate",
+   "category": "prop.box",
+   "tags": [
+    "box",
+    "crate",
+    "small",
+    "wooden"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_box_crate_small.glb",
+   "content_hash": "sha256:dff0d691a42d9dfe2967da3442b77d13456e312eca296603dc857d626d366466",
+   "bytes": 7568,
+   "dimensions": [
+    0.45,
+    0.45,
+    0.49
+   ]
+  },
+  {
+   "asset_id": "lib_box_pallet",
+   "name": "pallet with boxes",
+   "category": "prop.box",
+   "tags": [
+    "box",
+    "pallet",
+    "boxes",
+    "stack",
+    "warehouse"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_box_pallet.glb",
+   "content_hash": "sha256:0a74dd84e47be991ef076c590a0bac7c9644a628c86e09c7ba5ac7b430f9fbbb",
+   "bytes": 7176,
+   "dimensions": [
+    1.2,
+    1.04,
+    1.0
+   ]
+  },
+  {
+   "asset_id": "lib_plant_potted",
+   "name": "potted plant",
+   "category": "prop.plant",
+   "tags": [
+    "plant",
+    "potted",
+    "houseplant",
+    "pot",
+    "fern"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_plant_potted.glb",
+   "content_hash": "sha256:2aa56d78914b2e335c2ec296fc6c7bfefdabbea082f1cdeb01d9ca903e22088b",
+   "bytes": 9004,
+   "dimensions": [
+    0.5326,
+    0.85,
+    0.5326
+   ]
+  },
+  {
+   "asset_id": "lib_plant_cactus",
+   "name": "cactus in pot",
+   "category": "prop.plant",
+   "tags": [
+    "plant",
+    "cactus",
+    "succulent",
+    "pot"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_plant_cactus.glb",
+   "content_hash": "sha256:06a2cfce7c3405a887908d83b672b4ed994efcfc964aa79ab97844d9b858788a",
+   "bytes": 11020,
+   "dimensions": [
+    0.31,
+    0.7,
+    0.2853
+   ]
+  },
+  {
+   "asset_id": "lib_plant_flowers",
+   "name": "flower pot",
+   "category": "prop.plant",
+   "tags": [
+    "plant",
+    "flowers",
+    "flower",
+    "pot",
+    "planter"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_plant_flowers.glb",
+   "content_hash": "sha256:1e970347b5e4f059eb8ff9c458e296faf098c1819929abee3ea9654b145e1fe8",
+   "bytes": 15496,
+   "dimensions": [
+    0.6,
+    0.51,
+    0.25
+   ]
+  },
+  {
+   "asset_id": "lib_barrel_wood",
+   "name": "wooden barrel",
+   "category": "prop.barrel",
+   "tags": [
+    "barrel",
+    "wooden",
+    "cask",
+    "keg"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_barrel_wood.glb",
+   "content_hash": "sha256:1bfd8970c14ce949f59d063b7c83492652312129a15312f38ec4b64d85999a7b",
+   "bytes": 15316,
+   "dimensions": [
+    0.62,
+    0.9,
+    0.62
+   ]
+  },
+  {
+   "asset_id": "lib_barrel_drum",
+   "name": "oil drum",
+   "category": "prop.barrel",
+   "tags": [
+    "barrel",
+    "drum",
+    "oil",
+    "steel",
+    "metal"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_barrel_drum.glb",
+   "content_hash": "sha256:fd38776020be3c657327812654a7aa37671b5c76a9be143fefdb49a63122c5c9",
+   "bytes": 11868,
+   "dimensions": [
+    0.59,
+    0.88,
+    0.59
+   ]
+  },
+  {
+   "asset_id": "lib_barrel_trashcan",
+   "name": "trash can",
+   "category": "prop.barrel",
+   "tags": [
+    "barrel",
+    "trash",
+    "bin",
+    "garbage",
+    "can",
+    "dustbin"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_barrel_trashcan.glb",
+   "content_hash": "sha256:8c2457bb860acd47af2fb24b095ae55efb273968465cec4be3d21ab7b03d0afa",
+   "bytes": 9784,
+   "dimensions": [
+    0.64,
+    0.97,
+    0.64
+   ]
+  },
+  {
+   "asset_id": "lib_screen_tv",
+   "name": "flat tv",
+   "category": "prop.screen",
+   "tags": [
+    "screen",
+    "tv",
+    "television",
+    "display"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_screen_tv.glb",
+   "content_hash": "sha256:35320b95a35f072ffc804ac897746af3af83b7e3ece8066b48188af96813f323",
+   "bytes": 5440,
+   "dimensions": [
+    1.25,
+    0.86,
+    0.22
+   ]
+  },
+  {
+   "asset_id": "lib_screen_monitor",
+   "name": "computer monitor",
+   "category": "prop.screen",
+   "tags": [
+    "screen",
+    "monitor",
+    "computer",
+    "display",
+    "pc"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_screen_monitor.glb",
+   "content_hash": "sha256:5601ac0bcdfd5a484d919ae361ae3bd05609d03ea7270d0bb6df879f8cb9dbd5",
+   "bytes": 5452,
+   "dimensions": [
+    0.6,
+    0.5,
+    0.18
+   ]
+  },
+  {
+   "asset_id": "lib_screen_video_wall",
+   "name": "outdoor video screen",
+   "category": "prop.screen",
+   "tags": [
+    "screen",
+    "billboard",
+    "video",
+    "jumbotron",
+    "led",
+    "display"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_screen_video_wall.glb",
+   "content_hash": "sha256:82ac52f964849d33c16c960ebd042a444b4111da69b8fb115d65434d258e0a21",
+   "bytes": 4596,
+   "dimensions": [
+    4.0,
+    5.75,
+    0.36
+   ]
+  },
+  {
+   "asset_id": "lib_tree_pine",
+   "name": "pine tree",
+   "category": "nature.tree",
+   "tags": [
+    "tree",
+    "pine",
+    "conifer",
+    "fir",
+    "evergreen"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_tree_pine.glb",
+   "content_hash": "sha256:682601963ad49300ce6e97c74e0c42fa806a6ede4481656af4bce174d38b6da6",
+   "bytes": 6964,
+   "dimensions": [
+    3.08,
+    7.0,
+    3.08
+   ]
+  },
+  {
+   "asset_id": "lib_tree_pine_small",
+   "name": "small pine tree",
+   "category": "nature.tree",
+   "tags": [
+    "tree",
+    "pine",
+    "conifer",
+    "small",
+    "christmas"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_tree_pine_small.glb",
+   "content_hash": "sha256:658566ca2dbfd126664213db52e920cbe2385be4a56617eeb3f70da903c100d2",
+   "bytes": 6992,
+   "dimensions": [
+    1.408,
+    3.2,
+    1.408
+   ]
+  },
+  {
+   "asset_id": "lib_tree_oak",
+   "name": "oak tree",
+   "category": "nature.tree",
+   "tags": [
+    "tree",
+    "oak",
+    "deciduous",
+    "broadleaf"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_tree_oak.glb",
+   "content_hash": "sha256:4903bce759ecb5c44f110e69bdbb39a30fc8f41ec69a849e993b1d5c6a37a7b2",
+   "bytes": 17624,
+   "dimensions": [
+    4.3923,
+    5.5,
+    3.8042
+   ]
+  },
+  {
+   "asset_id": "lib_tree_birch",
+   "name": "birch tree",
+   "category": "nature.tree",
+   "tags": [
+    "tree",
+    "birch",
+    "slender",
+    "white"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_tree_birch.glb",
+   "content_hash": "sha256:bb2939a107d5aac59c47d2c470253cb8fb91d1aa623586523dacd2164ea4b0b8",
+   "bytes": 8128,
+   "dimensions": [
+    1.9021,
+    6.4,
+    1.9021
+   ]
+  },
+  {
+   "asset_id": "lib_tree_palm",
+   "name": "palm tree",
+   "category": "nature.tree",
+   "tags": [
+    "tree",
+    "palm",
+    "tropical",
+    "beach"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_tree_palm.glb",
+   "content_hash": "sha256:67fbefe6aeb186d4fe30a4285170c78fbcbe23229470edba209d75239d87797d",
+   "bytes": 16788,
+   "dimensions": [
+    4.3406,
+    6.4137,
+    4.0605
+   ]
+  },
+  {
+   "asset_id": "lib_tree_dead",
+   "name": "dead tree",
+   "category": "nature.tree",
+   "tags": [
+    "tree",
+    "dead",
+    "bare",
+    "leafless",
+    "spooky",
+    "winter"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_tree_dead.glb",
+   "content_hash": "sha256:817c2a80cdab863e14e04a388891896838d3f7b64efe7f968f7c41c3957e4127",
+   "bytes": 5608,
+   "dimensions": [
+    2.008,
+    3.6858,
+    1.1716
+   ]
+  },
+  {
+   "asset_id": "lib_bush_round",
+   "name": "round bush",
+   "category": "nature.bush",
+   "tags": [
+    "bush",
+    "shrub",
+    "round",
+    "greenery"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_bush_round.glb",
+   "content_hash": "sha256:fe08a40b48a27641f8439856dfb355791e14c50b67113eeeb1617b5aa1574255",
+   "bytes": 10212,
+   "dimensions": [
+    1.4937,
+    1.1,
+    1.3315
+   ]
+  },
+  {
+   "asset_id": "lib_bush_hedge",
+   "name": "hedge",
+   "category": "nature.bush",
+   "tags": [
+    "bush",
+    "hedge",
+    "hedgerow",
+    "boxwood"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_bush_hedge.glb",
+   "content_hash": "sha256:21d227ff9922492197b79f3a93ce692f8f9597547f5d792b9b365531b402a657",
+   "bytes": 3208,
+   "dimensions": [
+    2.5,
+    1.05,
+    0.7
+   ]
+  },
+  {
+   "asset_id": "lib_bush_cluster",
+   "name": "shrub cluster",
+   "category": "nature.bush",
+   "tags": [
+    "bush",
+    "shrub",
+    "shrubs",
+    "undergrowth",
+    "cluster"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_bush_cluster.glb",
+   "content_hash": "sha256:70a2c97ddaaded35b12442e0bad7e5b7c109b20cbb173cb1be7470cc5582da78",
+   "bytes": 15864,
+   "dimensions": [
+    1.7511,
+    0.9,
+    1.3584
+   ]
+  },
+  {
+   "asset_id": "lib_rock_boulder",
+   "name": "boulder",
+   "category": "nature.rock",
+   "tags": [
+    "rock",
+    "boulder",
+    "stone"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_rock_boulder.glb",
+   "content_hash": "sha256:cf3dd18bb6c9c39311ff43fab08389bed71520e71da5d9e6e90785ad88e35928",
+   "bytes": 4028,
+   "dimensions": [
+    1.3307,
+    0.9,
+    1.0724
+   ]
+  },
+  {
+   "asset_id": "lib_rock_flat",
+   "name": "flat rock",
+   "category": "nature.rock",
+   "tags": [
+    "rock",
+    "flat",
+    "slab",
+    "stone"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_rock_flat.glb",
+   "content_hash": "sha256:56aa804a971ba74b4089d5bcd8e5f263bdd226ba2a05ae8894c794ceb1d2814e",
+   "bytes": 3008,
+   "dimensions": [
+    1.4817,
+    0.3,
+    1.0132
+   ]
+  },
+  {
+   "asset_id": "lib_rock_cluster",
+   "name": "rock cluster",
+   "category": "nature.rock",
+   "tags": [
+    "rock",
+    "rocks",
+    "stones",
+    "cluster",
+    "rubble"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_rock_cluster.glb",
+   "content_hash": "sha256:43de333d74a4b2531e1f451440bfbffa79d9924bdc99d4459bb37751c4a3f334",
+   "bytes": 8932,
+   "dimensions": [
+    1.55,
+    0.6,
+    0.9598
+   ]
+  },
+  {
+   "asset_id": "lib_chair_dining",
+   "name": "wooden dining chair",
+   "category": "furniture.chair",
+   "tags": [
+    "chair",
+    "dining",
+    "wooden",
+    "seat"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_chair_dining.glb",
+   "content_hash": "sha256:ee2bf832705af808f7384e04d1f0ba65ba8e3c1a40bc26d4a24811e8f1dc6b46",
+   "bytes": 6176,
+   "dimensions": [
+    0.46,
+    0.9,
+    0.46
+   ]
+  },
+  {
+   "asset_id": "lib_chair_stool",
+   "name": "bar stool",
+   "category": "furniture.chair",
+   "tags": [
+    "chair",
+    "stool",
+    "bar",
+    "seat"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_chair_stool.glb",
+   "content_hash": "sha256:fc31bfb63de630c9e1b91a2bece8029a7f6223edbc50e90b361b1be383e5cc40",
+   "bytes": 9276,
+   "dimensions": [
+    0.38,
+    0.765,
+    0.38
+   ]
+  },
+  {
+   "asset_id": "lib_chair_armchair",
+   "name": "armchair",
+   "category": "furniture.chair",
+   "tags": [
+    "chair",
+    "armchair",
+    "lounge",
+    "seat",
+    "upholstered"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_chair_armchair.glb",
+   "content_hash": "sha256:7fb4eac8f531463216c4796b932b0b96bcce62c0e84320a14f76824bebc32d3f",
+   "bytes": 9788,
+   "dimensions": [
+    0.85,
+    0.95,
+    0.8
+   ]
+  },
+  {
+   "asset_id": "lib_chair_office",
+   "name": "office chair",
+   "category": "furniture.chair",
+   "tags": [
+    "chair",
+    "office",
+    "swivel",
+    "desk",
+    "seat"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_chair_office.glb",
+   "content_hash": "sha256:24fcef8efe077b4461354531059907b3ab3f064d985ee0afe8f81c89b849ceb9",
+   "bytes": 10948,
+   "dimensions": [
+    0.6,
+    1.095,
+    0.5596
+   ]
+  },
+  {
+   "asset_id": "lib_table_dining",
+   "name": "dining table",
+   "category": "furniture.table",
+   "tags": [
+    "table",
+    "dining",
+    "wooden",
+    "kitchen"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_table_dining.glb",
+   "content_hash": "sha256:05ba3a06141f0689d68785734280b369f55c7c7274d81d906107a3ae5761b922",
+   "bytes": 5312,
+   "dimensions": [
+    1.6,
+    0.75,
+    0.9
+   ]
+  },
+  {
+   "asset_id": "lib_table_round",
+   "name": "round table",
+   "category": "furniture.table",
+   "tags": [
+    "table",
+    "round",
+    "cafe",
+    "bistro"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_table_round.glb",
+   "content_hash": "sha256:fb1d005d8e69489855298c35d03482a5411fcc54038294057e44baf7155f63cb",
+   "bytes": 11868,
+   "dimensions": [
+    1.0,
+    0.75,
+    0.9749
+   ]
+  },
+  {
+   "asset_id": "lib_table_coffee",
+   "name": "coffee table",
+   "category": "furniture.table",
+   "tags": [
+    "table",
+    "coffee",
+    "low",
+    "living"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_table_coffee.glb",
+   "content_hash": "sha256:feb149b79bb02d91e4eecec96eb2a18bb9a23261c9cf602c1c8e4481b9c95fbf",
+   "bytes": 5308,
+   "dimensions": [
+    1.1,
+    0.42,
+    0.6
+   ]
+  },
+  {
+   "asset_id": "lib_table_side",
+   "name": "side table",
+   "category": "furniture.table",
+   "tags": [
+    "table",
+    "side",
+    "end",
+    "small"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_table_side.glb",
+   "content_hash": "sha256:6cd8988d3be673cd1f58007ac7c7b26fc29c76c5ebcb5742bfad8bd11135d666",
+   "bytes": 5308,
+   "dimensions": [
+    0.5,
+    0.55,
+    0.5
+   ]
+  },
+  {
+   "asset_id": "lib_sofa_loveseat",
+   "name": "two-seat sofa",
+   "category": "furniture.sofa",
+   "tags": [
+    "sofa",
+    "couch",
+    "loveseat",
+    "settee"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_sofa_loveseat.glb",
+   "content_hash": "sha256:92cafc9ca8d2f5b0c11db8ae94356f34b11bd33596748a1945ed4f9ce64dda68",
+   "bytes": 10140,
+   "dimensions": [
+    1.6,
+    0.9,
+    0.92
+   ]
+  },
+  {
+   "asset_id": "lib_sofa_three",
+   "name": "three-seat sofa",
+   "category": "furniture.sofa",
+   "tags": [
+    "sofa",
+    "couch",
+    "three",
+    "settee"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_sofa_three.glb",
+   "content_hash": "sha256:6e70bccdb67cc4c34b8221c1f9ccaeb1ed804a61ab2cee080508966f99995568",
+   "bytes": 10996,
+   "dimensions": [
+    2.2,
+    0.9,
+    0.92
+   ]
+  },
+  {
+   "asset_id": "lib_sofa_corner",
+   "name": "corner sofa",
+   "category": "furniture.sofa",
+   "tags": [
+    "sofa",
+    "couch",
+    "corner",
+    "sectional",
+    "l-shaped"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_sofa_corner.glb",
+   "content_hash": "sha256:705527a8b8c1fbebaed004ebbb24942981b3f7541b29cb83f7a8b1a1f0cb3e46",
+   "bytes": 13596,
+   "dimensions": [
+    2.6,
+    0.9,
+    2.19
+   ]
+  },
+  {
+   "asset_id": "lib_bed_single",
+   "name": "single bed",
+   "category": "furniture.bed",
+   "tags": [
+    "bed",
+    "single",
+    "twin"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_bed_single.glb",
+   "content_hash": "sha256:079538b6afa72ab9f58d92e3a6ccb2a47dbd120867f25c624eaaa839efa8078a",
+   "bytes": 10768,
+   "dimensions": [
+    1.0,
+    1.1,
+    2.16
+   ]
+  },
+  {
+   "asset_id": "lib_bed_double",
+   "name": "double bed",
+   "category": "furniture.bed",
+   "tags": [
+    "bed",
+    "double",
+    "queen",
+    "king"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_bed_double.glb",
+   "content_hash": "sha256:cd1ef26b67d2e3c4f16af0a05589837987f09da8611666ce31893c1699328660",
+   "bytes": 10768,
+   "dimensions": [
+    1.6,
+    1.1,
+    2.16
+   ]
+  },
+  {
+   "asset_id": "lib_bed_bunk",
+   "name": "bunk bed",
+   "category": "furniture.bed",
+   "tags": [
+    "bed",
+    "bunk",
+    "kids",
+    "dorm"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_bed_bunk.glb",
+   "content_hash": "sha256:e15f7e199d8e88e78a8114e7ca0e368046f6549d6b1193b3b0de194404c4f4e5",
+   "bytes": 10264,
+   "dimensions": [
+    1.05,
+    1.5,
+    2.06
+   ]
+  },
+  {
+   "asset_id": "lib_shelf_bookshelf",
+   "name": "bookshelf",
+   "category": "furniture.shelf",
+   "tags": [
+    "shelf",
+    "bookshelf",
+    "bookcase",
+    "books"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_shelf_bookshelf.glb",
+   "content_hash": "sha256:a7b53f2986b3876df2be337a99414eb1d00b39b9d4cc5249e92ab08d63bb7b61",
+   "bytes": 29128,
+   "dimensions": [
+    0.9,
+    1.8,
+    0.32
+   ]
+  },
+  {
+   "asset_id": "lib_shelf_wall",
+   "name": "wall shelf",
+   "category": "furniture.shelf",
+   "tags": [
+    "shelf",
+    "wall",
+    "floating",
+    "ledge"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_shelf_wall.glb",
+   "content_hash": "sha256:dada9249cb219046e9e9619bdda3cdeacf5c7a8cf23cea7b91b6bd2902b2f1f4",
+   "bytes": 4076,
+   "dimensions": [
+    1.0,
+    0.3,
+    0.22
+   ]
+  },
+  {
+   "asset_id": "lib_shelf_rack",
+   "name": "metal storage rack",
+   "category": "furniture.shelf",
+   "tags": [
+    "shelf",
+    "rack",
+    "storage",
+    "metal",
+    "shelving"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_shelf_rack.glb",
+   "content_hash": "sha256:afc34f7869ba2076c8aa61b1d8032f30467f32026f39cac953e3ea9c1f4bf688",
+   "bytes": 8400,
+   "dimensions": [
+    1.2,
+    1.9,
+    0.44
+   ]
+  },
+  {
+   "asset_id": "lib_desk_office",
+   "name": "office desk",
+   "category": "furniture.desk",
+   "tags": [
+    "desk",
+    "office",
+    "workstation",
+    "table"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_desk_office.glb",
+   "content_hash": "sha256:e15d2be760937c580ecaaa6b3d94ecf65f9b99632cc8d3e06c8f206354f478bb",
+   "bytes": 4948,
+   "dimensions": [
+    1.4,
+    0.745,
+    0.7
+   ]
+  },
+  {
+   "asset_id": "lib_desk_writing",
+   "name": "writing desk",
+   "category": "furniture.desk",
+   "tags": [
+    "desk",
+    "writing",
+    "study",
+    "wooden",
+    "drawer"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_desk_writing.glb",
+   "content_hash": "sha256:d34c8553c413920db0e9398544401679759a241b89e59ac140a05df358ca7176",
+   "bytes": 8036,
+   "dimensions": [
+    1.2,
+    0.76,
+    0.6
+   ]
+  },
+  {
+   "asset_id": "lib_desk_corner",
+   "name": "l-shaped desk",
+   "category": "furniture.desk",
+   "tags": [
+    "desk",
+    "corner",
+    "l-shaped",
+    "office"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_desk_corner.glb",
+   "content_hash": "sha256:5f4805077a5b5a9f5173e9c4e8a0e0a4cf8c13b7a3a4f0c4c54e3a6a518f4cd8",
+   "bytes": 5812,
+   "dimensions": [
+    1.6,
+    0.745,
+    1.5
+   ]
+  },
+  {
+   "asset_id": "lib_cabinet_kitchen",
+   "name": "kitchen cabinet",
+   "category": "furniture.cabinet",
+   "tags": [
+    "cabinet",
+    "kitchen",
+    "cupboard",
+    "counter"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_cabinet_kitchen.glb",
+   "content_hash": "sha256:f2a27c53102d23fd7a490d92577e68e3849ff84261e5a91bf45cefd268464715",
+   "bytes": 7188,
+   "dimensions": [
+    1.22,
+    0.9,
+    0.63
+   ]
+  },
+  {
+   "asset_id": "lib_cabinet_wardrobe",
+   "name": "wardrobe",
+   "category": "furniture.cabinet",
+   "tags": [
+    "cabinet",
+    "wardrobe",
+    "closet",
+    "armoire"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_cabinet_wardrobe.glb",
+   "content_hash": "sha256:1c7f29572edc734d31a6212775645eae5163618eb09215dfc2a7ce75ed9346ef",
+   "bytes": 5824,
+   "dimensions": [
+    1.2,
+    2.0,
+    0.63
+   ]
+  },
+  {
+   "asset_id": "lib_cabinet_filing",
+   "name": "filing cabinet",
+   "category": "furniture.cabinet",
+   "tags": [
+    "cabinet",
+    "filing",
+    "office",
+    "drawers",
+    "metal"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_cabinet_filing.glb",
+   "content_hash": "sha256:7a535695825c9ee4effe088e9693cf4271fea9ec6e4cc0f188699ae25af7fed2",
+   "bytes": 9288,
+   "dimensions": [
+    0.47,
+    1.32,
+    0.65
+   ]
+  },
+  {
+   "asset_id": "lib_cabinet_nightstand",
+   "name": "nightstand",
+   "category": "furniture.cabinet",
+   "tags": [
+    "cabinet",
+    "nightstand",
+    "bedside",
+    "drawers"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_cabinet_nightstand.glb",
+   "content_hash": "sha256:eec6eac954af4efc9dc2f20a6d8847bd154df2b72b57b81d402d79227e836a62",
+   "bytes": 5840,
+   "dimensions": [
+    0.48,
+    0.55,
+    0.43
+   ]
+  },
+  {
+   "asset_id": "lib_person_man",
+   "name": "standing man",
+   "category": "character.person",
+   "tags": [
+    "person",
+    "man",
+    "male",
+    "adult",
+    "human",
+    "figure",
+    "pedestrian"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_person_man.glb",
+   "content_hash": "sha256:fe4aa3dd158c48480ee164cb6d19dff889c3c1b89321b543a6a5ae81773f8351",
+   "bytes": 14080,
+   "dimensions": [
+    0.6133,
+    1.7749,
+    0.2288
+   ]
+  },
+  {
+   "asset_id": "lib_person_woman",
+   "name": "standing woman",
+   "category": "character.person",
+   "tags": [
+    "person",
+    "woman",
+    "female",
+    "adult",
+    "human",
+    "figure",
+    "pedestrian"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_person_woman.glb",
+   "content_hash": "sha256:36606dc0ff60b35218e05886d62642ca9e62fc01bcbd0d5f8cf9f56f40f9605d",
+   "bytes": 14088,
+   "dimensions": [
+    0.5402,
+    1.6553,
+    0.2137
+   ]
+  },
+  {
+   "asset_id": "lib_person_child",
+   "name": "child with backpack",
+   "category": "character.person",
+   "tags": [
+    "person",
+    "child",
+    "kid",
+    "boy",
+    "girl",
+    "human",
+    "backpack"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_person_child.glb",
+   "content_hash": "sha256:cb0bac04b0cc58735e718bf4321329ae2758f0d7e936ba0cb2e00d451c705709",
+   "bytes": 15464,
+   "dimensions": [
+    0.4303,
+    1.1966,
+    0.2417
+   ]
+  },
+  {
+   "asset_id": "lib_person_walking",
+   "name": "walking person",
+   "category": "character.person",
+   "tags": [
+    "person",
+    "walking",
+    "pedestrian",
+    "human",
+    "figure",
+    "man"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_person_walking.glb",
+   "content_hash": "sha256:99768363a34d78687c1b27f560a8a5b31f603592fcd7a693dde04351f84dc8d6",
+   "bytes": 14080,
+   "dimensions": [
+    0.59,
+    1.7414,
+    0.437
+   ]
+  },
+  {
+   "asset_id": "lib_animal_dog",
+   "name": "dog",
+   "category": "character.animal",
+   "tags": [
+    "animal",
+    "dog",
+    "puppy",
+    "pet",
+    "hound"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_animal_dog.glb",
+   "content_hash": "sha256:c6f8d117dfcddd9faccfa32df692aba7adde5b5a4b14e9eec37e64147860c8c2",
+   "bytes": 7904,
+   "dimensions": [
+    0.33,
+    0.76,
+    1.019
+   ]
+  },
+  {
+   "asset_id": "lib_animal_cat",
+   "name": "cat",
+   "category": "character.animal",
+   "tags": [
+    "animal",
+    "cat",
+    "kitten",
+    "pet"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_animal_cat.glb",
+   "content_hash": "sha256:d1fa61e76399c06e3f1ac800896bbc36be38fe9f2b26e4cf40b714258be2481d",
+   "bytes": 7044,
+   "dimensions": [
+    0.198,
+    0.39,
+    0.6775
+   ]
+  },
+  {
+   "asset_id": "lib_animal_horse",
+   "name": "horse",
+   "category": "character.animal",
+   "tags": [
+    "animal",
+    "horse",
+    "pony",
+    "stallion",
+    "mare"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_animal_horse.glb",
+   "content_hash": "sha256:2c7809765b60bd3a401a20e153a0e0fd6450a4b4ed5112344bd453a7fd962fb8",
+   "bytes": 7916,
+   "dimensions": [
+    0.605,
+    2.185,
+    2.2177
+   ]
+  },
+  {
+   "asset_id": "lib_animal_cow",
+   "name": "cow",
+   "category": "character.animal",
+   "tags": [
+    "animal",
+    "cow",
+    "cattle",
+    "bull",
+    "ox"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_animal_cow.glb",
+   "content_hash": "sha256:ac965339f983995c1d9d4540ae0409d7919967212ecf730240c34663924ed4a4",
+   "bytes": 8420,
+   "dimensions": [
+    0.825,
+    1.695,
+    2.2216
+   ]
+  },
+  {
+   "asset_id": "lib_animal_bird",
+   "name": "bird",
+   "category": "character.animal",
+   "tags": [
+    "animal",
+    "bird",
+    "pigeon",
+    "crow",
+    "seagull"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_animal_bird.glb",
+   "content_hash": "sha256:29c52c4309b3e4ffa1e5165731dde3e63e1fb3423f7c59e0268b027e63b2c103",
+   "bytes": 14404,
+   "dimensions": [
+    0.1522,
+    0.3,
+    0.395
+   ]
+  },
+  {
+   "asset_id": "lib_fence_picket",
+   "name": "white picket fence",
+   "category": "structure.fence",
+   "tags": [
+    "fence",
+    "picket",
+    "white",
+    "garden"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_fence_picket.glb",
+   "content_hash": "sha256:fc0aed1c0dfe4c4428a1c0fab56f0d885bebbad2a04afd88baf4e223c4e7ca5e",
+   "bytes": 25764,
+   "dimensions": [
+    2.4,
+    1.08,
+    0.12
+   ]
+  },
+  {
+   "asset_id": "lib_fence_rail",
+   "name": "wooden rail fence",
+   "category": "structure.fence",
+   "tags": [
+    "fence",
+    "rail",
+    "wooden",
+    "ranch",
+    "farm"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_fence_rail.glb",
+   "content_hash": "sha256:70a4a993c424244777dc54198878933b60a9d9e08e5ab5b520f85a002c57d5dd",
+   "bytes": 5800,
+   "dimensions": [
+    3.0,
+    1.2,
+    0.16
+   ]
+  },
+  {
+   "asset_id": "lib_fence_chainlink",
+   "name": "chain-link fence panel",
+   "category": "structure.fence",
+   "tags": [
+    "fence",
+    "chainlink",
+    "chain-link",
+    "wire",
+    "metal",
+    "security"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_fence_chainlink.glb",
+   "content_hash": "sha256:8a0c4a817345b332d02faf720fe35b7e932269603841e8dcabfbc00b253b533d",
+   "bytes": 8996,
+   "dimensions": [
+    3.06,
+    2.0,
+    0.0571
+   ]
+  },
+  {
+   "asset_id": "lib_column_round",
+   "name": "round column",
+   "category": "structure.column",
+   "tags": [
+    "column",
+    "pillar",
+    "round",
+    "concrete"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_column_round.glb",
+   "content_hash": "sha256:dffb1efc7a0b7238d735fe7d1844efb8394d3ead8ec5d2e4bcdae86e3f3b7bf2",
+   "bytes": 6680,
+   "dimensions": [
+    0.65,
+    4.0,
+    0.65
+   ]
+  },
+  {
+   "asset_id": "lib_column_square",
+   "name": "square pillar",
+   "category": "structure.column",
+   "tags": [
+    "column",
+    "pillar",
+    "square",
+    "post"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_column_square.glb",
+   "content_hash": "sha256:5d2eb01301af507e3f8126b2115720c1dd5b30b60d16c2fc4eddddfa74e83365",
+   "bytes": 1848,
+   "dimensions": [
+    0.4,
+    3.0,
+    0.4
+   ]
+  },
+  {
+   "asset_id": "lib_column_classical",
+   "name": "classical column",
+   "category": "structure.column",
+   "tags": [
+    "column",
+    "pillar",
+    "classical",
+    "greek",
+    "roman",
+    "marble"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_column_classical.glb",
+   "content_hash": "sha256:f1ac95586cbb67325251e7c2a2ae8d8322014082aaa0d5ec00a57f6bc6e86ffb",
+   "bytes": 17064,
+   "dimensions": [
+    0.85,
+    4.8,
+    0.85
+   ]
+  },
+  {
+   "asset_id": "lib_door_panel",
+   "name": "panel door",
+   "category": "structure.door",
+   "tags": [
+    "door",
+    "panel",
+    "wooden",
+    "entrance"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_door_panel.glb",
+   "content_hash": "sha256:8bc21d7559120e43116650cb242aaaf8b4d950e09b3187e510c43d5be85e44c8",
+   "bytes": 8932,
+   "dimensions": [
+    1.06,
+    2.18,
+    0.1325
+   ]
+  },
+  {
+   "asset_id": "lib_door_double",
+   "name": "double door",
+   "category": "structure.door",
+   "tags": [
+    "door",
+    "double",
+    "entrance",
+    "french"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_door_double.glb",
+   "content_hash": "sha256:b4cedf1a04017a0628196da9fab66f6b0f87a174f6e1804609223a99bc7bb13c",
+   "bytes": 13260,
+   "dimensions": [
+    1.76,
+    2.18,
+    0.1325
+   ]
+  },
+  {
+   "asset_id": "lib_door_garage",
+   "name": "garage door",
+   "category": "structure.door",
+   "tags": [
+    "door",
+    "garage",
+    "roller",
+    "shutter"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_door_garage.glb",
+   "content_hash": "sha256:a2bced97851fe47379621239781ef38878f030236b75d2abda85adbe87af53c0",
+   "bytes": 8908,
+   "dimensions": [
+    2.8,
+    2.35,
+    0.14
+   ]
+  },
+  {
+   "asset_id": "lib_window_single",
+   "name": "window",
+   "category": "structure.window",
+   "tags": [
+    "window",
+    "single",
+    "glass",
+    "pane"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_window_single.glb",
+   "content_hash": "sha256:f2c497523b5f89bf3a29116793337769c12e14cadd3ec119a91454ddfc0018de",
+   "bytes": 6676,
+   "dimensions": [
+    1.0,
+    1.3,
+    0.12
+   ]
+  },
+  {
+   "asset_id": "lib_window_double",
+   "name": "double window",
+   "category": "structure.window",
+   "tags": [
+    "window",
+    "double",
+    "glass",
+    "wide"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_window_double.glb",
+   "content_hash": "sha256:00afef3baa44306a5191f2a75c2bd38cf65261ce3a34cf2a6135651be23144a4",
+   "bytes": 8400,
+   "dimensions": [
+    1.8,
+    1.4,
+    0.12
+   ]
+  },
+  {
+   "asset_id": "lib_stairs_straight",
+   "name": "straight stairs",
+   "category": "structure.stairs",
+   "tags": [
+    "stairs",
+    "staircase",
+    "steps",
+    "stairway"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_stairs_straight.glb",
+   "content_hash": "sha256:a852fab0efc47a138375ac4b1f9ec0a93761d8c5a7e6d29a2b2bfe4cf44cbb17",
+   "bytes": 9636,
+   "dimensions": [
+    1.2,
+    1.8,
+    3.0
+   ]
+  },
+  {
+   "asset_id": "lib_wall_brick",
+   "name": "brick wall segment",
+   "category": "structure.wall",
+   "tags": [
+    "wall",
+    "brick",
+    "segment",
+    "masonry"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_wall_brick.glb",
+   "content_hash": "sha256:85b65aeca4fcf959ea83b51222df628251c943303161f29556a9a727b1fe5e28",
+   "bytes": 3208,
+   "dimensions": [
+    4.1,
+    3.08,
+    0.3
+   ]
+  },
+  {
+   "asset_id": "lib_wall_concrete",
+   "name": "concrete wall",
+   "category": "structure.wall",
+   "tags": [
+    "wall",
+    "concrete",
+    "barrier",
+    "segment"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_wall_concrete.glb",
+   "content_hash": "sha256:b13b078dc96c372cee25c1cf77741ce74815c9f3f45a3714fefbd0fc86b751e5",
+   "bytes": 3212,
+   "dimensions": [
+    4.0,
+    2.5,
+    0.4
+   ]
+  },
+  {
+   "asset_id": "lib_lantern_hanging",
+   "name": "hanging lantern",
+   "category": "light_fixture.lantern",
+   "tags": [
+    "lantern",
+    "hanging",
+    "lamp",
+    "iron",
+    "light"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_lantern_hanging.glb",
+   "content_hash": "sha256:2d6d0969eae948f4fab4ca01dc56e710765f0ccca65c4f480862e84a7f346e3e",
+   "bytes": 10144,
+   "dimensions": [
+    0.32,
+    0.55,
+    0.32
+   ]
+  },
+  {
+   "asset_id": "lib_lantern_paper",
+   "name": "paper lantern",
+   "category": "light_fixture.lantern",
+   "tags": [
+    "lantern",
+    "paper",
+    "chinese",
+    "festival",
+    "red"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_lantern_paper.glb",
+   "content_hash": "sha256:4e88916f6de94a0747d748978e0a731eadcf3bfd6ec21b4cca816b494fa69acd",
+   "bytes": 14472,
+   "dimensions": [
+    0.4,
+    0.42,
+    0.3804
+   ]
+  },
+  {
+   "asset_id": "lib_lantern_camping",
+   "name": "camping lantern",
+   "category": "light_fixture.lantern",
+   "tags": [
+    "lantern",
+    "camping",
+    "camp",
+    "portable",
+    "light"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_lantern_camping.glb",
+   "content_hash": "sha256:433a0cbd0a54cc620793e1a0750f729a966fc1bedc6f4513bedc53e62cb8dda0",
+   "bytes": 11520,
+   "dimensions": [
+    0.16,
+    0.34,
+    0.1522
+   ]
+  },
+  {
+   "asset_id": "lib_neon_bar",
+   "name": "neon sign",
+   "category": "light_fixture.neon",
+   "tags": [
+    "neon",
+    "sign",
+    "bar",
+    "glow",
+    "open"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_neon_bar.glb",
+   "content_hash": "sha256:3b8e3076f68c3fea054e098a5ce067ce0a054a58934ee796ef6bf68ee69db4d8",
+   "bytes": 6300,
+   "dimensions": [
+    1.5,
+    0.5,
+    0.065
+   ]
+  },
+  {
+   "asset_id": "lib_neon_ring",
+   "name": "neon ring",
+   "category": "light_fixture.neon",
+   "tags": [
+    "neon",
+    "ring",
+    "circle",
+    "glow"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_neon_ring.glb",
+   "content_hash": "sha256:f64cb493ef7b1848e1d53e9bb708b6e5005f31940a12e8c1ba812ac66a19bf4a",
+   "bytes": 13952,
+   "dimensions": [
+    0.8485,
+    0.8532,
+    0.04
+   ]
+  },
+  {
+   "asset_id": "lib_neon_arrow",
+   "name": "neon arrow",
+   "category": "light_fixture.neon",
+   "tags": [
+    "neon",
+    "arrow",
+    "sign",
+    "glow"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_neon_arrow.glb",
+   "content_hash": "sha256:31bb67bdcd4888eef0494c9679ac957e763d78e406a9b76e1b69db6263247c9f",
+   "bytes": 3584,
+   "dimensions": [
+    0.8918,
+    0.379,
+    0.04
+   ]
+  },
+  {
+   "asset_id": "lib_lamp_floor",
+   "name": "floor lamp",
+   "category": "light_fixture.lamp",
+   "tags": [
+    "lamp",
+    "floor",
+    "standing",
+    "light"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_lamp_floor.glb",
+   "content_hash": "sha256:54390e2f1a403b53300808672d58654bb337e352799d15877dadefdfa58c42a7",
+   "bytes": 11800,
+   "dimensions": [
+    0.44,
+    1.65,
+    0.44
+   ]
+  },
+  {
+   "asset_id": "lib_lamp_desk",
+   "name": "desk lamp",
+   "category": "light_fixture.lamp",
+   "tags": [
+    "lamp",
+    "desk",
+    "reading",
+    "task",
+    "light"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_lamp_desk.glb",
+   "content_hash": "sha256:80e3facac006e432fb2696e1546fc72484e49230159ebe84b15ca875f4fa4594",
+   "bytes": 8056,
+   "dimensions": [
+    0.16,
+    0.38,
+    0.3176
+   ]
+  },
+  {
+   "asset_id": "lib_lamp_table",
+   "name": "table lamp",
+   "category": "light_fixture.lamp",
+   "tags": [
+    "lamp",
+    "table",
+    "bedside",
+    "light"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_lamp_table.glb",
+   "content_hash": "sha256:4619603df861506717f48151288753a3335ec5365d0fda7d804505301ad8fbb4",
+   "bytes": 16356,
+   "dimensions": [
+    0.34,
+    0.5,
+    0.34
+   ]
+  },
+  {
+   "asset_id": "lib_misc_bench",
+   "name": "park bench",
+   "category": "misc.other",
+   "tags": [
+    "bench",
+    "park",
+    "seat",
+    "street"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_misc_bench.glb",
+   "content_hash": "sha256:9ceb7e05d2aea83c02087ab79ac21c973ea7ed2bbcde11624269e59a99dd1123",
+   "bytes": 9264,
+   "dimensions": [
+    1.6,
+    0.8,
+    0.46
+   ]
+  },
+  {
+   "asset_id": "lib_misc_hydrant",
+   "name": "fire hydrant",
+   "category": "misc.other",
+   "tags": [
+    "hydrant",
+    "fire",
+    "street",
+    "plug"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_misc_hydrant.glb",
+   "content_hash": "sha256:cf5cbe00300048b8572b5a2adc25cad8ebc70fd37d1fecaf26b2dbffd3c2f5fb",
+   "bytes": 14248,
+   "dimensions": [
+    0.36,
+    0.7,
+    0.2853
+   ]
+  },
+  {
+   "asset_id": "lib_misc_traffic_cone",
+   "name": "traffic cone",
+   "category": "misc.other",
+   "tags": [
+    "cone",
+    "traffic",
+    "pylon",
+    "road",
+    "construction"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_misc_traffic_cone.glb",
+   "content_hash": "sha256:b695406fa5b9bc06eff02f24b65513cb6713efd8fa8ed8130bfe12b72790d21d",
+   "bytes": 6704,
+   "dimensions": [
+    0.36,
+    0.69,
+    0.36
+   ]
+  },
+  {
+   "asset_id": "lib_misc_traffic_light",
+   "name": "traffic light",
+   "category": "misc.other",
+   "tags": [
+    "traffic",
+    "light",
+    "signal",
+    "stoplight",
+    "intersection"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_misc_traffic_light.glb",
+   "content_hash": "sha256:665f84008057fef1466575751d19f76e9ff0e4eda33134e4cfb038933184dbbf",
+   "bytes": 15444,
+   "dimensions": [
+    0.3,
+    3.85,
+    0.27
+   ]
+  },
+  {
+   "asset_id": "lib_misc_mailbox",
+   "name": "mailbox",
+   "category": "misc.other",
+   "tags": [
+    "mailbox",
+    "postbox",
+    "letterbox",
+    "mail",
+    "post"
+   ],
+   "license": "CC0-1.0",
+   "author": "Director Engine (procedural)",
+   "source_url": "generated:assets_library/build_library.py",
+   "checked_on": "2026-12-28",
+   "glb_path": "glb/lib_misc_mailbox.glb",
+   "content_hash": "sha256:1cc9f9cdd5c5a55396f245d5c053f8856962b6528e56b57c26b47d11a23add0a",
+   "bytes": 6116,
+   "dimensions": [
+    0.22,
+    1.3046,
+    0.45
+   ]
+  }
+ ]
+}

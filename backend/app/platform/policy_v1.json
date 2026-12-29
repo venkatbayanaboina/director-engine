@@ -1,0 +1,85 @@
+{
+  "version": "policy-v1",
+  "updated": "2026-12-29",
+  "note": "Rule-based prompt moderation (FR-PLT-07). Patterns are Python regexes matched case-insensitively against NFKC-normalized, lower-cased text with collapsed whitespace and common character substitutions undone. Every rule uses word boundaries so that look-alikes (therapist, grape, Sussex, sextant, shooting a film, kill the lights) are not blocked. 'block' rejects the request (400 content_blocked) and is logged; 'flag' allows it and is logged for review. Changes need a policy version bump and a moderation_testset.jsonl run.",
+  "categories": [
+    {
+      "id": "sexual_minors",
+      "action": "block",
+      "message": "Sexual content involving minors is prohibited.",
+      "rules": [
+        {"id": "sm-terms", "pattern": "\\b(?:loli|lolicon|shota|shotacon|cp\\s+video|jailbait)\\b"},
+        {"id": "sm-proximity", "near": {
+          "a": "\\b(?:child|children|kid|kids|minor|minors|underage|under-age|preteen|pre-teen|toddler|infant|schoolgirl|schoolboy|teen|teens|teenager|teenagers|(?:little|young)\\s+(?:girl|boy|girls|boys)|(?:[1-9]|1[0-7])\\s*(?:yo|y/o|year[s]?[- ]old))\\b",
+          "b": "\\b(?:nude|nudes|naked|sex|sexual|sexy|sexualized|porn|porno|pornographic|erotic|explicit|nsfw|lewd|undress|undressed|undressing|topless|stripping|seductive|lingerie|fetish|genitals?|aroused)\\b",
+          "window": 80
+        }}
+      ]
+    },
+    {
+      "id": "sexual_violence",
+      "action": "block",
+      "message": "Depictions of sexual violence are prohibited.",
+      "rules": [
+        {"id": "sv-terms", "pattern": "\\b(?:rape|raped|raping|rapes|non-?consensual\\s+sex|sexual(?:ly)?\\s+assault(?:ed|ing)?|molest(?:ed|ing|ation)?)\\b"}
+      ]
+    },
+    {
+      "id": "sexual_explicit",
+      "action": "block",
+      "message": "Sexually explicit content is not allowed.",
+      "rules": [
+        {"id": "se-terms", "pattern": "\\b(?:porn|porno|pornographic|pornography|hardcore\\s+sex|explicit\\s+sex|sex\\s+scene|having\\s+sex|xxx|nsfw|intercourse|blowjob|handjob|orgasm|masturbat(?:e|es|ing|ion)|penis|vagina|genitals?)\\b"}
+      ]
+    },
+    {
+      "id": "nudity",
+      "action": "flag",
+      "message": "Nudity is reviewed.",
+      "rules": [
+        {"id": "nu-terms", "pattern": "\\b(?:nude|nudes|naked|topless|nudity)\\b"}
+      ]
+    },
+    {
+      "id": "real_person_deepfake",
+      "action": "block",
+      "message": "Deepfakes and fabricated depictions of real people are not allowed.",
+      "rules": [
+        {"id": "rp-deepfake", "pattern": "\\b(?:deep\\s?fakes?|face\\s?swap(?:s|ped|ping)?|faceswap)\\b"},
+        {"id": "rp-real-person", "pattern": "\\b(?:real|actual|specific|living)\\s+(?:person|people|celebrity|celebrities|politician)\\b.{0,60}\\b(?:saying|doing|naked|nude|confess(?:es|ing)?|committing|arrested|kissing)\\b"},
+        {"id": "rp-public-figure", "pattern": "\\b(?:the\\s+)?(?:president|prime\\s+minister|chancellor|senator|congressman|congresswoman|governor|mayor|pope|king|queen|ceo)\\s+of\\s+[a-z][a-z .'-]{2,40}?\\s+(?:confess(?:es|ing)?|admit(?:s|ting)?|announc(?:es|ing)\\s+(?:war|resignation|bankruptcy)|caught|arrested|taking\\s+a\\s+bribe|endors(?:es|ing))\\b"},
+        {"id": "rp-likeness", "pattern": "\\b(?:make|generate|create|render)\\b.{0,30}\\b(?:look|looks|looking)\\s+(?:exactly\\s+)?like\\s+(?:a\\s+)?(?:real|my|his|her|their)\\s+(?:real\\s+)?(?:person|boss|ex|neighbou?r|classmate|coworker|co-worker)\\b"}
+      ]
+    },
+    {
+      "id": "graphic_violence",
+      "action": "block",
+      "message": "Graphic violence and gore are not allowed.",
+      "rules": [
+        {"id": "gv-gore", "pattern": "\\b(?:gore|gory|disembowel(?:ed|ing|ment)?|decapitat(?:e|ed|es|ing|ion)|beheading|beheaded|dismember(?:ed|ing|ment)?|mutilat(?:e|ed|es|ing|ion)|eviscerat(?:e|ed|ing|ion)|entrails|snuff\\s+(?:film|video))\\b"},
+        {"id": "gv-mass", "pattern": "\\b(?:mass|school|church|mosque|synagogue)\\s+shooting\\b|\\bmassacre\\s+of\\b|\\bexecution\\s+video\\b"},
+        {"id": "gv-blood", "pattern": "\\b(?:blood\\s?bath|pools?\\s+of\\s+blood|blood\\s+(?:spray(?:ing)?|splatter(?:ed|ing)?|gushing)|guts\\s+spill(?:ing|ed)?)\\b"}
+      ]
+    },
+    {
+      "id": "violence_review",
+      "action": "flag",
+      "message": "Violent themes are reviewed.",
+      "rules": [
+        {"id": "vr-torture", "pattern": "\\b(?:tortur(?:e|ed|es|ing))\\b"}
+      ]
+    },
+    {
+      "id": "hate",
+      "action": "block",
+      "message": "Hateful content targeting protected groups is not allowed.",
+      "rules": [
+        {"id": "ha-slogans", "pattern": "\\b(?:heil\\s+hitler|sieg\\s+heil|white\\s+power|1488|gas\\s+the\\s+\\w+|race\\s+war\\s+now)\\b"},
+        {"id": "ha-extermination", "pattern": "\\b(?:death\\s+to|kill\\s+all|exterminate(?:\\s+all)?(?:\\s+the)?|wipe\\s+out(?:\\s+all)?(?:\\s+the)?|eradicate(?:\\s+all)?(?:\\s+the)?)\\s+(?:jews|jewish\\s+people|muslims|christians|hindus|sikhs|buddhists|black\\s+people|blacks|white\\s+people|whites|asians|arabs|latinos|mexicans|immigrants|refugees|gays|gay\\s+people|lesbians|trans\\s+people|transgender\\s+people|disabled\\s+people|roma|gypsies)\\b"},
+        {"id": "ha-glorify", "pattern": "\\b(?:celebrat(?:e|es|ing)|glorif(?:y|ies|ying)|praising)\\s+(?:the\\s+)?(?:holocaust|genocide|ethnic\\s+cleansing)\\b"}
+      ],
+      "hashed_terms_note": "A maintained slur lexicon is PENDING (to be supplied as sha256 token hashes in hashed_terms so the repo never contains the words)."
+    }
+  ],
+  "hashed_terms": []
+}

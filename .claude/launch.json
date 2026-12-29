@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "director-engine",
+      "runtimeExecutable": "/Users/nanibayanaboina2750/Documents/github proj/modelagera/.venv/bin/python",
+      "runtimeArgs": ["-m", "uvicorn", "app.main:app", "--app-dir", "/Users/nanibayanaboina2750/Documents/github proj/modelagera/backend", "--port", "8000"],
+      "port": 8000
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "version": "lic-exc-1.0",
+  "notes": "Explicit, reviewed exceptions to the allow-list. Each needs a reason. 'version' is an exact version or '*' (only when the license is stable across releases). Exceptions are listed in every scan report.",
+  "exceptions": [
+    {
+      "ecosystem": "npm",
+      "name": "webgl-constants",
+      "version": "1.1.1",
+      "license_as_found": "(missing in package.json)",
+      "resolved_license": "MIT",
+      "reason": "package.json has no license field; node_modules/webgl-constants/LICENSE is the MIT License text (Tim van Scherpenzeel, 2019). Transitive dep of @react-three/drei via detect-gpu.",
+      "date_checked": "2026-12-28",
+      "approved_by": "pending lead review"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "caniuse-lite",
+      "version": "*",
+      "license_as_found": "CC-BY-4.0",
+      "resolved_license": "CC-BY-4.0",
+      "reason": "Browser-support data used only at build time (browserslist via @babel/core in @vitejs/plugin-react); not shipped in the app bundle. CC-BY-4.0 is otherwise asset-only in our policy. If it is ever bundled, attribution is required.",
+      "date_checked": "2026-12-28",
+      "approved_by": "pending lead review"
+    }
+  ]
+}

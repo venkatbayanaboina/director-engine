@@ -1,0 +1,5 @@
+# generated datasets, renders and checkpoints are never committed
+data/
+adherence_lora/out/
+runs/
+checkpoints/

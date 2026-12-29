@@ -1,0 +1,544 @@
+{
+ "schema_version": "1.0",
+ "scene_id": "g1_dolly_18mm",
+ "title": "dolly in 18 mm",
+ "environment": {
+  "ground": {
+   "kind": "none"
+  }
+ },
+ "render": {
+  "fps": 24,
+  "resolution": [
+   1280,
+   720
+  ]
+ },
+ "objects": [
+  {
+   "id": "anchor",
+   "name": "anchor",
+   "category": "misc.other",
+   "asset": {
+    "kind": "primitive",
+    "shape": "box"
+   },
+   "position": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "dimensions": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "visible": false,
+   "support": "flying"
+  },
+  {
+   "id": "m01",
+   "name": "marker",
+   "category": "misc.other",
+   "asset": {
+    "kind": "primitive",
+    "shape": "sphere"
+   },
+   "position": [
+    -4.388,
+    3.432,
+    -0.272
+   ],
+   "rotation_deg": [
+    -19.6,
+    -0.4,
+    -4.0
+   ],
+   "dimensions": [
+    0.1349,
+    0.1349,
+    0.1349
+   ],
+   "support": "flying"
+  },
+  {
+   "id": "m02",
+   "name": "marker",
+   "category": "misc.other",
+   "asset": {
+    "kind": "primitive",
+    "shape": "sphere"
+   },
+   "position": [
+    1.819,
+    3.021,
+    -5.296
+   ],
+   "rotation_deg": [
+    -37.7,
+    26.9,
+    -5.4
+   ],
+   "dimensions": [
+    0.2294,
+    0.2294,
+    0.2294
+   ],
+   "support": "flying"
+  },
+  {
+   "id": "m03",
+   "name": "marker",
+   "category": "misc.other",
+   "asset": {
+    "kind": "primitive",
+    "shape": "sphere"
+   },
+   "position": [
+    3.147,
+    -2.485,
+    -2.66
+   ],
+   "rotation_deg": [
+    17.7,
+    -21.7,
+    35.6
+   ],
+   "dimensions": [
+    0.1836,
+    0.1836,
+    0.1836
+   ],
+   "support": "flying"
+  },
+  {
+   "id": "m04",
+   "name": "marker",
+   "category": "misc.other",
+   "asset": {
+    "kind": "primitive",
+    "shape": "sphere"
+   },
+   "position": [
+    4.817,
+    -2.286,
+    -5.809
+   ],
+   "rotation_deg": [
+    3.3,
+    35.1,
+    -9.5
+   ],
+   "dimensions": [
+    0.2425,
+    0.2425,
+    0.2425
+   ],
+   "support": "flying"
+  },
+  {
+   "id": "m05",
+   "name": "marker",
+   "category": "misc.other",
+   "asset": {
+    "kind": "primitive",
+    "shape": "sphere"
+   },
+   "position": [
+    -3.401,
+    0.455,
+    -5.782
+   ],
+   "rotation_deg": [
+    -22.3,
+    -5.0,
+    -0.3
+   ],
+   "dimensions": [
+    0.2402,
+    0.2402,
+    0.2402
+   ],
+   "support": "flying"
+  },
+  {
+   "id": "m06",
+   "name": "marker",
+   "category": "misc.other",
+   "asset": {
+    "kind": "primitive",
+    "shape": "sphere"
+   },
+   "position": [
+    -3.203,
+    -0.884,
+    -4.359
+   ],
+   "rotation_deg": [
+    -3.2,
+    -16.8,
+    -38.3
+   ],
+   "dimensions": [
+    0.2144,
+    0.2144,
+    0.2144
+   ],
+   "support": "flying"
+  },
+  {
+   "id": "m07",
+   "name": "marker",
+   "category": "misc.other",
+   "asset": {
+    "kind": "primitive",
+    "shape": "sphere"
+   },
+   "position": [
+    4.051,
+    1.395,
+    -1.183
+   ],
+   "rotation_deg": [
+    -25.1,
+    39.4,
+    28.8
+   ],
+   "dimensions": [
+    0.1534,
+    0.1534,
+    0.1534
+   ],
+   "support": "flying"
+  },
+  {
+   "id": "m08",
+   "name": "marker",
+   "category": "misc.other",
+   "asset": {
+    "kind": "primitive",
+    "shape": "sphere"
+   },
+   "position": [
+    -4.549,
+    -0.171,
+    -0.589
+   ],
+   "rotation_deg": [
+    16.9,
+    34.9,
+    -6.2
+   ],
+   "dimensions": [
+    0.1433,
+    0.1433,
+    0.1433
+   ],
+   "support": "flying"
+  },
+  {
+   "id": "m09",
+   "name": "marker",
+   "category": "misc.other",
+   "asset": {
+    "kind": "primitive",
+    "shape": "sphere"
+   },
+   "position": [
+    3.96,
+    2.192,
+    -3.725
+   ],
+   "rotation_deg": [
+    7.0,
+    30.6,
+    27.7
+   ],
+   "dimensions": [
+    0.2005,
+    0.2005,
+    0.2005
+   ],
+   "support": "flying"
+  },
+  {
+   "id": "m10",
+   "name": "marker",
+   "category": "misc.other",
+   "asset": {
+    "kind": "primitive",
+    "shape": "sphere"
+   },
+   "position": [
+    0.063,
+    1.623,
+    -5.741
+   ],
+   "rotation_deg": [
+    -20.6,
+    23.8,
+    -6.9
+   ],
+   "dimensions": [
+    0.2386,
+    0.2386,
+    0.2386
+   ],
+   "support": "flying"
+  },
+  {
+   "id": "m11",
+   "name": "marker",
+   "category": "misc.other",
+   "asset": {
+    "kind": "primitive",
+    "shape": "sphere"
+   },
+   "position": [
+    -3.924,
+    1.342,
+    -0.727
+   ],
+   "rotation_deg": [
+    14.0,
+    -10.0,
+    -4.9
+   ],
+   "dimensions": [
+    0.1449,
+    0.1449,
+    0.1449
+   ],
+   "support": "flying"
+  },
+  {
+   "id": "m12",
+   "name": "marker",
+   "category": "misc.other",
+   "asset": {
+    "kind": "primitive",
+    "shape": "sphere"
+   },
+   "position": [
+    0.101,
+    2.949,
+    -2.093
+   ],
+   "rotation_deg": [
+    -8.5,
+    -0.8,
+    -37.6
+   ],
+   "dimensions": [
+    0.1694,
+    0.1694,
+    0.1694
+   ],
+   "support": "flying"
+  },
+  {
+   "id": "m13",
+   "name": "marker",
+   "category": "misc.other",
+   "asset": {
+    "kind": "primitive",
+    "shape": "sphere"
+   },
+   "position": [
+    0.165,
+    4.167,
+    -1.667
+   ],
+   "rotation_deg": [
+    -3.3,
+    -18.5,
+    3.8
+   ],
+   "dimensions": [
+    0.1606,
+    0.1606,
+    0.1606
+   ],
+   "support": "flying"
+  },
+  {
+   "id": "m14",
+   "name": "marker",
+   "category": "misc.other",
+   "asset": {
+    "kind": "primitive",
+    "shape": "sphere"
+   },
+   "position": [
+    3.71,
+    1.131,
+    -1.79
+   ],
+   "rotation_deg": [
+    -5.9,
+    -35.5,
+    29.6
+   ],
+   "dimensions": [
+    0.1649,
+    0.1649,
+    0.1649
+   ],
+   "support": "flying"
+  },
+  {
+   "id": "m15",
+   "name": "marker",
+   "category": "misc.other",
+   "asset": {
+    "kind": "primitive",
+    "shape": "sphere"
+   },
+   "position": [
+    0.84,
+    -1.101,
+    -2.215
+   ],
+   "rotation_deg": [
+    -1.2,
+    -11.5,
+    -12.3
+   ],
+   "dimensions": [
+    0.1744,
+    0.1744,
+    0.1744
+   ],
+   "support": "flying"
+  },
+  {
+   "id": "m16",
+   "name": "marker",
+   "category": "misc.other",
+   "asset": {
+    "kind": "primitive",
+    "shape": "sphere"
+   },
+   "position": [
+    0.462,
+    1.864,
+    -1.407
+   ],
+   "rotation_deg": [
+    -3.3,
+    -37.8,
+    -21.6
+   ],
+   "dimensions": [
+    0.1573,
+    0.1573,
+    0.1573
+   ],
+   "support": "flying"
+  },
+  {
+   "id": "m17",
+   "name": "marker",
+   "category": "misc.other",
+   "asset": {
+    "kind": "primitive",
+    "shape": "sphere"
+   },
+   "position": [
+    -3.873,
+    1.591,
+    0.458
+   ],
+   "rotation_deg": [
+    23.9,
+    23.8,
+    25.3
+   ],
+   "dimensions": [
+    0.1225,
+    0.1225,
+    0.1225
+   ],
+   "support": "flying"
+  },
+  {
+   "id": "m18",
+   "name": "marker",
+   "category": "misc.other",
+   "asset": {
+    "kind": "primitive",
+    "shape": "sphere"
+   },
+   "position": [
+    -2.936,
+    3.392,
+    -0.952
+   ],
+   "rotation_deg": [
+    -33.3,
+    -38.7,
+    -38.8
+   ],
+   "dimensions": [
+    0.1477,
+    0.1477,
+    0.1477
+   ],
+   "support": "flying"
+  }
+ ],
+ "lights": [],
+ "shots": [
+  {
+   "id": "shot_1",
+   "order": 1,
+   "duration_s": 2.0,
+   "preset": "dolly_in",
+   "focus_target": "anchor",
+   "keyframes": [
+    {
+     "t": 0,
+     "position": [
+      0,
+      1.5,
+      9
+     ],
+     "look_at": [
+      0,
+      1.2,
+      0
+     ],
+     "focal_length_mm": 18,
+     "roll_deg": 0.0,
+     "interp": "ease_in_out"
+    },
+    {
+     "t": 2,
+     "position": [
+      0,
+      1.4,
+      5
+     ],
+     "look_at": [
+      0,
+      1.2,
+      0
+     ],
+     "focal_length_mm": 18,
+     "roll_deg": 0.0,
+     "interp": "ease_in_out"
+    }
+   ]
+  }
+ ]
+}

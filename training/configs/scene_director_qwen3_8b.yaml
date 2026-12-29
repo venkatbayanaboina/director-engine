@@ -1,0 +1,62 @@
+# Scene-Director QLoRA SFT (task 7.2) — NOT YET RUN. Runs only on a rented GPU after budget approval.
+# Loaded and validated by training/train_qlora.py (TrainConfig); `--dry-run` works on the Mac.
+run_name: scene-director-qwen3-8b-v1
+task: scene_director
+base_model: Qwen/Qwen3-8B            # allowlist: training/models.py (Apache-2.0)
+base_revision: main                  # TODO: pin a commit hash before the run (docs/09 §4)
+
+data:
+  dir: training/data/v2              # output of training/dataset_gen.py (git-ignored); v2 = multi-shot
+  train: train.jsonl.gz
+  eval: heldout.jsonl.gz
+  max_eval_samples: 400
+  system_profile: compact            # training/profiles.py; serving MUST send the same system prompt
+
+quantization:                        # QLoRA; set load_in_4bit: false for bf16 LoRA (faster on 80 GB)
+  load_in_4bit: true
+  quant_type: nf4
+  double_quant: true
+  compute_dtype: bfloat16
+
+lora:
+  r: 32
+  alpha: 64
+  dropout: 0.05
+  bias: none
+  target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+
+training:
+  epochs: 3
+  learning_rate: 2.0e-4
+  lr_scheduler: cosine
+  warmup_ratio: 0.03
+  weight_decay: 0.0
+  per_device_batch_size: 4
+  gradient_accumulation_steps: 4
+  max_seq_length: 4096               # longest samples ≈ 3.5k tokens (planner system prompt ≈ 2.3k)
+  packing: true
+  completion_only_loss: true         # loss on the assistant JSON only (prompt-completion format)
+  gradient_checkpointing: true
+  bf16: true
+  seed: 0
+  logging_steps: 10
+  eval_steps: 250
+  save_steps: 500
+  save_total_limit: 3
+
+chat_template:
+  enable_thinking: false             # Qwen3: train and serve without <think> (outputs are pure JSON)
+
+output_dir: /checkpoints/scene-director-qwen3-8b-v1
+
+eval:
+  served_model_name: scene-director  # vLLM --lora-modules name; DE_LLM_MODEL for openai_compatible
+  suites: [ev1, ev2]
+  limit: null
+  heldout_reward_samples: 200
+
+cost:                                # estimates only (training/README.md shows the arithmetic)
+  gpu: H100
+  usd_per_second: [0.001097, 0.00119]
+  tokens_per_second: [2500, 4500]
+  overhead_factor: 1.15              # image build, weight download/loading, eval, checkpoints

@@ -1,0 +1,148 @@
+# CI (P0 task 0.7, NFR-MNT-01, FR-PLT-10, FR-AST-04): lint, types, tests, license scan, asset check.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  UV_PROJECT_ENVIRONMENT: ${{ github.workspace }}/.venv
+  PY_EXTRA: ../scripts ../eval/scorer.py ../assets_library/build_library.py ../assets_library/tools
+
+jobs:
+  backend:
+    name: backend (ruff, mypy, pytest)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - name: Install (uv, dev extra)
+        run: uv sync --extra dev --frozen --python 3.12
+      - name: ruff check
+        run: ../.venv/bin/ruff check . $PY_EXTRA
+      - name: ruff format --check
+        run: ../.venv/bin/ruff format --check . $PY_EXTRA
+      - name: mypy --strict
+        run: ../.venv/bin/mypy app $PY_EXTRA
+      - name: pytest (no Blender)
+        run: ../.venv/bin/python -m pytest -q -m "not blender"
+
+  frontend:
+    name: frontend (eslint, tsc, vitest)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - name: eslint
+        run: npm run lint
+      - name: tsc
+        run: npm run typecheck
+      - name: vitest
+        run: npm test
+
+  compliance:
+    name: compliance (license scan, asset check)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install Python deps
+        working-directory: backend
+        run: uv sync --extra dev --frozen --python 3.12
+      - name: Install JS deps
+        working-directory: frontend
+        run: npm ci
+      - name: License scan (FR-PLT-10)
+        run: .venv/bin/python scripts/license_scan.py --json license-scan.json
+      - name: License scanner self-test (must fail on a fake NC dependency)
+        run: .venv/bin/python scripts/license_scan.py --self-test
+      - name: Asset metadata check (FR-AST-04)
+        run: .venv/bin/python scripts/check_assets.py
+      - name: Asset library is reproducible
+        run: .venv/bin/python assets_library/build_library.py --check
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: license-scan
+          path: license-scan.json
+          if-no-files-found: ignore
+
+  # NFR-SEC-06 (merged from docs/ops/ci-security.md)
+  security:
+    runs-on: ubuntu-latest
+    permissions: {contents: read}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with: {python-version: "3.12"}
+      - name: Sync backend env
+        working-directory: backend
+        run: uv sync --frozen --extra dev
+      - name: Python dependency audit (pip-audit, CI-only tool)
+        working-directory: backend
+        run: |
+          uv export --frozen --no-dev --no-hashes -o /tmp/req.txt
+          uvx pip-audit --strict -r /tmp/req.txt
+      - name: Vulnerability scan wrapper (same result locally, advisory if pip-audit is absent)
+        run: .venv/bin/python scripts/vuln_scan.py
+      - name: License scan
+        run: .venv/bin/python scripts/license_scan.py
+      - name: OpenAPI document is up to date
+        run: .venv/bin/python scripts/export_openapi.py --check
+      - uses: actions/setup-node@v4
+        with: {node-version: "22", cache: npm, cache-dependency-path: frontend/package-lock.json}
+      - name: npm audit (production deps)
+        working-directory: frontend
+        run: npm ci --no-audit && npm audit --omit=dev --audit-level=high
+
+  container:
+    runs-on: ubuntu-latest
+    needs: security
+    permissions: {contents: read}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -f deploy/Dockerfile -t director-engine:ci .
+      - name: Image scan (Trivy)
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: director-engine:ci
+          severity: CRITICAL,HIGH
+          exit-code: "1"
+          ignore-unfixed: true

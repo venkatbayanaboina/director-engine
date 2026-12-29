@@ -1,0 +1,73 @@
+component,version,license,spdx,status,conditions,url,date_checked,owner
+"Hosted scene LLM API (provider TBD, OI-01)",-,Vendor terms; customer owns outputs,LicenseRef-vendor-terms,conditional,Do not use its outputs to train our models (CMP-03),docs/09-licensing-and-compliance.md#2,2026-12-28,lead
+Qwen3-8B / Qwen3.5-9B / Qwen2.5-Coder-7B / Gemma 4,-,Apache-2.0,Apache-2.0,approved,Check each size's license file (Qwen2.5 3B is blocked),docs/09-licensing-and-compliance.md#2,2026-12-28,lead
+Qwen3-Coder-30B-A3B (synthetic-data teacher),-,Apache-2.0,Apache-2.0,approved,Plus procedural generators,docs/09-licensing-and-compliance.md#2,2026-12-28,lead
+DeepSeek-V3.2 (synthetic-data teacher),-,MIT,MIT,approved,-,docs/09-licensing-and-compliance.md#2,2026-12-28,lead
+Wan 2.1 / VACE / Wan 2.2 (incl. Fun-Control/VACE-Fun),-,Apache-2.0,Apache-2.0,approved,Verify VideoX-Fun and Lightning distillation weight licenses individually,docs/09-licensing-and-compliance.md#2,2026-12-28,lead
+LTX-Video 0.9.6-0.9.8 (incl. 13B distilled) + 0.9.7 depth IC-LoRA,0.9.6-0.9.8,LTXV Open Weights License 0.X,LicenseRef-LTXV-OWL-0.X,conditional,Free while group annual revenue < $10M; copy use restrictions into ToS; disclose machine-generated content; NOT LTX-2/2.x,docs/09-licensing-and-compliance.md#2,2026-12-28,lead
+NVIDIA Cosmos-Transfer2.5,-,NVIDIA Open Model License,LicenseRef-NVIDIA-Open-Model,conditional,Never bypass or weaken the guardrails (auto-termination); check sanctions clauses,docs/09-licensing-and-compliance.md#2,2026-12-28,lead
+Qwen-Image + InstantX Qwen ControlNet Union,-,Apache-2.0,Apache-2.0,approved,-,docs/09-licensing-and-compliance.md#2,2026-12-28,lead
+FLUX.2 [klein] 4B,4B,Apache-2.0,Apache-2.0,approved,Only the [klein] 4B variant; FLUX [dev] variants are blocked,docs/09-licensing-and-compliance.md#2,2026-12-28,lead
+SDXL + xinsir ControlNet Union,-,OpenRAIL++-M,LicenseRef-OpenRAIL-PlusPlus-M,approved,Pass use restrictions into ToS,docs/09-licensing-and-compliance.md#2,2026-12-28,lead
+TripoSR / TripoSG / TripoSF,-,MIT,MIT,approved,Audit dependencies,docs/09-licensing-and-compliance.md#2,2026-12-28,lead
+TRELLIS.2 core weights/code,-,MIT,MIT,conditional,Replace RMBG-2.0 and nvdiffrast; clarify DINOv3 and FlexGEMM/CuMesh/O-Voxel licenses,docs/09-licensing-and-compliance.md#2,2026-12-28,lead
+Step1X-3D / InstantMesh,-,Apache-2.0,Apache-2.0,conditional,Dependencies not yet audited,docs/09-licensing-and-compliance.md#2,2026-12-28,lead
+Blender,4.2+,GNU GPL v2-or-later (code) / GPL-3.0 (binaries),GPL-3.0-or-later,approved,"Headless, separate process, SaaS only: not distributed, no source obligation. On-prem/desktop needs lawyer review (docs/09 §5 #8). Never imported in-process.",https://www.blender.org/about/license/,2026-12-28,lead
+Hugging Face diffusers,-,Apache-2.0,Apache-2.0,approved,Production path,https://github.com/huggingface/diffusers,2026-12-28,lead
+ComfyUI,-,GPL-3.0,GPL-3.0-only,conditional,R&D only; audit every custom node; never in the production path,https://github.com/comfyanonymous/ComfyUI,2026-12-28,lead
+trimesh,-,MIT,MIT,approved,Not installed yet,https://github.com/mikedh/trimesh,2026-12-28,lead
+FFmpeg (LGPL build),-,LGPL-2.1-or-later,LGPL-2.1-or-later,conditional,"LGPL build only: no --enable-gpl, no libx264; H.264/HEVC patent pools (docs/09 §5 #9); or AV1/VP9",https://ffmpeg.org/legal.html,2026-12-28,lead
+COLMAP / GLOMAP,-,BSD-3-Clause,BSD-3-Clause,conditional,Verify license of bundled deps before use,https://github.com/colmap/colmap,2026-12-28,lead
+Depth Anything V2 Small / Video Depth Anything Small,Small only,Apache-2.0 (verify),Apache-2.0,conditional,Larger depth-model variants are non-commercial: do not use,docs/09-licensing-and-compliance.md#2,2026-12-28,lead
+Kenney assets,-,CC0-1.0,CC0-1.0,approved,Keep source metadata (not downloaded yet),https://kenney.nl/assets,2026-12-28,lead
+Quaternius assets,-,CC0-1.0,CC0-1.0,approved,Keep source metadata (not downloaded yet),https://quaternius.com/,2026-12-28,lead
+Poly Pizza (CC0 and CC-BY items),-,CC0-1.0 / CC-BY-4.0,CC0-1.0 OR CC-BY-4.0,conditional,CC-BY needs attribution carried into exports,https://poly.pizza/,2026-12-28,lead
+Objaverse (per-object licenses),-,Mixed,LicenseRef-mixed,conditional,Exclude NC/NC-SA objects (~77K),docs/09-licensing-and-compliance.md#2,2026-12-28,lead
+C2PA SDK + invisible watermark,-,Open (verify per SDK),LicenseRef-verify,conditional,Required before public release (EU AI Act Art. 50),docs/09-licensing-and-compliance.md#2,2026-12-28,lead
+Director Engine procedural asset library,lib-1.0,CC0-1.0,CC0-1.0,approved,Authored in-repo by assets_library/build_library.py; no third-party content,generated:assets_library/build_library.py,2026-12-28,lead
+LTX-2 / LTX-2.x (incl. LTX-2.5 and its adapters),-,LTX-2 Community License,LicenseRef-blocked,blocked,Non-compete clause (Attachment A item 20) vs LTX Studio; LoRA transfer and training/distillation restrictions,docs/09-licensing-and-compliance.md#2,2026-12-28,lead
+HunyuanVideo / HunyuanVideo 1.5 / Hunyuan3D 2.x / Hi3D,-,Tencent Hunyuan Community License,LicenseRef-blocked,blocked,"Does not apply in EU, UK, South Korea; MAU caps; output-use restrictions",docs/09-licensing-and-compliance.md#2,2026-12-28,lead
+FLUX.1/2 [dev] / Kontext [dev] / Krea [dev] and their ControlNets,-,FLUX [dev] Non-Commercial License,LicenseRef-blocked,blocked,Non-commercial; BFL paid tiers forbid direct API exposure,docs/09-licensing-and-compliance.md#2,2026-12-28,lead
+Stable Diffusion 3.5 / Stable Fast 3D / SPAR3D,-,Stability AI Community License,LicenseRef-blocked,blocked,Free only under $1M group revenue,docs/09-licensing-and-compliance.md#2,2026-12-28,lead
+RMBG-2.0,-,CC-BY-NC-4.0,LicenseRef-blocked,blocked,Non-commercial,docs/09-licensing-and-compliance.md#2,2026-12-28,lead
+nvdiffrast,-,NVIDIA Source Code License (non-commercial),LicenseRef-blocked,blocked,Non-commercial (assume nvdiffrec too),docs/09-licensing-and-compliance.md#2,2026-12-28,lead
+TRELLIS v1 rasterizer (Inria-derived),-,Inria non-commercial,LicenseRef-blocked,blocked,Non-commercial,docs/09-licensing-and-compliance.md#2,2026-12-28,lead
+Qwen2.5 / Qwen2.5-Coder 3B,-,Qwen Research License,LicenseRef-blocked,blocked,Non-commercial,docs/09-licensing-and-compliance.md#2,2026-12-28,lead
+Qwen2.5 72B / Llama 3 / Llama 4,-,Qwen License / Llama Community License,LicenseRef-blocked,blocked,"Extra terms (MAU caps, naming, EU restrictions for Llama 4 multimodal); avoid unless needed",docs/09-licensing-and-compliance.md#2,2026-12-28,lead
+MobileLLM / xLAM / Hammer and other NC research models,-,Various non-commercial,LicenseRef-blocked,blocked,Non-commercial,docs/09-licensing-and-compliance.md#2,2026-12-28,lead
+Any AGPL/SSPL service component,-,AGPL-3.0 / SSPL-1.0,LicenseRef-blocked,blocked,Copyleft over network use,docs/09-licensing-and-compliance.md#2,2026-12-28,lead
+fastapi,0.170.0,MIT,MIT,approved,-,https://github.com/fastapi/fastapi,2026-12-28,backend
+uvicorn,0.58.0,BSD-3-Clause,BSD-3-Clause,approved,"[standard] extra pulls uvloop (MIT/Apache-2.0), httptools (MIT), watchfiles (MIT), websockets (BSD-3-Clause)",https://github.com/encode/uvicorn,2026-12-28,backend
+pydantic,2.14.4,MIT,MIT,approved,-,https://github.com/pydantic/pydantic,2026-12-28,backend
+pydantic-settings,2.16.4,MIT,MIT,approved,-,https://github.com/pydantic/pydantic-settings,2026-12-28,backend
+numpy,2.5.5,BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0,BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0,approved,-,https://numpy.org,2026-12-28,backend
+opencv-python-headless,5.1.0.95,Apache-2.0,Apache-2.0,approved,"Wheels bundle FFmpeg (LGPL-2.1) as shared libs: keep dynamic, ship notices if we ever distribute binaries",https://github.com/opencv/opencv-python,2026-12-28,backend
+httpx,0.29.0,BSD-3-Clause,BSD-3-Clause,approved,-,https://github.com/encode/httpx,2026-12-28,backend
+python-multipart,0.0.37,Apache-2.0,Apache-2.0,approved,-,https://github.com/Kludex/python-multipart,2026-12-28,backend
+pillow,13.0.0,MIT-CMU (HPND-style),MIT-CMU,approved,-,https://github.com/python-pillow/Pillow,2026-12-28,backend
+c2pa-python,0.39.2,MIT OR Apache-2.0,MIT OR Apache-2.0,approved,"C2PA signing/verification (FR-PLT-06); deps cryptography (Apache-2.0 OR BSD-3-Clause), requests, toml",https://github.com/contentauth/c2pa-python,2026-12-29,backend
+pytest,9.2.0,MIT,MIT,approved,dev only,https://github.com/pytest-dev/pytest,2026-12-28,backend
+pytest-cov,7.1.0,MIT,MIT,approved,dev only,https://github.com/pytest-dev/pytest-cov,2026-12-28,backend
+ruff,0.17.8,MIT,MIT,approved,dev only,https://github.com/astral-sh/ruff,2026-12-28,backend
+mypy,2.5.0,MIT,MIT,approved,"dev only; pulls pathspec (MPL-2.0, unmodified)",https://github.com/python/mypy,2026-12-28,backend
+pip-licenses,6.0.2,MIT,MIT,approved,dev only,https://github.com/raimon49/pip-licenses,2026-12-28,backend
+modal,"- (gpu extra, not installed on dev)",Apache-2.0,Apache-2.0,approved,GPU workers only; vendor terms apply to the hosted service,https://github.com/modal-labs/modal-client,2026-12-28,backend
+react,18.3.1,MIT,MIT,approved,-,https://reactjs.org/,2026-12-28,frontend
+react-dom,18.3.1,MIT,MIT,approved,-,https://reactjs.org/,2026-12-28,frontend
+three,0.170.0,MIT,MIT,approved,-,https://threejs.org/,2026-12-28,frontend
+@react-three/fiber,8.18.0,MIT,MIT,approved,-,https://github.com/pmndrs/react-three-fiber,2026-12-28,frontend
+@react-three/drei,9.122.0,MIT,MIT,approved,-,https://github.com/pmndrs/drei,2026-12-28,frontend
+zustand,5.1.1,MIT,MIT,approved,-,https://github.com/pmndrs/zustand,2026-12-28,frontend
+@eslint/js,9.39.5,MIT,MIT,approved,dev only,https://eslint.org,2026-12-28,frontend
+@types/react,18.3.33,MIT,MIT,approved,dev only,https://github.com/DefinitelyTyped/DefinitelyTyped,2026-12-28,frontend
+@types/react-dom,18.3.7,MIT,MIT,approved,dev only,https://github.com/DefinitelyTyped/DefinitelyTyped,2026-12-28,frontend
+@types/three,0.170.0,MIT,MIT,approved,dev only,https://github.com/DefinitelyTyped/DefinitelyTyped,2026-12-28,frontend
+@vitejs/plugin-react,4.7.0,MIT,MIT,approved,dev only,https://github.com/vitejs/vite-plugin-react,2026-12-28,frontend
+eslint,9.39.5,MIT,MIT,approved,dev only,https://eslint.org,2026-12-28,frontend
+eslint-plugin-react-hooks,5.2.0,MIT,MIT,approved,dev only,https://react.dev/,2026-12-28,frontend
+globals,15.15.0,MIT,MIT,approved,dev only,https://github.com/sindresorhus/globals,2026-12-28,frontend
+json-schema-to-typescript,15.0.4,MIT,MIT,approved,dev only,https://github.com/bcherny/json-schema-to-typescript,2026-12-28,frontend
+typescript,5.6.3,Apache-2.0,Apache-2.0,approved,dev only,https://www.typescriptlang.org/,2026-12-28,frontend
+typescript-eslint,8.78.0,MIT,MIT,approved,dev only,https://typescript-eslint.io/,2026-12-28,frontend
+vite,6.4.6,MIT,MIT,approved,dev only,https://vite.dev,2026-12-28,frontend
+vitest,2.1.9,MIT,MIT,approved,dev only,https://vitest.dev,2026-12-28,frontend

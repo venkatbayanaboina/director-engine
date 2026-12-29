@@ -1,0 +1,229 @@
+{
+  "$defs": {
+    "AddOp": {
+      "additionalProperties": false,
+      "properties": {
+        "op": {
+          "const": "add",
+          "default": "add",
+          "title": "Op",
+          "type": "string"
+        },
+        "target": {
+          "enum": [
+            "object",
+            "light",
+            "shot"
+          ],
+          "title": "Target",
+          "type": "string"
+        },
+        "value": {
+          "additionalProperties": true,
+          "title": "Value",
+          "type": "object"
+        }
+      },
+      "required": [
+        "target",
+        "value"
+      ],
+      "title": "AddOp",
+      "type": "object"
+    },
+    "ApplyPresetOp": {
+      "additionalProperties": false,
+      "properties": {
+        "op": {
+          "const": "apply_preset",
+          "default": "apply_preset",
+          "title": "Op",
+          "type": "string"
+        },
+        "preset": {
+          "enum": [
+            "static",
+            "orbit",
+            "dolly_in",
+            "dolly_out",
+            "pan",
+            "tilt",
+            "truck",
+            "crane",
+            "flythrough",
+            "custom"
+          ],
+          "title": "Preset",
+          "type": "string"
+        },
+        "preset_params": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "type": "number"
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Preset Params"
+        },
+        "shot_id": {
+          "pattern": "^[a-z][a-z0-9_]{1,47}$",
+          "title": "Shot Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "shot_id",
+        "preset"
+      ],
+      "title": "ApplyPresetOp",
+      "type": "object"
+    },
+    "RemoveOp": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-z][a-z0-9_]{1,47}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "op": {
+          "const": "remove",
+          "default": "remove",
+          "title": "Op",
+          "type": "string"
+        },
+        "target": {
+          "enum": [
+            "object",
+            "light",
+            "shot"
+          ],
+          "title": "Target",
+          "type": "string"
+        }
+      },
+      "required": [
+        "target",
+        "id"
+      ],
+      "title": "RemoveOp",
+      "type": "object"
+    },
+    "SetEnvironmentOp": {
+      "additionalProperties": false,
+      "properties": {
+        "op": {
+          "const": "set_environment",
+          "default": "set_environment",
+          "title": "Op",
+          "type": "string"
+        },
+        "set": {
+          "additionalProperties": true,
+          "minProperties": 1,
+          "title": "Set",
+          "type": "object"
+        }
+      },
+      "required": [
+        "set"
+      ],
+      "title": "SetEnvironmentOp",
+      "type": "object"
+    },
+    "UpdateOp": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-z][a-z0-9_]{1,47}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "op": {
+          "const": "update",
+          "default": "update",
+          "title": "Op",
+          "type": "string"
+        },
+        "set": {
+          "additionalProperties": true,
+          "minProperties": 1,
+          "title": "Set",
+          "type": "object"
+        },
+        "target": {
+          "enum": [
+            "object",
+            "light",
+            "shot"
+          ],
+          "title": "Target",
+          "type": "string"
+        }
+      },
+      "required": [
+        "target",
+        "id",
+        "set"
+      ],
+      "title": "UpdateOp",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "What the LLM returns for a chat edit: ops plus a short message for the user.",
+  "properties": {
+    "assistant_message": {
+      "default": "",
+      "maxLength": 500,
+      "title": "Assistant Message",
+      "type": "string"
+    },
+    "ops": {
+      "items": {
+        "discriminator": {
+          "mapping": {
+            "add": "#/$defs/AddOp",
+            "apply_preset": "#/$defs/ApplyPresetOp",
+            "remove": "#/$defs/RemoveOp",
+            "set_environment": "#/$defs/SetEnvironmentOp",
+            "update": "#/$defs/UpdateOp"
+          },
+          "propertyName": "op"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/$defs/AddOp"
+          },
+          {
+            "$ref": "#/$defs/UpdateOp"
+          },
+          {
+            "$ref": "#/$defs/RemoveOp"
+          },
+          {
+            "$ref": "#/$defs/SetEnvironmentOp"
+          },
+          {
+            "$ref": "#/$defs/ApplyPresetOp"
+          }
+        ]
+      },
+      "maxItems": 50,
+      "minItems": 1,
+      "title": "Ops",
+      "type": "array"
+    }
+  },
+  "required": [
+    "ops"
+  ],
+  "title": "ChatEditResult",
+  "type": "object"
+}

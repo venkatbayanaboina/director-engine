@@ -1,0 +1,47 @@
+{
+ "blender_version": "5.2.6 LTS",
+ "compiler_version": "bpy-1",
+ "frames": [
+  0,
+  24,
+  48
+ ],
+ "limit_px": 2.0,
+ "requirement": "FR-PAS-08",
+ "resolution": [
+  1280,
+  720
+ ],
+ "scenes": {
+  "g1_dolly_18mm": {
+   "camera_max_abs_error": 2.878473600725906e-07,
+   "max_px": 0.2022,
+   "mean_px": 0.0868,
+   "samples": 54
+  },
+  "g2_orbit_35mm_roll": {
+   "camera_max_abs_error": 2.7952327041891323e-07,
+   "max_px": 0.2041,
+   "mean_px": 0.0995,
+   "samples": 42
+  },
+  "g3_crane_lookdown_50mm": {
+   "camera_max_abs_error": 6.909600214211054e-08,
+   "max_px": 0.1682,
+   "mean_px": 0.0841,
+   "samples": 36
+  },
+  "g4_pan_zoom_85mm": {
+   "camera_max_abs_error": 1.3897163383264077e-07,
+   "max_px": 0.1615,
+   "mean_px": 0.078,
+   "samples": 36
+  },
+  "g5_flythrough_nested": {
+   "camera_max_abs_error": 2.1327810320603824e-07,
+   "max_px": 0.2008,
+   "mean_px": 0.0886,
+   "samples": 42
+  }
+ }
+}

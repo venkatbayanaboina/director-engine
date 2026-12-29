@@ -1,0 +1,21 @@
+# Used automatically by BuildKit for deploy/Dockerfile (build context = repo root).
+**/.venv
+**/node_modules
+**/__pycache__
+**/.pytest_cache
+**/.mypy_cache
+**/.ruff_cache
+**/*.pyc
+.git
+workspace
+reports
+research_notes
+training
+eval
+assets_library
+frontend/dist
+backend/tests
+**/.env
+**/.env.*
+**/*.key
+**/*.pem
