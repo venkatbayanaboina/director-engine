@@ -28,6 +28,8 @@ import type {
   SceneResponse,
   Sequence,
   VersionInfo,
+  UpscalerInfo,
+  UpscaleVariant,
 } from "./types";
 
 export const API_BASE = "/api/v1";
@@ -267,6 +269,10 @@ export const api = {
   getSequence: (sequenceId: string): Promise<Sequence> => request<Sequence>(`/sequences/${enc(sequenceId)}`),
   rerender: (lockId: string, baseLockId: string, render?: RenderRequest): Promise<RerenderResponse> =>
     request<RerenderResponse>(`/locks/${enc(lockId)}/rerender`, { method: "POST", body: { base_lock_id: baseLockId, render: render ?? null } }),
+  listUpscalers: async (): Promise<UpscalerInfo[]> => asList<UpscalerInfo>(await request<unknown>("/upscalers"), "upscalers"),
+  /** 202 → a queued `upscale` job; 200 → the variant already exists (`cached: true`). */
+  startUpscale: (renderId: string, target: string, model: string): Promise<{ job_id?: string; cached: boolean; upscale?: UpscaleVariant }> =>
+    request(`/renders/${enc(renderId)}/upscale`, { method: "POST", body: { target, model } }),
   listBackends: async (): Promise<BackendInfo[]> =>
     asList<BackendInfo & { name?: string; backend?: string }>(await request<unknown>("/backends"), "backends").map((b) => ({
       ...b,

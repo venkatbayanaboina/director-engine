@@ -29,6 +29,7 @@ from app.assets.generate import (
 from app.blender.runner import ALL_PASSES, COMPILER_VERSION, DEFAULT_PASSES, PassSetResult, render_passes
 from app.ids import new_id
 from app.jobs.runner import JobContext, JobError
+from app.jobs.upscale_job import perform_upscale, upscale_handler
 from app.media.compose import pass_preview_mp4, render_side_by_side_mp4
 from app.media.encode import MediaError
 from app.media.sequence import SequenceItem, stitch_sequence
@@ -58,6 +59,7 @@ from app.validate.validator import validate_scene
 from app.video.anchor import AnchorResult, check_anchor_model, get_anchor_generator
 from app.video.base import RenderParams, RenderResult, ShotInputs, VideoBackend, VideoError, get_backend
 from app.video.prompt import NEGATIVE_PROMPT, compose_prompt
+from app.video.upscale import DEFAULT_UPSCALER
 
 log = logging.getLogger("app.jobs.handlers")
 
@@ -347,6 +349,36 @@ def _video_job_error(exc: VideoError) -> JobError:
     return JobError(exc.code, exc.message, details=exc.details, retryable=False)
 
 
+def _maybe_upscale(
+    services: JobServices,
+    ctx: JobContext,
+    render_id: str,
+    opts: dict[str, Any] | None,
+    score_rec: Any,
+) -> dict[str, Any] | None:
+    """Optional last stage of a render (ADR-018): upscale the scored, labelled take. With
+    `only_if_passed` (default) a take that failed Camera Lock is not upscaled, so no GPU is spent on it."""
+    if not opts:
+        return None
+    if opts.get("only_if_passed", True) and score_rec is not None and not score_rec.passed:
+        return {"skipped": "camera_lock_failed"}
+    try:
+        record, _cached = perform_upscale(
+            services,
+            render_id,
+            str(opts.get("target", "2160p")),
+            str(opts.get("model", DEFAULT_UPSCALER)),
+            progress_cb=lambda frac, stage: ctx.progress(97.0 + 2.5 * frac, stage),
+            cancel_event=ctx.cancel,
+        )
+    except VideoError as exc:  # the render itself succeeded; report the upscale problem
+        log.warning("upscale after render failed", extra={"error": exc.message})
+        return {"error": exc.code, "message": exc.message}
+    gpu = record["gpu"]
+    ctx.add_gpu(gpu["type"], gpu["seconds"], gpu["cost_estimate_usd"], gpu.get("cold_start_s", 0.0))
+    return {"key": record["key"], "resolution": record["resolution"], "path": record["path"]}
+
+
 def render_handler(services: JobServices) -> Callable[[JobContext], dict[str, Any]]:
     def run(ctx: JobContext) -> dict[str, Any]:
         p = ctx.payload
@@ -568,11 +600,13 @@ def render_handler(services: JobServices) -> Callable[[JobContext], dict[str, An
             log.warning("provenance labelling failed", extra={"error": str(exc)})
             rec.params["provenance"] = {"error": str(exc)}
         store.insert_render(rec, score_rec)
+        upscale_out = _maybe_upscale(services, ctx, render_id, p.get("upscale"), score_rec)
         return {
             "render_id": render_id,
             "camera_lock": camera_lock_block(score_rec),
             "attempts": len(attempts),
             "scoring_error": scoring_error,
+            "upscale": upscale_out,
         }
 
     return run
@@ -866,4 +900,5 @@ def build_handlers(services: JobServices) -> dict[str, Callable[[JobContext], di
         "score": score_handler(services),
         "asset": asset_handler(services),
         "sequence": sequence_handler(services),
+        "upscale": upscale_handler(services),
     }

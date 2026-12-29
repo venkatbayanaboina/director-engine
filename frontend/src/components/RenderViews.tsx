@@ -1,6 +1,7 @@
 /** Pass viewer (incl. the object-ID `seg` pass with a legend, FR-PAS-09) and render cards with the Camera Lock Score. */
 import { useEffect, useState } from "react";
-import type { CameraJson, PassName, PassSetResult, Render } from "../api/types";
+import type { CameraJson, PassName, PassSetResult, Render, UpscalerInfo } from "../api/types";
+import { availableTargets, UPSCALE_TARGETS, upscaleKey, type UpscaleTarget } from "../render/upscale";
 import { useStore } from "../state/store";
 
 export const PASSES: PassName[] = ["depth", "normal", "edge", "clay", "seg"];
@@ -120,10 +121,30 @@ function Metric({ label, value, unit, good }: { label: string; value: number | u
   );
 }
 
-export function RenderCard({ r, onScore }: { r: Render; onScore: (id: string) => void }) {
+export function RenderCard({
+  r,
+  onScore,
+  upscalers = [],
+  onUpscale,
+  upscaleBusy = false,
+}: {
+  r: Render;
+  onScore: (id: string) => void;
+  upscalers?: UpscalerInfo[];
+  onUpscale?: (renderId: string, target: UpscaleTarget, model: string) => void;
+  upscaleBusy?: boolean;
+}) {
   const [sbs, setSbs] = useState(false);
+  const [variant, setVariant] = useState<string | null>(null);
+  const targets = availableTargets(r.resolution);
+  const [target, setTarget] = useState<UpscaleTarget>(targets.includes("2160p") ? "2160p" : (targets[0] ?? "2160p"));
+  const [model, setModel] = useState("seedvr2_3b");
   const cls = r.camera_lock;
-  const video = sbs && r.urls.side_by_side ? r.urls.side_by_side : r.urls.video;
+  const variants = r.upscales ?? [];
+  const chosen = variants.find((v) => v.key === variant);
+  const video = chosen ? chosen.url : sbs && r.urls.side_by_side ? r.urls.side_by_side : r.urls.video;
+  const exists = variants.some((v) => v.key === upscaleKey(target, model));
+  const info = upscalers.find((u) => u.id === model);
   return (
     <div className="render-card">
       {video ? <video src={video} controls loop muted playsInline preload="metadata" /> : <div className="muted small">No video URL.</div>}
@@ -176,6 +197,55 @@ export function RenderCard({ r, onScore }: { r: Render; onScore: (id: string) =>
           </a>
         )}
       </div>
+      {variants.length > 0 && (
+        <div className="upscales small">
+          {variants.map((v) => (
+            <div key={v.key} className="row gap wrap">
+              <span className="tag" title={`${v.source_resolution.join("×")} → ${v.resolution.join("×")}`}>
+                {v.resolution[1] >= 2000 ? "4K" : `${v.resolution[1]}p`} · {v.model}
+                {v.simulated ? " (simulated)" : ""}
+              </span>
+              <span className="muted">
+                {v.resolution.join("×")}
+                {v.provenance?.c2pa ? " · C2PA ✓" : ""}
+                {v.gpu?.projected_cost_usd ? ` · GPU ≈ $${v.gpu.projected_cost_usd.toFixed(2)}` : ""}
+              </span>
+              <button className="link" onClick={() => setVariant((cur) => (cur === v.key ? null : v.key))}>
+                {variant === v.key ? "Show original" : "Play"}
+              </button>
+              <a className="link" href={v.url} download>
+                Download
+              </a>
+            </div>
+          ))}
+        </div>
+      )}
+      {onUpscale && targets.length > 0 && (
+        <div className="row gap wrap small upscale-form">
+          <select value={target} onChange={(e) => setTarget(e.target.value as UpscaleTarget)} aria-label="Upscale target">
+            {UPSCALE_TARGETS.filter((t) => targets.includes(t.id)).map((t) => (
+              <option key={t.id} value={t.id}>
+                {t.label}
+              </option>
+            ))}
+          </select>
+          <select value={model} onChange={(e) => setModel(e.target.value)} aria-label="Upscaler model">
+            {(upscalers.length ? upscalers : [{ id: "seedvr2_3b", display_name: "SeedVR2 3B" }, { id: "lanczos", display_name: "Lanczos resize" }]).map((u) => (
+              <option key={u.id} value={u.id}>
+                {u.display_name}
+              </option>
+            ))}
+          </select>
+          <button
+            className="btn small"
+            disabled={upscaleBusy || (info !== undefined && !info.available && !info.simulated)}
+            title={info ? `${info.license}${info.simulated ? " · simulated locally until Modal is configured" : ""}${info.notes ? ` · ${info.notes}` : ""}` : undefined}
+            onClick={() => (exists ? setVariant(upscaleKey(target, model)) : onUpscale(r.render_id, target, model))}
+          >
+            {exists ? "Play" : upscaleBusy ? "Upscaling…" : "Upscale"}
+          </button>
+        </div>
+      )}
     </div>
   );
 }

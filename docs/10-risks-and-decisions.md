@@ -85,6 +85,24 @@ FR-AST-02 calls for a CC0 library (Kenney/Quaternius). Downloading third-party p
 **ADR-017: Light units — three.js physical units as the source of truth (2026-12-29, resolves OI-07).**
 Light `intensity` in the scene graph is in three.js r155+ physical units (candela for point/spot, lux for sun, nits for area) and is used unchanged by the viewer. Blender conversion in the compiler: sun strength = I; point/spot power = 4πI W; area power = πI·w·h; world ambient 0.5/π, matching the viewer's AmbientLight(0.5). Both use no tone mapping with sRGB output. Default sun 2.5 along (−0.4, −1, −0.3). Consequences: preview and clay pass agree in relative brightness; absolute exposure is not matched to a camera model.
 
+**ADR-018: Optional upscale stage to 1080p / 1440p / 4K after scoring (2026-12-29).**
+The video backends generate at most about 720p (Wan 2.2 1280×720, LTX 1280×704, Cosmos 1280×704), while customers want 1080p–4K deliverables. Generating natively at 4K is out of reach for these models and cost. Decision: an optional `upscale` stage runs **after** Camera Lock scoring, so CLS is always measured at render resolution and the scored take is never replaced. Targets are boxes (1920×1080, 2560×1440, 3840×2160); output keeps the source aspect in multiples of 8 (1280×704 → 3840×2112). Upscalers:
+- `seedvr2_3b`, the default: ByteDance-Seed/SeedVR2-3B, one-step diffusion video restoration, Apache-2.0 per its model card. The card warns it can over-sharpen lightly degraded input such as 720p AI video. This must be checked on real renders before it ships.
+- `seedvr2_7b`: higher quality, slower.
+- `flashvsr`: JunhaoZhuang/FlashVSR on Wan 2.1 1.3B, Apache-2.0, fastest.
+- `lanczos`: CPU resize plus a light unsharp mask, the local and offline stand-in.
+
+All three model upscalers are "approved pending dependency audit" in docs/09. Remote models run on Modal (`backend/gpu/upscale_app.py`, not yet run). Under the fake executor they are simulated with Lanczos and labelled `simulated`.
+
+Frames stream through decode → upscale → encode, and 4K frames are never all held in memory (measured: 81-frame 720p → 4K at 1.07 GB peak RSS). The invisible watermark of the 720p source survives resampling (measured detection confidence ≈ 0.87 at 1080p, 1440p and 2160p). It is re-embedded only when it does not, because a second embed at 4K leaves faint blotches on flat areas. Each variant gets its own C2PA manifest with a `c2pa.resized` action.
+
+Variants are cached per (render, target, model) as `video_<target>_<model>.mp4` beside the render and recorded in the render's `params.upscales`.
+
+Consequences:
+- one extra GPU job per delivered take, at estimated 4K costs of ≈ $0.10–0.65 for 81 frames on an H100 (P4 report);
+- upscale minutes are metered as GPU seconds on the job;
+- plan pricing for 4K output is a founder decision (OI-08).
+
 ## 3. Open questions for the founder
 
 | ID | Question | Why it matters | Needed by |
@@ -96,3 +114,4 @@ Light `intensity` in the scene graph is in three.js r155+ physical units (candel
 | OI-05 | Team size and roles | All effort estimates assume one developer | P0 |
 | OI-06 | Camera Lock Score weights and threshold | Calibrated with human ratings | P5 |
 | ~~OI-07~~ | ~~Light-intensity units between three.js and Blender~~ — **resolved by ADR-017** | Preview vs clay-pass consistency | P3 |
+| OI-08 | Which plans include 1080p/1440p/4K upscaling, and at what price (ADR-018)? | Upscale costs GPU time per take | Before 4K is offered |

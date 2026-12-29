@@ -5,8 +5,12 @@ stderr only. Methods: `initialize`, `notifications/initialized`, `ping`, `tools/
 (batches accepted). Every tool calls the Director Engine REST API (`DE_API_URL`, default
 `http://localhost:8000/api/v1`) with an optional API key (`DE_API_KEY` → `Authorization: Bearer`).
 
-Tools: generate_scene, get_scene, chat_edit, lock_scene, render_passes, render_shot, get_job,
-get_render. Long operations return a `job_id`; poll `get_job` until `status` is terminal.
+Tools cover the whole pipeline: projects and scenes (generate, read, chat edit, structured patch,
+revert, camera presets, validation, camera export), locks, passes, renders (with first-frame anchor
+and auto upscale), Camera Lock scoring, 1080p/1440p/4K upscaling, sequences, re-render of changed
+shots, provenance checks and jobs. Long operations return a `job_id`: call `wait_job` (blocks up to
+`timeout_s`) or poll `get_job`. Workspace file paths (`/files/...`) in results are rewritten to
+absolute URLs so an agent can download them directly.
 """
 
 from __future__ import annotations
@@ -15,6 +19,7 @@ import json
 import logging
 import os
 import sys
+import time
 import uuid
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -27,10 +32,16 @@ SERVER_INFO: Final = {"name": "director-engine", "title": "Director Engine", "ve
 DEFAULT_API_URL: Final = "http://localhost:8000/api/v1"
 INSTRUCTIONS: Final = (
     "Director Engine turns a text prompt into an editable 3D scene graph with a planned camera, then "
-    "renders geometry-locked video with a Camera Lock Score. Typical flow: generate_scene -> chat_edit "
-    "(optional) -> lock_scene -> render_shot -> get_job (poll) -> get_render. Generated videos are "
-    "AI-generated and carry C2PA content credentials."
+    "renders geometry-locked video with a Camera Lock Score (CLS, 0-100, takes below 70 are rejected). "
+    "Typical flow: generate_scene -> chat_edit or patch_scene (optional) -> lock_scene -> render_shot "
+    "-> wait_job -> get_render -> upscale_render (optional, 1080p/1440p/2160p) -> wait_job. "
+    "Use list_backends / list_upscalers first: entries with simulated=true run locally for free; real "
+    "GPU backends cost money and need Modal. Scene edits need the current version (get_scene) and "
+    "create a new version; locks are immutable snapshots. Generated videos are AI-generated and carry "
+    "C2PA content credentials and an invisible watermark (check with get_provenance)."
 )
+WAIT_POLL_S: Final = 1.0
+WAIT_MAX_S: Final = 600
 
 PARSE_ERROR, INVALID_REQUEST, METHOD_NOT_FOUND, INVALID_PARAMS, INTERNAL_ERROR = (
     -32700,
@@ -63,6 +74,8 @@ class Tool:
     description: str
     input_schema: JSON
     handler: Callable[[DirectorApi, JSON], Any]
+    read_only: bool = False
+    may_cost: bool = False  # may start billable GPU work when DE_VIDEO_EXECUTOR=modal
 
     def describe(self) -> JSON:
         return {
@@ -70,6 +83,13 @@ class Tool:
             "title": self.title,
             "description": self.description,
             "inputSchema": self.input_schema,
+            "annotations": {
+                "title": self.title,
+                "readOnlyHint": self.read_only,
+                "destructiveHint": False,
+                "idempotentHint": self.read_only,
+                "openWorldHint": self.may_cost,
+            },
         }
 
 
@@ -88,6 +108,8 @@ class DirectorApi:
         self.http = httpx.Client(
             base_url=base_url.rstrip("/"), headers=headers, transport=transport, timeout=timeout_s
         )
+        u = httpx.URL(base_url)
+        self.origin = f"{u.scheme}://{u.netloc.decode()}"
 
     def call(
         self,
@@ -107,6 +129,27 @@ class DirectorApi:
         if r.status_code >= 400:
             raise ApiCallError(r.status_code, body)
         return body
+
+    def text(self, path: str, params: JSON | None = None) -> str:
+        """GET a non-JSON body (camera exports) in full."""
+        r = self.http.get(path, params=params)
+        if r.status_code >= 400:
+            try:
+                body: Any = r.json()
+            except ValueError:
+                body = {"text": r.text[:2000]}
+            raise ApiCallError(r.status_code, body)
+        return r.text
+
+    def absolutize(self, data: Any) -> Any:
+        """Rewrite workspace paths (`/files/...`) to absolute URLs, recursively."""
+        if isinstance(data, str):
+            return self.origin + data if data.startswith("/files/") else data
+        if isinstance(data, list):
+            return [self.absolutize(v) for v in data]
+        if isinstance(data, dict):
+            return {k: self.absolutize(v) for k, v in data.items()}
+        return data
 
     def close(self) -> None:
         self.http.close()
@@ -162,8 +205,27 @@ def _passes(api: DirectorApi, a: JSON) -> Any:
     )
 
 
+def _render_body(a: JSON) -> JSON:
+    body: JSON = {
+        k: a[k]
+        for k in ("backend", "tier", "seed", "shot_prompt_override", "controls", "side_by_side")
+        if k in a
+    }
+    if "auto_retry" in a or "max_retries" in a:
+        body["auto_retry"] = {"enabled": a.get("auto_retry", True), "max_retries": a.get("max_retries", 2)}
+    if a.get("anchor_model"):
+        body["first_frame_anchor"] = {"enabled": True, "model": a["anchor_model"]}
+    if a.get("upscale_target"):
+        body["upscale"] = {
+            "target": a["upscale_target"],
+            "model": a.get("upscale_model", "seedvr2_3b"),
+            "only_if_passed": a.get("upscale_only_if_passed", True),
+        }
+    return body
+
+
 def _render(api: DirectorApi, a: JSON) -> Any:
-    body = {k: a[k] for k in ("backend", "tier", "seed", "shot_prompt_override", "controls") if k in a}
+    body = _render_body(a)
     return api.call(
         "POST",
         f"/locks/{a['lock_id']}/shots/{a['shot_id']}/renders",
@@ -180,7 +242,128 @@ def _get_render(api: DirectorApi, a: JSON) -> Any:
     return api.call("GET", f"/renders/{a['render_id']}")
 
 
+TERMINAL: Final = ("succeeded", "failed", "cancelled")
+_sleep: Callable[[float], None] = time.sleep
+_now: Callable[[], float] = time.monotonic
+
+
+def _wait_job(api: DirectorApi, a: JSON) -> Any:
+    deadline = _now() + a.get("timeout_s", 120)
+    while True:
+        job = api.call("GET", f"/jobs/{a['job_id']}")
+        if job.get("status") in TERMINAL:
+            return {**job, "timed_out": False}
+        if _now() >= deadline:
+            return {**job, "timed_out": True}
+        _sleep(WAIT_POLL_S)
+
+
+def _base_version(api: DirectorApi, a: JSON) -> int:
+    return int(a.get("base_version") or api.call("GET", f"/scenes/{a['scene_id']}")["version"])
+
+
+def _patch(api: DirectorApi, a: JSON) -> Any:
+    body = {"base_version": _base_version(api, a), "ops": a["ops"]}
+    return api.call("POST", f"/scenes/{a['scene_id']}/patch", json_body=body)
+
+
+def _revert(api: DirectorApi, a: JSON) -> Any:
+    body = {"base_version": _base_version(api, a), "to_version": a["to_version"]}
+    return api.call("POST", f"/scenes/{a['scene_id']}/revert", json_body=body)
+
+
+def _preset(api: DirectorApi, a: JSON) -> Any:
+    body: JSON = {"base_version": _base_version(api, a), "preset": a["preset"]}
+    if a.get("preset_params"):
+        body["preset_params"] = a["preset_params"]
+    return api.call("POST", f"/scenes/{a['scene_id']}/shots/{a['shot_id']}/preset", json_body=body)
+
+
+def _validate(api: DirectorApi, a: JSON) -> Any:
+    return api.call("POST", f"/scenes/{a['scene_id']}/validate", json_body={"scene": a["scene"]})
+
+
+def _versions(api: DirectorApi, a: JSON) -> Any:
+    return api.call("GET", f"/scenes/{a['scene_id']}/versions", params={"limit": a.get("limit", 50)})
+
+
+def _camera(api: DirectorApi, a: JSON) -> Any:
+    params: JSON = {"format": a.get("format", "json")}
+    if a.get("version"):
+        params["version"] = a["version"]
+    path = f"/scenes/{a['scene_id']}/shots/{a['shot_id']}/camera"
+    if params["format"] == "json":
+        return api.call("GET", path, params=params)
+    return {"format": params["format"], "content": api.text(path, params)}
+
+
+def _upscale(api: DirectorApi, a: JSON) -> Any:
+    body = {"target": a["target"], "model": a.get("model", "seedvr2_3b")}
+    return api.call("POST", f"/renders/{a['render_id']}/upscale", json_body=body)
+
+
+def _provenance(api: DirectorApi, a: JSON) -> Any:
+    params = {"upscale": a["upscale"]} if a.get("upscale") else None
+    return api.call("GET", f"/renders/{a['render_id']}/provenance", params=params)
+
+
+def _sequence(api: DirectorApi, a: JSON) -> Any:
+    body = {"shot_ids": a["shot_ids"], "render_ids": a.get("render_ids") or None}
+    return api.call("POST", f"/locks/{a['lock_id']}/sequence", json_body=body)
+
+
+def _rerender(api: DirectorApi, a: JSON) -> Any:
+    render = _render_body(a)
+    body = {"base_lock_id": a["base_lock_id"], "render": render or None}
+    return api.call("POST", f"/locks/{a['lock_id']}/rerender", json_body=body)
+
+
+def _list_jobs(api: DirectorApi, a: JSON) -> Any:
+    params: JSON = {"limit": a.get("limit", 20)}
+    if a.get("status"):
+        params["status"] = a["status"]
+    return api.call("GET", f"/projects/{a['project_id']}/jobs", params=params)
+
+
+def _get(path: str, *keys: str) -> Callable[[DirectorApi, JSON], Any]:
+    return lambda api, a: api.call("GET", path.format(**{k: a[k] for k in keys}))
+
+
+def _post(path: str, *keys: str) -> Callable[[DirectorApi, JSON], Any]:
+    return lambda api, a: api.call("POST", path.format(**{k: a[k] for k in keys}), json_body={})
+
+
 IDEM = {"type": "string", "maxLength": 255, "description": "Optional Idempotency-Key (safe retries)."}
+VERSION = {"type": "integer", "minimum": 1}
+BASE_VERSION = {**VERSION, "description": "Version the edit applies to; defaults to the latest."}
+TARGET = {"enum": ["1080p", "1440p", "2160p"], "description": "2160p = 4K UHD."}
+UPSCALER = {"type": "string", "maxLength": 64, "description": "See list_upscalers; default seedvr2_3b."}
+RENDER_OPTS: Final[JSON] = {
+    "backend": {"type": "string", "maxLength": 64, "description": "See list_backends; e.g. fake_local."},
+    "tier": {"enum": ["draft", "standard", "high"]},
+    "seed": {"type": "integer", "minimum": 0, "maximum": 2**31 - 2},
+    "controls": {"type": "array", "items": {"enum": ["depth", "edge"]}, "minItems": 1, "maxItems": 2},
+    "shot_prompt_override": {"type": "string", "maxLength": 1000},
+    "auto_retry": {"type": "boolean", "description": "Retry with a new seed below CLS 70 (default on)."},
+    "max_retries": {"type": "integer", "minimum": 0, "maximum": 5},
+    "side_by_side": {"type": "boolean", "description": "Also write a passes|render comparison video."},
+    "anchor_model": {
+        "enum": ["qwen_image_controlnet", "flux2_klein", "sdxl_controlnet"],
+        "description": "Start the video from a styled first frame (FR-VID-10).",
+    },
+    "upscale_target": {**TARGET, "description": "Upscale the take after scoring (2160p = 4K)."},
+    "upscale_model": UPSCALER,
+    "upscale_only_if_passed": {"type": "boolean", "description": "Skip upscaling failed takes (default)."},
+}
+PATCH_OPS_DOC = (
+    "Ops (docs/05 §9), applied atomically: "
+    '{"op":"update","target":"object|light|shot","id":"taxi_1","set":{"position":[2,0,0]}}, '
+    '{"op":"add","target":"object|light|shot","value":{...full node...}}, '
+    '{"op":"remove","target":"object|light|shot","id":"..."}, '
+    '{"op":"set_environment","set":{"time_of_day":"night"}}, '
+    '{"op":"apply_preset","id":"shot_1","preset":"orbit","preset_params":{...}}. '
+    "Units are metres and degrees; y is up."
+)
 TOOLS: Final[list[Tool]] = [
     Tool(
         "generate_scene",
@@ -204,6 +387,7 @@ TOOLS: Final[list[Tool]] = [
         "Read a scene graph (latest version unless `version` is given).",
         _obj({"scene_id": ID, "version": {"type": "integer", "minimum": 1}}, ["scene_id"]),
         _get_scene,
+        read_only=True,
     ),
     Tool(
         "chat_edit",
@@ -232,7 +416,7 @@ TOOLS: Final[list[Tool]] = [
                 "shot_id": ID,
                 "passes": {
                     "type": "array",
-                    "items": {"enum": ["depth", "normal", "edge", "clay"]},
+                    "items": {"enum": ["depth", "normal", "edge", "clay", "seg"]},
                     "minItems": 1,
                 },
                 "frame_step": {"type": "integer", "minimum": 1, "maximum": 12},
@@ -252,21 +436,13 @@ TOOLS: Final[list[Tool]] = [
             {
                 "lock_id": ID,
                 "shot_id": ID,
-                "backend": {"type": "string", "maxLength": 64},
-                "tier": {"enum": ["draft", "standard", "high"]},
-                "seed": {"type": "integer", "minimum": 0, "maximum": 2**31 - 2},
-                "controls": {
-                    "type": "array",
-                    "items": {"enum": ["depth", "edge"]},
-                    "minItems": 1,
-                    "maxItems": 2,
-                },
-                "shot_prompt_override": {"type": "string", "maxLength": 1000},
+                **RENDER_OPTS,
                 "idempotency_key": IDEM,
             },
             ["lock_id", "shot_id"],
         ),
         _render,
+        may_cost=True,
     ),
     Tool(
         "get_job",
@@ -274,6 +450,7 @@ TOOLS: Final[list[Tool]] = [
         "Status, progress, result or error of a job.",
         _obj({"job_id": ID}, ["job_id"]),
         _job,
+        read_only=True,
     ),
     Tool(
         "get_render",
@@ -281,8 +458,251 @@ TOOLS: Final[list[Tool]] = [
         "A finished render: video URL, model versions, seed, GPU cost and Camera Lock Score.",
         _obj({"render_id": ID}, ["render_id"]),
         _get_render,
+        read_only=True,
     ),
 ]
+TOOLS.extend(
+    [
+        Tool(
+            "wait_job",
+            "Wait for a job",
+            "Block until a job is succeeded/failed/cancelled or `timeout_s` passes (default 120, max 600). "
+            "Returns the job with `timed_out`; call again to keep waiting.",
+            _obj(
+                {"job_id": ID, "timeout_s": {"type": "integer", "minimum": 1, "maximum": WAIT_MAX_S}},
+                ["job_id"],
+            ),
+            _wait_job,
+            read_only=True,
+        ),
+        Tool(
+            "cancel_job",
+            "Cancel a job",
+            "Cancel a queued or running job.",
+            _obj({"job_id": ID}, ["job_id"]),
+            _post("/jobs/{job_id}/cancel", "job_id"),
+        ),
+        Tool(
+            "retry_job",
+            "Retry a job",
+            "Re-run a failed or cancelled job with the same inputs. Returns the new job.",
+            _obj({"job_id": ID}, ["job_id"]),
+            _post("/jobs/{job_id}/retry", "job_id"),
+            may_cost=True,
+        ),
+        Tool(
+            "list_jobs",
+            "List a project's jobs",
+            "Recent jobs of a project, newest first.",
+            _obj(
+                {
+                    "project_id": ID,
+                    "status": {"enum": ["queued", "running", "succeeded", "failed", "cancelled"]},
+                    "limit": {"type": "integer", "minimum": 1, "maximum": 100},
+                },
+                ["project_id"],
+            ),
+            _list_jobs,
+            read_only=True,
+        ),
+        Tool(
+            "health",
+            "API health",
+            "Check the API is up: version, LLM provider and video executor (fake or modal).",
+            _obj({}, []),
+            _get("/health"),
+            read_only=True,
+        ),
+        Tool(
+            "list_projects",
+            "List projects",
+            "Projects, newest first.",
+            _obj({}, []),
+            _get("/projects"),
+            read_only=True,
+        ),
+        Tool(
+            "get_project",
+            "Get a project",
+            "A project and its scenes (ids, titles, latest versions).",
+            _obj({"project_id": ID}, ["project_id"]),
+            _get("/projects/{project_id}", "project_id"),
+            read_only=True,
+        ),
+        Tool(
+            "list_versions",
+            "List scene versions",
+            "Version history of a scene (who/what changed each version).",
+            _obj({"scene_id": ID, "limit": {"type": "integer", "minimum": 1, "maximum": 200}}, ["scene_id"]),
+            _versions,
+            read_only=True,
+        ),
+        Tool(
+            "patch_scene",
+            "Patch a scene (structured)",
+            "Apply exact, ID-addressed ops to a scene; validated, all-or-nothing, creates a new version. "
+            + PATCH_OPS_DOC,
+            _obj(
+                {
+                    "scene_id": ID,
+                    "ops": {"type": "array", "items": {"type": "object"}, "minItems": 1, "maxItems": 200},
+                    "base_version": BASE_VERSION,
+                },
+                ["scene_id", "ops"],
+            ),
+            _patch,
+        ),
+        Tool(
+            "revert_scene",
+            "Revert a scene",
+            "Create a new version equal to an earlier `to_version` (history is kept).",
+            _obj(
+                {"scene_id": ID, "to_version": VERSION, "base_version": BASE_VERSION},
+                ["scene_id", "to_version"],
+            ),
+            _revert,
+        ),
+        Tool(
+            "apply_camera_preset",
+            "Apply a camera preset",
+            "Set a shot's camera move and regenerate its keyframes. Presets: static, orbit, dolly_in, "
+            "dolly_out, pan, tilt, truck, crane, flythrough.",
+            _obj(
+                {
+                    "scene_id": ID,
+                    "shot_id": ID,
+                    "preset": {
+                        "enum": [
+                            "static",
+                            "orbit",
+                            "dolly_in",
+                            "dolly_out",
+                            "pan",
+                            "tilt",
+                            "truck",
+                            "crane",
+                            "flythrough",
+                        ]
+                    },
+                    "preset_params": {"type": "object", "description": 'Numeric params, e.g. {"radius": 6}.'},
+                    "base_version": BASE_VERSION,
+                },
+                ["scene_id", "shot_id", "preset"],
+            ),
+            _preset,
+        ),
+        Tool(
+            "validate_scene",
+            "Validate a scene graph",
+            "Dry-run the validator (V1-V9: schema, collisions, support, framing...) on a full scene JSON "
+            "without saving it. Returns the validation report.",
+            _obj({"scene_id": ID, "scene": {"type": "object"}}, ["scene_id", "scene"]),
+            _validate,
+            read_only=True,
+        ),
+        Tool(
+            "export_camera",
+            "Export a shot camera",
+            "Per-frame camera of a shot for DCC tools: json (camjson-1), chan (Nuke/Houdini), usda (USD) or "
+            "fbx_ascii. Non-JSON formats come back as text in `content`.",
+            _obj(
+                {
+                    "scene_id": ID,
+                    "shot_id": ID,
+                    "format": {"enum": ["json", "chan", "usda", "fbx_ascii"]},
+                    "version": VERSION,
+                },
+                ["scene_id", "shot_id"],
+            ),
+            _camera,
+            read_only=True,
+        ),
+        Tool(
+            "list_backends",
+            "List video backends",
+            "Video backends with fps, frame rule, tiers, `available` and `simulated` (simulated = runs "
+            "locally for free under the fake executor).",
+            _obj({}, []),
+            _get("/backends"),
+            read_only=True,
+        ),
+        Tool(
+            "list_renders",
+            "List renders of a lock",
+            "All renders of a lock with video URLs and Camera Lock Scores.",
+            _obj({"lock_id": ID}, ["lock_id"]),
+            _get("/locks/{lock_id}/renders", "lock_id"),
+            read_only=True,
+        ),
+        Tool(
+            "score_render",
+            "Score a render",
+            "Recompute the Camera Lock Score of a render. Returns job_id.",
+            _obj({"render_id": ID}, ["render_id"]),
+            _post("/renders/{render_id}/score", "render_id"),
+            may_cost=True,
+        ),
+        Tool(
+            "list_upscalers",
+            "List upscalers",
+            "Upscale models (SeedVR2 3B/7B, FlashVSR, Lanczos) with license, GPU, `available`, `simulated`.",
+            _obj({}, []),
+            _get("/upscalers"),
+            read_only=True,
+        ),
+        Tool(
+            "upscale_render",
+            "Upscale a render",
+            "Upscale a finished render to 1080p, 1440p or 2160p (4K), keeping aspect. Returns "
+            "{cached: true, upscale} when that variant exists, else {job_id}; then wait_job. The variant is "
+            "watermarked and C2PA-labelled; the original take and its CLS are unchanged.",
+            _obj({"render_id": ID, "target": TARGET, "model": UPSCALER}, ["render_id", "target"]),
+            _upscale,
+            may_cost=True,
+        ),
+        Tool(
+            "get_provenance",
+            "Verify provenance",
+            "Verify a render's C2PA manifest and invisible watermark (or an upscaled variant's, with "
+            "`upscale` = '<target>_<model>', e.g. '2160p_seedvr2_3b').",
+            _obj({"render_id": ID, "upscale": {"type": "string", "maxLength": 80}}, ["render_id"]),
+            _provenance,
+            read_only=True,
+        ),
+        Tool(
+            "stitch_sequence",
+            "Stitch a sequence",
+            "Join one render per shot in timeline order into a single video. Without `render_ids` "
+            "({shot_id: render_id}) the latest passing render of each shot is used. Returns job_id.",
+            _obj(
+                {
+                    "lock_id": ID,
+                    "shot_ids": {"type": "array", "items": ID, "minItems": 1, "maxItems": 12},
+                    "render_ids": {"type": "object"},
+                },
+                ["lock_id", "shot_ids"],
+            ),
+            _sequence,
+        ),
+        Tool(
+            "get_sequence",
+            "Get a sequence",
+            "A stitched sequence: video URL, duration and the render used per shot.",
+            _obj({"sequence_id": ID}, ["sequence_id"]),
+            _get("/sequences/{sequence_id}", "sequence_id"),
+            read_only=True,
+        ),
+        Tool(
+            "rerender_changed",
+            "Re-render changed shots",
+            "Compare a new lock with `base_lock_id` and re-render only shots whose visible inputs changed. "
+            "Render options as in render_shot. Returns {changed, unchanged, jobs}.",
+            _obj({"lock_id": ID, "base_lock_id": ID, **RENDER_OPTS}, ["lock_id", "base_lock_id"]),
+            _rerender,
+            may_cost=True,
+        ),
+    ]
+)
 TOOL_MAP: Final = {t.name: t for t in TOOLS}
 
 _TYPES: Final[dict[str, tuple[type, ...]]] = {
@@ -423,9 +843,11 @@ class McpServer:
         except httpx.HTTPError as exc:
             msg = (
                 f"Could not reach the Director Engine API ({type(exc).__name__}). "
-                "Is the server running at DE_API_URL?"
+                f"Is the server running at {self.api.http.base_url} (DE_API_URL)? Start it with `make dev` "
+                "(or `cd backend && ../.venv/bin/python -m uvicorn app.main:app --port 8000`)."
             )
             return {"content": [{"type": "text", "text": msg}], "isError": True}
+        data = self.api.absolutize(data)
         text = json.dumps(data, ensure_ascii=False)
         out: JSON = {"content": [{"type": "text", "text": text}], "isError": False}
         if isinstance(data, dict):

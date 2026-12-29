@@ -112,6 +112,21 @@ class FirstFrameAnchor(_Body):
     model: str = Field(default="qwen_image_controlnet", min_length=1, max_length=80)
 
 
+class UpscaleOptions(_Body):
+    """ADR-018: upscale the scored take to 1080p / 1440p / 4K as the last render stage."""
+
+    target: Literal["1080p", "1440p", "2160p"] = "2160p"
+    model: str = Field(default="seedvr2_3b", min_length=1, max_length=40)
+    only_if_passed: bool = True  # skip takes that failed Camera Lock (no GPU spent on rejects)
+
+
+class UpscaleBody(_Body):
+    """`POST /renders/{id}/upscale`: upscale an existing render (cached per target + model)."""
+
+    target: Literal["1080p", "1440p", "2160p"] = "2160p"
+    model: str = Field(default="seedvr2_3b", min_length=1, max_length=40)
+
+
 class RenderBody(_Body):
     backend: str = Field(default="fake_local", min_length=1, max_length=64)
     tier: Literal["draft", "standard", "high"] = "standard"
@@ -121,6 +136,7 @@ class RenderBody(_Body):
     auto_retry: AutoRetry = Field(default_factory=AutoRetry)
     side_by_side: bool = True
     first_frame_anchor: FirstFrameAnchor | None = None
+    upscale: UpscaleOptions | None = None
 
 
 class SequenceBody(_Body):
@@ -229,6 +245,7 @@ def job_json(j: JobRec) -> dict[str, Any]:
 
 def render_json(r: RenderRec, score: ScoreRec | None, ws: Workspace) -> dict[str, Any]:
     """`GET /renders/{id}` exactly as docs/06 §5.3 (plus created_at, job_id and the retry log)."""
+    upscales: dict[str, Any] = dict(r.params.get("upscales") or {})
     return {
         "render_id": r.id,
         "lock_id": r.lock_id,
@@ -246,6 +263,7 @@ def render_json(r: RenderRec, score: ScoreRec | None, ws: Workspace) -> dict[str
         "urls": {
             "video": ws.url(ws.abs(r.video_path)),
             "side_by_side": ws.url(ws.abs(r.side_by_side_path)) if r.side_by_side_path else None,
+            "upscaled": {k: ws.url(ws.abs(u["path"])) for k, u in upscales.items()},
         },
         "gpu": {
             "type": r.gpu.get("type"),
@@ -259,6 +277,8 @@ def render_json(r: RenderRec, score: ScoreRec | None, ws: Workspace) -> dict[str
         "created_at": r.created_at,
         "first_frame_anchor": r.params.get("first_frame_anchor"),
         "identity": r.params.get("identity"),
+        "upscales": [{**u, "url": ws.url(ws.abs(u["path"]))} for u in upscales.values()],
+        "provenance": r.params.get("provenance"),
     }
 
 

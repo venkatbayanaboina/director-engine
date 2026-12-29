@@ -199,7 +199,12 @@ def signing_material(settings: PlatformSettings, keys_dir: Path) -> tuple[bytes,
 
 
 # ---------------------------------------------------------------- manifest
-def build_manifest(render_record: Any, payload_hex: str | None, title: str) -> dict[str, Any]:
+def build_manifest(
+    render_record: Any,
+    payload_hex: str | None,
+    title: str,
+    extra_actions: list[dict[str, Any]] | None = None,
+) -> dict[str, Any]:
     model_versions = dict(_field(render_record, "model_versions", {}) or {})
     return {
         "claim_generator_info": [{"name": SOFTWARE_AGENT, "version": SOFTWARE_VERSION}],
@@ -218,7 +223,8 @@ def build_manifest(render_record: Any, payload_hex: str | None, title: str) -> d
                                 "backend": str(_field(render_record, "backend", "")),
                                 "model_versions": model_versions,
                             },
-                        }
+                        },
+                        *(extra_actions or []),
                     ]
                 },
             },
@@ -262,6 +268,80 @@ def _sign_c2pa(
     return str(active.get("label", ""))
 
 
+def _c2pa_finish(
+    tmp_wm: Path,
+    video_path: Path,
+    manifest: dict[str, Any],
+    st: PlatformSettings,
+    kdir: Path,
+    pending: list[str],
+) -> C2paInfo:
+    """Sign the watermarked file `tmp_wm` into `video_path`; on any signing problem keep the
+    watermarked video and write a sidecar manifest (never raises for C2PA problems)."""
+    tmp_signed = video_path.with_name(video_path.stem + ".c2pa.mp4")
+    c2pa_info: C2paInfo
+    try:
+        chain, pkey, kind, _ca = signing_material(st, kdir)
+        label = _sign_c2pa(tmp_wm, tmp_signed, manifest, chain, pkey, st.c2pa_tsa_url)
+        os.replace(tmp_signed, video_path)
+        tmp_wm.unlink(missing_ok=True)
+        c2pa_info = C2paInfo(signed=True, status="signed", cert_kind=kind, manifest_label=label)
+        if kind != "production":
+            pending.append("C2PA signing certificate from a CA (dev self-signed certificate in use)")
+    except Exception as exc:  # ImportError, C2paError, cert problems: keep the watermarked video + sidecar
+        log.warning("C2PA signing unavailable; writing sidecar manifest", extra={"error": str(exc)[:300]})
+        tmp_signed.unlink(missing_ok=True)
+        os.replace(tmp_wm, video_path)
+        sidecar = video_path.with_name(video_path.name + ".c2pa.json")
+        sidecar.write_text(
+            json.dumps({"status": "unsigned (PENDING)", "manifest": manifest}, indent=2), encoding="utf-8"
+        )
+        c2pa_info = C2paInfo(
+            signed=False, status="sidecar_pending", sidecar_path=str(sidecar), error=str(exc)[:300]
+        )
+        pending.append("C2PA signing (c2pa-python unavailable or failed; sidecar manifest written)")
+    return c2pa_info
+
+
+def label_watermarked_output(
+    video_path: Path,
+    render_record: Any,
+    *,
+    payload_hex: str,
+    psnr_db: float | None = None,
+    extra_actions: list[dict[str, Any]] | None = None,
+    settings: PlatformSettings | None = None,
+    keys_dir: Path | None = None,
+    record_path: Path | None = None,
+) -> ProvenanceResult:
+    """C2PA-label a video whose frames were already watermarked while it was written (the 4K upscale
+    stage streams frames, so it embeds the watermark itself and never re-decodes the file)."""
+    st = settings or get_platform_settings()
+    video_path = Path(video_path)
+    render_id = str(_field(render_record, "id", "") or video_path.parent.name)
+    kdir = keys_dir or st.keys_dir(_workspace_of(video_path))
+    pending: list[str] = []
+    now = dt.datetime.now(dt.UTC).isoformat(timespec="seconds").replace("+00:00", "Z")
+    wm_info = WatermarkInfo(embedded=True, payload=payload_hex, issuer=st.watermark_issuer, psnr_db=psnr_db)
+    tmp_wm = video_path.with_name(video_path.stem + ".wm.mp4")
+    os.replace(video_path, tmp_wm)
+    manifest = build_manifest(render_record, payload_hex, video_path.name, extra_actions)
+    c2pa_info = _c2pa_finish(tmp_wm, video_path, manifest, st, kdir, pending)
+    if not st.c2pa_tsa_url:
+        pending.append("RFC 3161 time-stamp authority for C2PA signatures (DE_C2PA_TSA_URL)")
+    result = ProvenanceResult(
+        render_id=render_id,
+        video_path=str(video_path),
+        watermark=wm_info,
+        c2pa=c2pa_info,
+        pending=pending,
+        labelled_at=now,
+    )
+    out = record_path or video_path.with_name(video_path.stem + ".provenance.json")
+    out.write_text(result.model_dump_json(indent=2), encoding="utf-8")
+    return result
+
+
 # ---------------------------------------------------------------- label
 def label_output(
     video_path: Path,
@@ -303,28 +383,7 @@ def label_output(
 
     # 2. C2PA
     manifest = build_manifest(render_record, payload_hex, video_path.name)
-    tmp_signed = video_path.with_name(video_path.stem + ".c2pa.mp4")
-    c2pa_info: C2paInfo
-    try:
-        chain, pkey, kind, _ca = signing_material(st, kdir)
-        label = _sign_c2pa(tmp_wm, tmp_signed, manifest, chain, pkey, st.c2pa_tsa_url)
-        os.replace(tmp_signed, video_path)
-        tmp_wm.unlink(missing_ok=True)
-        c2pa_info = C2paInfo(signed=True, status="signed", cert_kind=kind, manifest_label=label)
-        if kind != "production":
-            pending.append("C2PA signing certificate from a CA (dev self-signed certificate in use)")
-    except Exception as exc:  # ImportError, C2paError, cert problems: keep the watermarked video + sidecar
-        log.warning("C2PA signing unavailable; writing sidecar manifest", extra={"error": str(exc)[:300]})
-        tmp_signed.unlink(missing_ok=True)
-        os.replace(tmp_wm, video_path)
-        sidecar = video_path.with_name(video_path.name + ".c2pa.json")
-        sidecar.write_text(
-            json.dumps({"status": "unsigned (PENDING)", "manifest": manifest}, indent=2), encoding="utf-8"
-        )
-        c2pa_info = C2paInfo(
-            signed=False, status="sidecar_pending", sidecar_path=str(sidecar), error=str(exc)[:300]
-        )
-        pending.append("C2PA signing (c2pa-python unavailable or failed; sidecar manifest written)")
+    c2pa_info = _c2pa_finish(tmp_wm, video_path, manifest, st, kdir, pending)
     if not st.c2pa_tsa_url:
         pending.append("RFC 3161 time-stamp authority for C2PA signatures (DE_C2PA_TSA_URL)")
 

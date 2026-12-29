@@ -142,6 +142,37 @@ def read_video(path: Path, max_frames: int | None = None) -> list[U8Image]:
     return out
 
 
+def iter_video(path: Path) -> Iterator[U8Image]:
+    """Decode an MP4 frame by frame (RGB uint8) without holding the whole video in memory (4K upscale)."""
+    cap = cv2.VideoCapture(str(path))
+    if not cap.isOpened():
+        raise MediaError(f"Cannot open video {path}.")
+    try:
+        while True:
+            ok, bgr = cap.read()
+            if not ok:
+                break
+            yield np.asarray(cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB), dtype=np.uint8)
+    finally:
+        cap.release()
+
+
+def video_info(path: Path) -> tuple[int, int, float, int]:
+    """(width, height, fps, frame_count) from the container header."""
+    cap = cv2.VideoCapture(str(path))
+    if not cap.isOpened():
+        raise MediaError(f"Cannot open video {path}.")
+    try:
+        return (
+            int(cap.get(cv2.CAP_PROP_FRAME_WIDTH)),
+            int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT)),
+            float(cap.get(cv2.CAP_PROP_FPS)),
+            int(cap.get(cv2.CAP_PROP_FRAME_COUNT)),
+        )
+    finally:
+        cap.release()
+
+
 def video_fps(path: Path) -> float:
     cap = cv2.VideoCapture(str(path))
     try:

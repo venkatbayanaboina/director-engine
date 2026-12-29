@@ -419,13 +419,20 @@ async def billing_webhook(p: Platform, provider: str, request: Request) -> dict[
 
 # ---------------------------------------------------------------- provenance
 @router.get("/renders/{render_id}/provenance", tags=["provenance"])
-def render_provenance(ctx: Ctx, p: Platform, render_id: str) -> dict[str, Any]:
-    """Verify the render's C2PA manifest and invisible watermark (FR-PLT-06 verification tool)."""
+def render_provenance(ctx: Ctx, p: Platform, render_id: str, upscale: str | None = None) -> dict[str, Any]:
+    """Verify the render's C2PA manifest and invisible watermark (FR-PLT-06 verification tool).
+    `?upscale=<target>_<model>` verifies an upscaled variant instead (ADR-018)."""
     r = ctx.store.get_render(render_id)
     video = ctx.store.ws.abs(r.video_path)
+    label_file = video.parent / "provenance.json"
+    if upscale is not None:
+        entry = (r.params.get("upscales") or {}).get(upscale)
+        if not entry:
+            raise not_found("upscale", f"{render_id}/{upscale}")
+        video = ctx.store.ws.abs(entry["path"])
+        label_file = video.with_name(video.stem + ".provenance.json")
     if not video.is_file():
         raise not_found("render", render_id)
-    label_file = video.parent / "provenance.json"
     label = json.loads(label_file.read_text(encoding="utf-8")) if label_file.is_file() else None
     result = verify_output(
         video,
@@ -446,6 +453,7 @@ def render_provenance(ctx: Ctx, p: Platform, render_id: str) -> dict[str, Any]:
 
     return {
         "render_id": render_id,
+        "upscale": upscale,
         "labelled": label is not None,
         "label": _scrub(label),
         "verification": _scrub(result.model_dump()),

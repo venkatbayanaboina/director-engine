@@ -107,7 +107,7 @@ export interface CameraJson {
 }
 
 export type JobStatus = "queued" | "running" | "succeeded" | "failed" | "cancelled";
-export type JobType = "passes" | "render" | "score" | "asset" | "sequence";
+export type JobType = "passes" | "render" | "score" | "asset" | "sequence" | "upscale";
 
 export interface Job {
   id: string;
@@ -133,6 +133,40 @@ export interface RenderRequest {
   auto_retry?: { enabled: boolean; max_retries: number };
   side_by_side?: boolean;
   first_frame_anchor?: FirstFrameAnchor | null;
+  upscale?: UpscaleOptions | null;
+}
+
+/** ADR-018: upscale the scored take as the last render stage. */
+export interface UpscaleOptions {
+  target: "1080p" | "1440p" | "2160p";
+  model: string;
+  only_if_passed?: boolean;
+}
+
+export interface UpscaleVariant {
+  key: string;
+  target: string;
+  model: string;
+  simulated: boolean;
+  resolution: [number, number];
+  source_resolution: [number, number];
+  frames: number;
+  fps: number;
+  url: string;
+  gpu?: { type?: string; seconds?: number; cost_estimate_usd?: number; projected_cost_usd?: number };
+  provenance?: { c2pa?: boolean; c2pa_status?: string; watermark?: string | null } | null;
+  extra?: { watermark?: { method?: string; confidence?: number } };
+}
+
+export interface UpscalerInfo {
+  id: string;
+  display_name: string;
+  license: string;
+  remote: boolean;
+  available: boolean;
+  simulated: boolean;
+  targets: string[];
+  notes?: string;
 }
 
 export type AnchorModel = "qwen_image_controlnet" | "flux2_klein" | "sdxl_controlnet";
@@ -166,13 +200,14 @@ export interface Render {
   frames?: number;
   fps?: number;
   resolution?: [number, number];
-  urls: { video?: string; side_by_side?: string };
+  urls: { video?: string; side_by_side?: string; upscaled?: Record<string, string> };
   gpu?: { type?: string; seconds?: number; cost_estimate_usd?: number; cold_start_s?: number };
   camera_lock?: CameraLockScore | null;
   created_at?: string;
   job_id?: string;
   first_frame_anchor?: FirstFrameAnchor | null;
   identity?: Record<string, unknown> | null;
+  upscales?: UpscaleVariant[];
 }
 
 export interface SequenceShot {

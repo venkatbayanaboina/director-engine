@@ -29,6 +29,8 @@
 | Video (primary) | Wan 2.1 / VACE / **Wan 2.2** (incl. Fun-Control/VACE-Fun) | Apache-2.0 | Approved | Verify the VideoX-Fun and Lightning distillation weight licenses individually |
 | Video (fast tier) | LTX-Video 0.9.6–0.9.8 (incl. 13B distilled) + 0.9.7 depth IC-LoRA | LTXV Open Weights License 0.X | Conditional | Free while group annual revenue < $10M; copy use restrictions into ToS; disclose machine-generated content; **not** LTX-2/2.x |
 | Video (alternative) | NVIDIA Cosmos-Transfer2.5 | NVIDIA Open Model License | Conditional | Never bypass or weaken the guardrails (auto-termination); check sanctions clauses |
+| Video upscale (ADR-018) | ByteDance-Seed **SeedVR2-3B / 7B** (code: github.com/ByteDance-Seed/SeedVR) | Apache-2.0 (model card) | Conditional | Approved pending dependency audit: read the repo LICENSE and its apex/flash-attn wheels; pin commits |
+| Video upscale (fast) | **FlashVSR** (JunhaoZhuang/FlashVSR; based on Wan 2.1 1.3B) | Apache-2.0 (model card) | Conditional | Approved pending dependency audit of the inference repo; pin commits |
 | First-frame image | Qwen-Image + InstantX Qwen ControlNet Union; FLUX.2 [klein] 4B; SDXL + xinsir ControlNet Union | Apache-2.0 / OpenRAIL++-M | Approved | — |
 | 3D drafts | TripoSR, TripoSG, TripoSF | MIT | Approved | Audit dependencies |
 | 3D quality | TRELLIS.2 core weights/code | MIT | Conditional | **Replace RMBG-2.0 and nvdiffrast**; clarify DINOv3 and FlexGEMM/CuMesh/O-Voxel licenses |

@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "director-engine": {
+      "command": ".venv/bin/python",
+      "args": ["-m", "app.mcp"],
+      "env": {
+        "PYTHONPATH": "backend",
+        "DE_API_URL": "${DE_API_URL:-http://localhost:8000/api/v1}",
+        "DE_API_KEY": "${DE_API_KEY:-}"
+      }
+    }
+  }
+}

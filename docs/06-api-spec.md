@@ -239,6 +239,16 @@ Render body gains `first_frame_anchor {enabled, model}` (FR-VID-10). Render JSON
 | Media | `GET /renders/{id}/provenance`; `GET /scenes/{id}/shots/{shot}/camera?format=chan\|usda\|fbx_ascii\|json&version=N` (FR-PRJ-06) |
 | Admin | `GET /admin/summary`, `POST /admin/projects/{id}/owner`; `GET /metrics` (Prometheus; admin-only when auth is on) |
 
+**Upscale stage (ADR-018)**
+
+| Method + path | Purpose |
+|---|---|
+| `GET /upscalers` | `{items: [{id, display_name, license, remote, gpu_type, available, simulated, targets, notes}]}` |
+| `POST /renders/{id}/upscale {target: "1080p"\|"1440p"\|"2160p", model}` | 202 `{job_id, cached: false}` (job type `upscale`), or 200 `{cached: true, upscale}` when the variant exists. 422 for an unknown target or model, or a target no larger than the render; 503 `gpu_unavailable` with `DE_VIDEO_EXECUTOR=modal` and no token |
+| `GET /renders/{id}/provenance?upscale=<target>_<model>` | Verify an upscaled variant's C2PA and watermark |
+
+The render body gains `upscale {target, model = "seedvr2_3b", only_if_passed = true}`, which upscales the take after scoring. With `only_if_passed`, a take that fails Camera Lock is skipped (`result.upscale = {skipped: "camera_lock_failed"}`). Render JSON gains `upscales` (each variant has `key`, `target`, `model`, `simulated`, `resolution`, `source_resolution`, `frames`, `fps`, `gpu` including `projected_cost_usd`, `provenance` and `url`) and `urls.upscaled {key: url}`. `resolution` and `camera_lock` always describe the scored take.
+
 Platform middleware, active when `DE_AUTH_ENABLED=true` (default false for local use): bearer auth (session or API key); other users' resources return 404, insufficient role 403; 429 `rate_limited` / `quota_exceeded` with `retry_after_s`; `Idempotency-Key` replay for 24 h on job-starting POSTs; signed `/files` URLs and WebSocket token checks. Moderation runs regardless of auth: 400 `content_blocked` on generate, import, chat-edit, patch and `shot_prompt_override`.
 
 **MCP server (FR-PLT-11):** `python -m app.mcp` (stdio JSON-RPC 2.0) with 8 tools that call this API. See `docs/ops/mcp.md`.

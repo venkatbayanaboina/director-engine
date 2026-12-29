@@ -697,6 +697,12 @@ class Store:
             raise NotFound("render", render_id)
         return self._render(row)
 
+    def update_render_params(self, render_id: str, params: dict[str, Any]) -> None:
+        """Replace a render's `params` (used to attach upscaled variants; the render itself is immutable)."""
+        n = self.db.execute("UPDATE renders SET params = ? WHERE id = ?", (_j(params), render_id))
+        if n == 0:
+            raise NotFound("render", render_id)
+
     def list_renders(self, lock_id: str) -> list[RenderRec]:
         rows = self.db.all("SELECT * FROM renders WHERE lock_id = ? ORDER BY id DESC", (lock_id,))
         return [self._render(r) for r in rows]

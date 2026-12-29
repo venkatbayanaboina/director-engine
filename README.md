@@ -34,6 +34,8 @@ Then open http://localhost:8000.
 
 By default the LLM provider is the offline, deterministic **mock** (ADR-015). To use a hosted model, set `DE_LLM_PROVIDER` and the matching key in `.env` (see `.env.example`). Keys live only in `.env`, which git ignores.
 
+Video backends render at up to about 720p. To deliver 1080p, 1440p or 4K, use **Upscale** on a render card, or turn on "upscale after render" under Advanced (ADR-018). This runs after Camera Lock scoring and keeps the scored take. Until Modal is configured, the SeedVR2 and FlashVSR upscalers are simulated with a local Lanczos resize, labelled `simulated`.
+
 ## Test and check
 ```bash
 make test

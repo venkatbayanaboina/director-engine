@@ -15,6 +15,30 @@ import httpx
 from app.mcp.server import INVALID_PARAMS, METHOD_NOT_FOUND, PARSE_ERROR, TOOLS, DirectorApi, McpServer
 
 BACKEND = Path(__file__).resolve().parents[1]
+EXTRA_TOOLS = [
+    "wait_job",
+    "cancel_job",
+    "retry_job",
+    "list_jobs",
+    "health",
+    "list_projects",
+    "get_project",
+    "list_versions",
+    "patch_scene",
+    "revert_scene",
+    "apply_camera_preset",
+    "validate_scene",
+    "export_camera",
+    "list_backends",
+    "list_renders",
+    "score_render",
+    "list_upscalers",
+    "upscale_render",
+    "get_provenance",
+    "stitch_sequence",
+    "get_sequence",
+    "rerender_changed",
+]
 
 
 class FakeApi:
@@ -96,12 +120,19 @@ def test_initialize_and_list() -> None:
         "render_shot",
         "get_job",
         "get_render",
+        *EXTRA_TOOLS,
     ]
     for t in tools:
         sch = t["inputSchema"]
         assert sch["type"] == "object" and sch["additionalProperties"] is False and t["description"]
         assert set(sch["required"]) <= set(sch["properties"])
-    assert len(TOOLS) == 8
+        ann = t["annotations"]
+        assert ann["destructiveHint"] is False and isinstance(ann["readOnlyHint"], bool)
+    assert len(TOOLS) == 8 + len(EXTRA_TOOLS)
+    by_name = {t["name"]: t["annotations"] for t in tools}
+    assert by_name["get_render"]["readOnlyHint"] and by_name["list_upscalers"]["readOnlyHint"]
+    for costly in ("render_shot", "upscale_render", "rerender_changed", "retry_job"):
+        assert by_name[costly]["openWorldHint"] and not by_name[costly]["readOnlyHint"]
 
 
 def test_jsonrpc_errors() -> None:
@@ -220,4 +251,140 @@ def test_python_m_app_mcp_subprocess() -> None:
     assert proc.returncode == 0, proc.stderr
     replies = [json.loads(x) for x in proc.stdout.splitlines()]
     assert replies[0]["result"]["serverInfo"]["name"] == "director-engine"
-    assert len(replies[1]["result"]["tools"]) == 8
+    assert len(replies[1]["result"]["tools"]) == len(TOOLS)
+
+
+class FakeApi2(FakeApi):
+    """Routes for the tools added with the upscale stage."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.job_polls = 0
+
+    def __call__(self, request: httpx.Request) -> httpx.Response:
+        p, m = request.url.path, request.method
+        body: Any = json.loads(request.content) if request.content else {}
+        if m == "POST" and p == "/api/v1/scenes/scn_1/patch":
+            self.calls.append((m, p, body, {}))
+            return httpx.Response(200, json={"version": body["base_version"] + 1})
+        if m == "GET" and p == "/api/v1/scenes/scn_1/shots/shot_1/camera":
+            self.calls.append((m, p, dict(request.url.params), {}))
+            if request.url.params["format"] == "chan":
+                return httpx.Response(200, text="0 0 1.6 5 -5 0 0 35.0\n" * 3)
+            return httpx.Response(200, json={"version": "camjson-1"})
+        if m == "POST" and p == "/api/v1/renders/rnd_1/upscale":
+            self.calls.append((m, p, body, {}))
+            if body["target"] == "1080p":
+                return httpx.Response(
+                    200, json={"cached": True, "upscale": {"url": "/files/a/video_1080p.mp4"}}
+                )
+            return httpx.Response(202, json={"job_id": "job_u", "cached": False, "status": "queued"})
+        if m == "GET" and p == "/api/v1/jobs/job_u":
+            self.job_polls += 1
+            done = self.job_polls >= 3
+            return httpx.Response(200, json={"id": "job_u", "status": "succeeded" if done else "running"})
+        if m == "GET" and p == "/api/v1/jobs/job_slow":
+            return httpx.Response(200, json={"id": "job_slow", "status": "running"})
+        if m == "POST" and p == "/api/v1/locks/lck_2/rerender":
+            self.calls.append((m, p, body, {}))
+            return httpx.Response(200, json={"changed": ["shot_1"], "jobs": {"shot_1": "job_x"}})
+        return super().__call__(request)
+
+
+def test_new_tools_against_fake_api(monkeypatch: Any) -> None:
+    import app.mcp.server as srv
+
+    clock = [0.0]
+    monkeypatch.setattr(srv, "_sleep", lambda s: clock.__setitem__(0, clock[0] + s))
+    monkeypatch.setattr(srv, "_now", lambda: clock[0])
+    fake = FakeApi2()
+    s = McpServer(DirectorApi("http://testserver/api/v1", None, transport=httpx.MockTransport(fake)))
+
+    # patch_scene fetches the latest version when base_version is omitted
+    r = call(
+        s, "patch_scene", {"scene_id": "scn_1", "ops": [{"op": "update", "target": "object", "id": "a"}]}
+    )
+    assert r["structuredContent"]["version"] == 4
+    assert fake.calls[-1][2]["base_version"] == 3
+
+    # camera export: text formats come back whole, not truncated
+    r = call(s, "export_camera", {"scene_id": "scn_1", "shot_id": "shot_1", "format": "chan"})
+    assert r["structuredContent"]["content"].count("\n") == 3
+    assert call(s, "export_camera", {"scene_id": "scn_1", "shot_id": "shot_1"})["structuredContent"] == {
+        "version": "camjson-1"
+    }
+
+    # upscale: cached variant (URL made absolute) vs queued job + wait_job
+    r = call(s, "upscale_render", {"render_id": "rnd_1", "target": "1080p"})
+    assert r["structuredContent"]["upscale"]["url"] == "http://testserver/files/a/video_1080p.mp4"
+    r = call(s, "upscale_render", {"render_id": "rnd_1", "target": "2160p"})
+    assert fake.calls[-1][2] == {"target": "2160p", "model": "seedvr2_3b"}
+    w = call(s, "wait_job", {"job_id": r["structuredContent"]["job_id"]})["structuredContent"]
+    assert w["status"] == "succeeded" and w["timed_out"] is False and fake.job_polls == 3
+    w = call(s, "wait_job", {"job_id": "job_slow", "timeout_s": 5})["structuredContent"]
+    assert w["timed_out"] is True and w["status"] == "running" and 5.0 <= clock[0] - 2.0 <= 6.0
+
+    # render options map onto the REST body
+    call(
+        s,
+        "render_shot",
+        {
+            "lock_id": "lck_1",
+            "shot_id": "shot_1",
+            "backend": "fake_local",
+            "auto_retry": False,
+            "anchor_model": "flux2_klein",
+            "upscale_target": "2160p",
+            "upscale_model": "lanczos",
+        },
+    )
+    body = next(c[2] for c in reversed(fake.calls) if c[1].endswith("/renders"))
+    assert body["auto_retry"] == {"enabled": False, "max_retries": 2}
+    assert body["first_frame_anchor"] == {"enabled": True, "model": "flux2_klein"}
+    assert body["upscale"] == {"target": "2160p", "model": "lanczos", "only_if_passed": True}
+    call(s, "rerender_changed", {"lock_id": "lck_2", "base_lock_id": "lck_1", "tier": "draft"})
+    assert fake.calls[-1][2] == {"base_lock_id": "lck_1", "render": {"tier": "draft"}}
+
+    # bad arguments never reach the API
+    bad = rpc(s, "tools/call", {"name": "upscale_render", "arguments": {"render_id": "r", "target": "8k"}})
+    assert bad["error"]["code"] == INVALID_PARAMS
+
+
+def test_end_to_end_against_real_app(client: Any) -> None:
+    """The MCP tools drive the real FastAPI app in-process: scene -> lock -> render -> 4K -> provenance."""
+    api = DirectorApi("http://testserver/api/v1", None, transport=client._transport)
+    s = McpServer(api)
+
+    def ok(name: str, args: dict[str, Any]) -> dict[str, Any]:
+        r = call(s, name, args)
+        assert r["isError"] is False, r
+        out: dict[str, Any] = r["structuredContent"]
+        return out
+
+    assert ok("health", {})["status"] == "ok"
+    assert {u["id"] for u in ok("list_upscalers", {})["items"]} >= {"lanczos", "seedvr2_3b"}
+    g = ok("generate_scene", {"prompt": "a red car parked on a street next to a streetlamp"})
+    shot = g["scene"]["shots"][0]["id"]
+    ok(
+        "patch_scene",
+        {
+            "scene_id": g["scene_id"],
+            "ops": [{"op": "update", "target": "shot", "id": shot, "set": {"duration_s": 2.0}}],
+        },
+    )
+    lock = ok("lock_scene", {"scene_id": g["scene_id"]})["lock_id"]
+    job = ok("render_shot", {"lock_id": lock, "shot_id": shot, "backend": "fake_local", "seed": 3})["job_id"]
+    done = ok("wait_job", {"job_id": job, "timeout_s": 300})
+    assert done["status"] == "succeeded", done
+    rid = done["result"]["render_id"]
+    up = ok("upscale_render", {"render_id": rid, "target": "1080p", "model": "lanczos"})
+    up_job = ok("wait_job", {"job_id": up["job_id"], "timeout_s": 300})
+    assert up_job["status"] == "succeeded" and up_job["result"]["upscale"]["resolution"] == [1920, 1080]
+    render = ok("get_render", {"render_id": rid})
+    assert render["urls"]["upscaled"]["1080p_lanczos"].startswith("http://testserver/files/")
+    prov = ok("get_provenance", {"render_id": rid, "upscale": "1080p_lanczos"})
+    assert prov["verification"]["watermark"]["matches_render"]
+    chan = ok("export_camera", {"scene_id": g["scene_id"], "shot_id": shot, "format": "chan"})
+    assert len(chan["content"].splitlines()) >= 2
+    err = call(s, "get_render", {"render_id": "rnd_nope"})
+    assert err["isError"] and json.loads(err["content"][0]["text"])["http_status"] == 404

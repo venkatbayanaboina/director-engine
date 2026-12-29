@@ -5,7 +5,8 @@
  */
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { api, errorMessage } from "../api/client";
-import type { AnchorModel, BackendInfo, PassName, PassSetResult, Render, RenderRequest, Tier } from "../api/types";
+import type { AnchorModel, BackendInfo, PassName, PassSetResult, Render, RenderRequest, Tier, UpscalerInfo } from "../api/types";
+import { UPSCALE_TARGETS, type UpscaleTarget } from "../render/upscale";
 import { normalizeScene } from "../scene/normalize";
 import type { Shot } from "../scene/types";
 import { useActiveShot } from "../state/derived";
@@ -47,6 +48,9 @@ export function LockRenderDrawer() {
   const [anchorOn, setAnchorOn] = useState(false);
   const [anchorModel, setAnchorModel] = useState<AnchorModel>("qwen_image_controlnet");
   const [advanced, setAdvanced] = useState(false);
+  const [upscaleAfter, setUpscaleAfter] = useState<UpscaleTarget | "off">("off");
+  const [upscaleModel, setUpscaleModel] = useState("seedvr2_3b");
+  const [upscalers, setUpscalers] = useState<UpscalerInfo[]>([]);
   const [renders, setRenders] = useState<Render[]>([]);
   const [rendersError, setRendersError] = useState<string | null>(null);
   const activeLock = locks.find((l) => l.lock_id === activeLockId) ?? null;
@@ -69,6 +73,16 @@ export function LockRenderDrawer() {
       })
       .catch((e: unknown) => setBackendsError(errorMessage(e)));
   }, [open, online, backends]);
+
+  useEffect(() => {
+    if (!open || !online || upscalers.length) return;
+    api
+      .listUpscalers()
+      .then(setUpscalers)
+      .catch(() => {
+        /* upscaling is optional; the card falls back to a default list */
+      });
+  }, [open, online, upscalers.length]);
 
   const loadRenders = useCallback(() => {
     if (!activeLockId) return;
@@ -107,7 +121,7 @@ export function LockRenderDrawer() {
   }, [open, online, activeLockId]);
 
   // refresh the gallery whenever a render/score job finishes
-  const finishedKey = lockJobs.filter((j) => (j.type === "render" || j.type === "score") && j.status === "succeeded").length;
+  const finishedKey = lockJobs.filter((j) => (j.type === "render" || j.type === "score" || j.type === "upscale") && j.status === "succeeded").length;
   useEffect(() => {
     if (finishedKey > 0) loadRenders();
   }, [finishedKey, loadRenders]);
@@ -149,6 +163,7 @@ export function LockRenderDrawer() {
       auto_retry: { enabled: autoRetry, max_retries: 2 },
       side_by_side: sideBySide,
       ...(anchorOn ? { first_frame_anchor: { enabled: true, model: anchorModel } } : {}),
+      ...(upscaleAfter !== "off" ? { upscale: { target: upscaleAfter, model: upscaleModel, only_if_passed: true } } : {}),
     };
   };
 
@@ -166,6 +181,21 @@ export function LockRenderDrawer() {
       }
     }
   };
+
+  const upscale = async (renderId: string, target: UpscaleTarget, model: string) => {
+    try {
+      const res = await api.startUpscale(renderId, target, model);
+      if (res.cached || !res.job_id) {
+        loadRenders();
+        return;
+      }
+      trackJob(res.job_id, `Upscale · ${renderId} → ${target}`, { type: "upscale", lockId: activeLockId ?? undefined, shotId: shot?.id });
+    } catch (e) {
+      pushToast("error", `Could not start the upscale: ${errorMessage(e)}`);
+    }
+  };
+  const upscaleBusy = (renderId: string) =>
+    lockJobs.some((j) => j.type === "upscale" && (j.status === "queued" || j.status === "running") && j.label.includes(renderId));
 
   const score = async (renderId: string) => {
     try {
@@ -330,6 +360,27 @@ export function LockRenderDrawer() {
                       ))}
                     </select>
                     {anchorOn && !anchorSupported && <p className="error small">{backendInfo?.name ?? backend} cannot start from a reference image.</p>}
+                    <label className="check" title="ADR-018: after scoring, upscale takes that pass Camera Lock to a higher resolution (the score is measured at render resolution)">
+                      upscale after render
+                      <select value={upscaleAfter} onChange={(e) => setUpscaleAfter(e.target.value as UpscaleTarget | "off")} aria-label="Upscale after render">
+                        <option value="off">off</option>
+                        {UPSCALE_TARGETS.map((u) => (
+                          <option key={u.id} value={u.id}>
+                            {u.label}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <select value={upscaleModel} disabled={upscaleAfter === "off"} onChange={(e) => setUpscaleModel(e.target.value)} aria-label="Upscaler model">
+                      {(upscalers.length ? upscalers : [{ id: "seedvr2_3b", display_name: "SeedVR2 3B" }, { id: "lanczos", display_name: "Lanczos resize" }]).map((u) => (
+                        <option key={u.id} value={u.id}>
+                          {u.display_name}
+                        </option>
+                      ))}
+                    </select>
+                    {upscaleAfter !== "off" && upscalers.find((u) => u.id === upscaleModel)?.simulated && (
+                      <p className="muted small">Simulated locally (Lanczos) until Modal is configured.</p>
+                    )}
                   </div>
                 )}
                 <div className="row gap wrap">
@@ -362,7 +413,14 @@ export function LockRenderDrawer() {
                 {shotRenders.length === 0 && !rendersError && <p className="muted small">No renders for this lock and shot yet.</p>}
                 <div className="gallery">
                   {shotRenders.map((r) => (
-                    <RenderCard key={r.render_id} r={r} onScore={(id) => void score(id)} />
+                    <RenderCard
+                      key={r.render_id}
+                      r={r}
+                      onScore={(id) => void score(id)}
+                      upscalers={upscalers}
+                      onUpscale={(id, target, model) => void upscale(id, target, model)}
+                      upscaleBusy={upscaleBusy(r.render_id)}
+                    />
                   ))}
                 </div>
               </section>

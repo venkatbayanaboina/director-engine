@@ -751,6 +751,16 @@
             ],
             "title": "Tier",
             "type": "string"
+          },
+          "upscale": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UpscaleOptions"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "title": "RenderBody",
@@ -871,6 +881,61 @@
           "password"
         ],
         "title": "SignupBody",
+        "type": "object"
+      },
+      "UpscaleBody": {
+        "additionalProperties": false,
+        "description": "`POST /renders/{id}/upscale`: upscale an existing render (cached per target + model).",
+        "properties": {
+          "model": {
+            "default": "seedvr2_3b",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Model",
+            "type": "string"
+          },
+          "target": {
+            "default": "2160p",
+            "enum": [
+              "1080p",
+              "1440p",
+              "2160p"
+            ],
+            "title": "Target",
+            "type": "string"
+          }
+        },
+        "title": "UpscaleBody",
+        "type": "object"
+      },
+      "UpscaleOptions": {
+        "additionalProperties": false,
+        "description": "ADR-018: upscale the scored take to 1080p / 1440p / 4K as the last render stage.",
+        "properties": {
+          "model": {
+            "default": "seedvr2_3b",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Model",
+            "type": "string"
+          },
+          "only_if_passed": {
+            "default": true,
+            "title": "Only If Passed",
+            "type": "boolean"
+          },
+          "target": {
+            "default": "2160p",
+            "enum": [
+              "1080p",
+              "1440p",
+              "2160p"
+            ],
+            "title": "Target",
+            "type": "string"
+          }
+        },
+        "title": "UpscaleOptions",
         "type": "object"
       },
       "ValidateBody": {
@@ -4630,7 +4695,7 @@
     },
     "/api/v1/renders/{render_id}/provenance": {
       "get": {
-        "description": "Verify the render's C2PA manifest and invisible watermark (FR-PLT-06 verification tool).",
+        "description": "Verify the render's C2PA manifest and invisible watermark (FR-PLT-06 verification tool).\n`?upscale=<target>_<model>` verifies an upscaled variant instead (ADR-018).",
         "operationId": "render_provenance_api_v1_renders__render_id__provenance_get",
         "parameters": [
           {
@@ -4640,6 +4705,22 @@
             "schema": {
               "title": "Render Id",
               "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "upscale",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Upscale"
             }
           }
         ],
@@ -4762,6 +4843,88 @@
           }
         },
         "summary": "Rescore",
+        "tags": [
+          "locks",
+          "renders"
+        ]
+      }
+    },
+    "/api/v1/renders/{render_id}/upscale": {
+      "post": {
+        "description": "Upscale an existing render. 200 + the variant when it already exists, else 202 + a job.",
+        "operationId": "start_upscale_api_v1_renders__render_id__upscale_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "render_id",
+            "required": true,
+            "schema": {
+              "title": "Render Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Replays the first response for 24 h.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "maxLength": 255,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpscaleBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Missing or invalid credentials"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "rate_limited / quota_exceeded"
+          }
+        },
+        "summary": "Start Upscale",
         "tags": [
           "locks",
           "renders"
@@ -5813,6 +5976,51 @@
           }
         },
         "summary": "Get Sequence",
+        "tags": [
+          "locks",
+          "renders"
+        ]
+      }
+    },
+    "/api/v1/upscalers": {
+      "get": {
+        "description": "ADR-018: available upscalers and output targets (1080p / 1440p / 2160p).",
+        "operationId": "upscalers_api_v1_upscalers_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Upscalers Api V1 Upscalers Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Missing or invalid credentials"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "rate_limited / quota_exceeded"
+          }
+        },
+        "summary": "Upscalers",
         "tags": [
           "locks",
           "renders"

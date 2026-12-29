@@ -16,6 +16,7 @@ from app.api.models import (
     RenderBody,
     RerenderBody,
     SequenceBody,
+    UpscaleBody,
     job_json,
     lock_json,
     page,
@@ -32,13 +33,16 @@ from app.jobs.handlers import (
     sequence_json,
 )
 from app.jobs.runner import JobError
+from app.jobs.upscale_job import cached_upscale
 from app.media.archive import zip_pass_set
+from app.media.encode import video_info
 from app.store.repo import LockRec
 from app.video.anchor import check_anchor_model
 from app.video.backends.common import resolve_params
 from app.video.base import BackendCaps, RenderParams, VideoError, list_backends
 from app.video.executor import modal_token_configured
 from app.video.resample import validate_duration
+from app.video.upscale import check_upscale, list_upscalers, output_size
 
 router = APIRouter(tags=["locks", "renders"])
 
@@ -183,9 +187,46 @@ def start_render(ctx: Ctx, lock_id: str, shot_id: str, body: RenderBody) -> dict
     }
     if anchor is not None:
         payload["first_frame_anchor"] = anchor
+    if body.upscale is not None:
+        _check_upscale_request(ctx, body.upscale.target, body.upscale.model)
+        payload["upscale"] = body.upscale.model_dump()
     _check_identity_refs(ctx, lock, shot_id)
     job_id = ctx.runner.submit("render", payload, project_id=lock.project_id)
     return {"job_id": job_id, "seed": seed, "status": "queued"}
+
+
+def _check_upscale_request(ctx: AppContext, target: str, model: str) -> None:
+    info = check_upscale(target, model)  # unknown target / model -> 422
+    executor = ctx.settings.video_executor.strip().lower()
+    if info.remote and executor == "modal" and not modal_token_configured():
+        raise VideoError(
+            "gpu_unavailable",
+            f"{info.display_name} runs on Modal, but no Modal token is configured. Configure Modal "
+            "(see docs/phase-reports/P4.md) or choose the lanczos upscaler.",
+        )
+
+
+@router.get("/upscalers")
+def upscalers(ctx: Ctx) -> dict[str, Any]:
+    """ADR-018: available upscalers and output targets (1080p / 1440p / 2160p)."""
+    return page(list_upscalers(ctx.settings.video_executor.strip().lower()), None)
+
+
+@router.post("/renders/{render_id}/upscale", status_code=202)
+def start_upscale(ctx: Ctx, render_id: str, body: UpscaleBody) -> JSONResponse:
+    """Upscale an existing render. 200 + the variant when it already exists, else 202 + a job."""
+    render = ctx.store.get_render(render_id)  # 404
+    _check_upscale_request(ctx, body.target, body.model)
+    source = ctx.store.ws.abs(render.video_path)
+    width, height, _fps, _n = video_info(source)
+    output_size(width, height, body.target)  # 422 when the target is not larger than the render
+    hit = cached_upscale(render, body.target, body.model, ctx.services)
+    if hit is not None:
+        url = ctx.store.ws.url(ctx.store.ws.abs(hit["path"]))
+        return JSONResponse({"cached": True, "upscale": {**hit, "url": url}}, status_code=200)
+    payload = {"render_id": render_id, "target": body.target, "model": body.model}
+    job_id = ctx.runner.submit("upscale", payload, project_id=render.project_id)
+    return JSONResponse({"job_id": job_id, "cached": False, "status": "queued"}, status_code=202)
 
 
 def _check_anchor(body: RenderBody, caps: BackendCaps) -> dict[str, Any] | None:
