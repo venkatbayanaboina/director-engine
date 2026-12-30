@@ -5,9 +5,9 @@
 > 2026-12-30) ran the Q5/Q6 GPU check: look drafts at 480p cost ~$0.004 each warm, a 7 s shot as 2
 > chained clips cost $0.26 (10 steps). Worker `video_app-4` (kept frames + look reference at full strength, seg-2) is deployed
 > (2026-12-30) and ran three more checks. **`CameraWorker` (`camera_app-1`)**, the camera-only
-> model Wan2.2-Fun-A14B-Control-Camera on the VideoX-Fun code, is written but not built, deployed
-> or run: it needs `modal deploy` (new image), `download_camera_weights` (~64 GB) and the user's
-> budget approval (docs/research/camera-only-control.md); it ran once and is now parked. **Speed-up (2026-12-30):** the Wan 2.1 4-step LoRA (lightx2v, `download_wan21_lightning`) now loads; its two full weight deltas are applied by `_load_wan21_lightning`, because diffusers 0.35.2 cannot convert them. A 5 s moon shot at 480p in 4 steps took 99 GPU-s ($0.12, of which 66 s cold start); 20 steps at 720p took 976 GPU-s ($1.16). Every GPU run
+> model Wan2.2-Fun-A14B-Control-Camera on the VideoX-Fun code, was deployed (2026-12-30) with
+> its weights (71 GB, `download_camera_weights`); it ran once and is now parked
+> (docs/research/camera-only-control.md). **Speed-up (2026-12-30):** the Wan 2.1 4-step LoRA (lightx2v, `download_wan21_lightning`) now loads; its two full weight deltas are applied by `_load_wan21_lightning`, because diffusers 0.35.2 cannot convert them. A 5 s moon shot at 480p in 4 steps took 99 GPU-s ($0.12, of which 66 s cold start); 20 steps at 720p took 976 GPU-s ($1.16). Every GPU run
 > needs an approved budget (OI-04). Without Modal the app uses `DE_VIDEO_EXECUTOR=fake` (CPU fake
 > renderer, $0). These files are excluded from mypy; `tests/test_worker_keep.py` imports
 > `video_app.py` for its pure helpers (no GPU, no torch).
