@@ -13,12 +13,13 @@ A research prototype that asks: *can a video diffusion model be directed like a 
 1. [The problem](#1-the-problem)
 2. [Hypothesis and approach](#2-hypothesis-and-approach)
 3. [The app](#3-the-app)
-4. [Research log: what we tried and what happened](#4-research-log-what-we-tried-and-what-happened)
-5. [What we learned](#5-what-we-learned)
-6. [Where it stands](#6-where-it-stands)
-7. [Run it](#7-run-it)
-8. [Repository layout](#8-repository-layout)
-9. [Models and licences](#9-models-and-licences)
+4. [Control it from a coding agent (MCP)](#4-control-it-from-a-coding-agent-mcp)
+5. [Research log: what we tried and what happened](#5-research-log-what-we-tried-and-what-happened)
+6. [What we learned](#6-what-we-learned)
+7. [Where it stands](#7-where-it-stands)
+8. [Run it](#8-run-it)
+9. [Repository layout](#9-repository-layout)
+10. [Models and licences](#10-models-and-licences)
 
 ---
 
@@ -80,9 +81,81 @@ flowchart TB
 | ![Lock and render](docs/assets/readme/ui-lock-render.jpg) | ![Render settings](docs/assets/readme/ui-render-settings.jpg) |
 | Lock a version, make the control passes per shot, then **pick a look** from 4 one-frame drafts before paying for video. | Choose a backend and tier, render, score the take, and upscale it to 4K from the render card. |
 
-A coding agent can drive the same flow through the MCP server (`backend/app/mcp`, 30 tools: generate, edit, lock, render, score, upscale and more).
+A coding agent can drive the same flow through the MCP server: see [the next section](#4-control-it-from-a-coding-agent-mcp).
 
-## 4. Research log: what we tried and what happened
+## 4. Control it from a coding agent (MCP)
+
+Director Engine includes an **MCP server**, so a coding agent (Claude Code, Cursor, Codex or any other MCP client) can direct a film the same way you do in the app. You can say "make a 3-shot night chase, lock it, render shot 2 as a draft and upscale it to 4K", and the agent does it step by step.
+
+The agent doesn't click the web page. Every tool calls the same REST API the website uses, so the agent works on the same projects, versions, locks and renders you see in the editor, and every change it makes is a normal, revertible version.
+
+```mermaid
+flowchart LR
+    A["Coding agent<br/>(Claude Code, Cursor, …)"] -- "MCP over stdio<br/>30 tools" --> B["MCP server<br/>backend/app/mcp"]
+    B -- "REST + API key<br/>localhost:8000/api/v1" --> C["Director Engine API"]
+    D["Web app<br/>localhost:5173"] -- "same REST API" --> C
+    C --> E["Scenes · versions · locks<br/>(SQLite + workspace/)"]
+    C --> F["Jobs: Blender passes,<br/>video on Modal, scoring, upscale"]
+```
+
+**Setup.** `.mcp.json` in the repo root already registers the server, so an agent opened in this folder finds it on its own:
+
+```json
+{
+  "mcpServers": {
+    "director-engine": {
+      "command": ".venv/bin/python",
+      "args": ["-m", "app.mcp"],
+      "env": {
+        "PYTHONPATH": "backend",
+        "DE_API_URL": "${DE_API_URL:-http://localhost:8000/api/v1}",
+        "DE_API_KEY": "${DE_API_KEY:-}"
+      }
+    }
+  }
+}
+```
+
+1. Start the app with `make dev`, so the API is up on port 8000.
+2. Open this folder in your coding agent and allow the `director-engine` server when it asks.
+3. Ask it something like "list the backends, then make a scene of a rainy neon street and render shot 1 with the free backend".
+
+To point an agent at a deployed server instead, set `DE_API_URL` and `DE_API_KEY` in its environment. The key is sent as `Authorization: Bearer`.
+
+**The 30 tools**
+
+| Group | Tools |
+|---|---|
+| Projects and scenes | `list_projects` · `get_project` · `generate_scene` · `get_scene` · `validate_scene` · `health` |
+| Editing (each edit is a new version) | `chat_edit` · `patch_scene` · `apply_camera_preset` · `list_versions` · `revert_scene` |
+| Lock and control passes | `lock_scene` · `render_passes` · `export_camera` |
+| Video | `list_backends` · `render_shot` · `rerender_changed` · `list_renders` · `get_render` · `score_render` |
+| Sequences and delivery | `stitch_sequence` · `get_sequence` · `list_upscalers` · `upscale_render` · `get_provenance` |
+| Jobs | `get_job` · `list_jobs` · `wait_job` · `cancel_job` · `retry_job` |
+
+**A typical run**
+
+```mermaid
+sequenceDiagram
+    participant Agent as Coding agent
+    participant DE as Director Engine
+    Agent->>DE: generate_scene("a rainy neon street, 3 shots")
+    DE-->>Agent: project + scene v1
+    Agent->>DE: chat_edit("make the car red, slower dolly")
+    DE-->>Agent: scene v2
+    Agent->>DE: lock_scene(v2) then render_passes
+    Agent->>DE: render_shot(shot 1, backend, tier draft)
+    DE-->>Agent: job id
+    Agent->>DE: wait_job(job)
+    DE-->>Agent: render
+    Agent->>DE: score_render(render)
+    DE-->>Agent: Camera Lock Score (below 70 = reject)
+    Agent->>DE: upscale_render(render, 2160p)
+```
+
+**Cost safety.** `list_backends` and `list_upscalers` mark each entry `simulated: true` (free, runs on your machine) or not (a real GPU on Modal, which costs money). Tell your agent to check this and ask you before any GPU render. Edits never overwrite: `revert_scene` goes back to any earlier version, and locks never change.
+
+## 5. Research log: what we tried and what happened
 
 Every GPU run below was measured on a Modal H100. Costs come from billed GPU-seconds. All the GPU work in this log cost about **$10.4**.
 
@@ -201,7 +274,7 @@ The picture was the best we had: sharp to the last frame (Laplacian variance 219
 
 **Decision:** 4 steps for drafts and iteration, 20 steps with guidance for the final shot.
 
-## 5. What we learned
+## 6. What we learned
 
 **About the method**
 1. **Depth control works, if it's gentle.** 0.5 keeps the camera and layout. 1.0 kills the look; 0 loses the camera.
@@ -220,7 +293,7 @@ The picture was the best we had: sharp to the last frame (Laplacian variance 219
 4. **Read the library source before paying for a run.** That caught a missing `torchvision` in the camera worker's image, a LoRA pointed at a repo with no weights in it, and a diffusers converter bug, all before or within a minute of GPU time.
 5. **Timeouts must not count queue time.** A 9-minute wait for an H100 made our wall-clock limit cancel a healthy render. GPU time is now capped by Modal itself, with a separate allowance for queueing.
 
-## 6. Where it stands
+## 7. Where it stands
 
 | Part | State |
 |---|---|
@@ -241,7 +314,7 @@ The picture was the best we had: sharp to the last frame (Laplacian variance 219
 - Rewrite draft prompts to describe only frame 0.
 - Warn when an object starts under or behind the camera.
 
-## 7. Run it
+## 8. Run it
 
 **Requirements**
 - macOS or Linux, Python 3.12 + [uv](https://docs.astral.sh/uv/), Node.js 22 LTS
@@ -278,7 +351,7 @@ cd backend && ../.venv/bin/python scripts/run_benchmark.py
 ```
 The benchmark runs the 8 test prompts on the free local renderer by default; `--gpu` prints the cost and needs `--yes`.
 
-## 8. Repository layout
+## 9. Repository layout
 
 | Path | What |
 |---|---|
@@ -294,7 +367,7 @@ The benchmark runs the 8 test prompts on the free local renderer by default; `--
 | `assets_library/` | 117 original procedural CC0 low-poly assets |
 | `docs/` | Vision, requirements, architecture, scene spec, API, phase plan, metrics, licensing, risks; [`docs/research/`](docs/research/) for experiment notes |
 
-## 9. Models and licences
+## 10. Models and licences
 
 | Model | Used for | Licence | Status |
 |---|---|---|---|
