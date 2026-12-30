@@ -10,7 +10,7 @@ from fastapi.testclient import TestClient
 from app.llm.providers.mock_shots import plan_shots
 from app.scene.patch_engine import PatchError, apply_patch
 from app.schemas.patch import RemoveOp, UpdateOp
-from app.schemas.scene import SceneGraph
+from app.schemas.scene import MAX_SHOTS, SceneGraph
 from tests.test_api_renders import wait_job
 from tests.test_api_scenes import API, generate, make_project
 
@@ -36,8 +36,8 @@ def test_plan_shots_parsing() -> None:
     assert plans[0].focal == 24.0 and plans[1].focal == 70.0 and plans[1].focus_key == "person"
     plans, total = plan_shots("a 30 second sequence of 6 shots of a car in the desert")
     assert len(plans) == 6 and total == 30.0
-    plans, _ = plan_shots("20 shots of a car")
-    assert len(plans) == 12  # capped at MAX_SHOTS
+    plans, _ = plan_shots("60 shots of a car")
+    assert len(plans) == MAX_SHOTS == 48  # capped at MAX_SHOTS
 
 
 def test_three_shot_prompt(client: TestClient) -> None:

@@ -79,7 +79,8 @@ def parse_ops(raw: list[dict[str, Any]]) -> list[PatchOp]:
             400,
             "invalid_patch",
             "The patch contains malformed operations. Each op needs a valid `op` "
-            "(add, update, remove, set_environment, apply_preset) and its fields; fix them and retry.",
+            "(add, update, remove, set_environment, set_style, apply_preset) and its fields; "
+            "fix them and retry.",
             details,
         ) from exc
 

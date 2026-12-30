@@ -37,16 +37,17 @@ The scene graph is the **single source of truth** for a scene (constraint C-01).
 
 ```jsonc
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",           // 1.0 scenes still load (migrated on read)
   "scene_id": "scn_01HZX…",          // server-assigned
   "title": "Rainy neon alley",
   "prompt": "a rainy neon alley with a car and two streetlamps",
-  "style": { "look": "cinematic photoreal", "mood": "moody, wet reflections", "notes": "" },
+  "style": { "look": "cinematic photoreal", "mood": "moody, wet reflections", "notes": "",
+             "palette": "teal and magenta neon" },   // 1.1: palette conditions the video prompt
   "environment": { … },               // §4.1
   "render": { "fps": 24, "resolution": [1280, 720] },
-  "objects": [ … ],                   // §4.2, 1–200 items
-  "lights":  [ … ],                   // §4.3, 0–16 items
-  "shots":   [ … ]                    // §4.4, 1–12 items (P1: exactly 1)
+  "objects": [ … ],                   // §4.2, 1–500 items (a scatter group counts once)
+  "lights":  [ … ],                   // §4.3, 0–64 items
+  "shots":   [ … ]                    // §4.4, 1–48 items
 }
 ```
 
@@ -60,7 +61,7 @@ The scene graph is the **single source of truth** for a scene (constraint C-01).
 | `sky` | `{ "kind": "color" \| "gradient", "top": hex, "bottom": hex }` | gradient | Browser preview only |
 | `time_of_day` | `"dawn" \| "day" \| "golden_hour" \| "dusk" \| "night"` | `"day"` | Sets default lights + video prompt |
 | `weather` | `"clear" \| "overcast" \| "rain" \| "snow" \| "fog"` | `"clear"` | **Not geometry.** Passed to the video prompt; fog may tint the preview |
-| `bounds` | `[x, y, z]` half-extents | `[100, 100, 100]` | Validator clamp box (FR-VAL-04) |
+| `bounds` | `[x, y, z]` half-extents, each ≤ 10 000 | `[100, 100, 100]` | Validator clamp box (FR-VAL-04); backdrops are exempt |
 
 ### 4.2 Object
 | Field | Type | Req | Notes |
@@ -72,10 +73,14 @@ The scene graph is the **single source of truth** for a scene (constraint C-01).
 | `shape_params` | object | — | Per shape, e.g. `room_shell: { "wall_thickness": 0.2, "openings": [...] }`, `stairs: { "steps": 12 }` |
 | `position` | `[x, y, z]` | ✔ | Bounding-box center |
 | `rotation_deg` | `[x, y, z]` | — | Default `[0, 0, 0]` |
-| `dimensions` | `[w, h, d]` | ✔ | Meters; each 0.01–200 |
+| `dimensions` | `[w, h, d]` | ✔ | Meters; each 0.01–1e10. Scene-layer objects larger than 2 km are moved to the backdrop layer by the validator. For a scatter group: one copy's size |
 | `scale` | `[x, y, z]` | — | Default `[1, 1, 1]` |
 | `color` | hex | — | Blockout color; default by category |
 | `material_hint` | string | — | e.g. "wet asphalt", "chrome". Feeds the video prompt |
+| `emissive` | bool | — | 1.1. Default `false`. Glowing surface (windows, engines, screens, a star): emission in the clay pass, "glowing" in prompts |
+| `emission_strength` | float 0–100 | — | 1.1. Default `1` |
+| `layer` | `"scene" \| "backdrop"` | — | 1.1. Default `scene`. Backdrops (planets, moons, a sun disc, skylines) keep their true size and distance; per shot the pass worker moves each one in along its line of sight from the keyframe centroid and scales it by the same factor (same size in frame), to 1.2–1.8 × the scene far distance (`app/scene/backdrop.py`). No validator rule moves them; nothing rests on one |
+| `scatter` | object | — | 1.1. Many copies of the object as one entry: `{count ≤ 5000, region: box \| ring \| shell, region_size [x, y, z], inner_ratio, seed, scale_jitter, rotation_jitter_deg}`. Instances are placed deterministically (mulberry32, `app/scene/scatter.py` = `frontend/src/scene/scatter.ts`) in the object's local frame; a grounded group keeps every copy on the ground. The group's AABB is the whole region; it never blocks (no V4/V6/V7). ≤ 20 000 instances per scene |
 | `support` | `"grounded" \| "on_object" \| "hanging" \| "flying"` | — | Default `grounded`. `on_object` requires `supported_by` |
 | `supported_by` | object id | — | The object it rests on (e.g. lamp on table) |
 | `parent_id` | object id | — | Optional hierarchy; transform is relative to the parent |
@@ -105,12 +110,24 @@ The scene graph is the **single source of truth** for a scene (constraint C-01).
 | `id` | string | ✔ | |
 | `name` | string | — | |
 | `order` | int | ✔ | Timeline order |
-| `duration_s` | float | ✔ | 2–10 (FR-CAM-06) |
+| `duration_s` | float | ✔ | 2–60 (FR-CAM-06). Longer than a backend's clip → chained segments (§6) |
 | `preset` | `"static" \| "orbit" \| "dolly_in" \| "dolly_out" \| "pan" \| "tilt" \| "truck" \| "crane" \| "flythrough" \| "custom"` | ✔ | `custom` = keyframes edited by hand |
 | `preset_params` | object | — | e.g. orbit `{ "radius": 8, "degrees": 90, "height": 1.6 }` |
 | `focus_target` | object id | ✔ | |
 | `keyframes` | CameraKeyframe[] | ✔ | ≥ 2 (static: 2 identical), sorted by `t` |
 | `shot_prompt` | string | — | Extra text for the video model, e.g. "rain streaks, neon reflections" |
+| `object_motion` | ObjectTrack[] | — | Schema 1.1. Objects that move **during this shot**; ≤ 64 tracks, one per object. Default `[]` |
+
+**ObjectTrack** (`object_id`: an existing object; `keyframes`: 1–64 ObjectKeyframe, sorted by `t`, every `t` ≤ `duration_s`)
+| Field | Type | Notes |
+|---|---|---|
+| `t` | float | Shot seconds. Before the first key / after the last the object holds that key |
+| `position` | `[x, y, z]` | Same space as the object's own `position` (its parent's space) |
+| `rotation_deg` | `[x, y, z]` \| null | null = the object's own rotation. Lerped as plain numbers: 0 → 360 is one full turn |
+| `scale` | `[x, y, z]` \| null | null = the object's own scale |
+| `interp` | `"linear" \| "ease_in_out"` | Toward the next key, as for the camera. Default `ease_in_out` |
+
+Motion (`mot-1`, `backend/app/scene/motion.py` = `frontend/src/scene/motion.ts`, golden-tested): the object's `position`/`rotation_deg`/`scale` stay its rest pose, used by every other shot. Children (`parent_id`) move with their parent; lights `attached_to` a moving object keep their offset to it. Like the camera, motion is pre-sampled per frame: Blender keys each moving object (and attached light) on every rendered frame with CONSTANT interpolation (`bpy-4`), a shot with motion always renders the seg pass, and camera.json lists `moving_objects` so Camera Lock scoring masks them out (seg mask dilated by 1 % of the frame height; depth, edge and pose terms all use it). Camera presets frame the whole path of a moving `focus_target`. A duration edit rescales the key times; removing an object removes its tracks.
 
 **CameraKeyframe**
 | Field | Type | Notes |
@@ -190,6 +207,10 @@ Shots are authored at `render.fps` and `duration_s`. Before video generation, th
 
 Backends declare these in `capabilities()`. The scorer compares against the passes resampled to the same grid.
 
+**Long shots (`seg-2`, `backend/app/video/segments.py`).** A shot whose native frame count is above the backend's `max_frames` (Wan: 81 = 5 s) is rendered as segments when the backend declares `supports_continuation` (Wan VACE and the fake backend; LTX and Cosmos refuse such shots). Segments have valid lengths (4n+1), are split evenly, and consecutive segments **overlap by 9 frames** (e.g. 7 s on Wan = 113 frames = 0–60 + 52–112; 60 s = 14 × 77). Each segment uses the same prompt and seed and its own slice of the depth control; the depth code range is computed over the whole shot, so it is the same in every segment. Segment i > 0 gets the first 5 overlap frames of segment i − 1 as **kept frames** (VACE `video[:5]` = those frames, `mask[:5]` = black; 2 latent frames of motion, not one still), and the other 4 overlap frames are generated again and cross-faded linearly into the previous segment's. The worker (`video_app-4`) holds kept frames and the reference image at full control strength on every step, whatever the control profile (per-token `control_hidden_states_scale`). Every segment also gets a VACE reference image: the picked look / first-frame anchor, or without one the shot's first rendered frame, so colour and lighting hold across segments. The anchor or look is segment 0's kept frame 0. The stitched clip has exactly the shot's native frame count; `render.json` lists the segments with their GPU seconds and kept frames. GPU cost grows with the number of segments (about 1 segment per 4.5 s).
+
+_seg-1 (a single shared frame, 2026-12-30 GPU check) jumped visibly at the join and drifted away from the look: the one kept frame carried no motion and was weakened by the `balanced` profile's 0.5 → 0.2 strength._
+
 ## 7. Category vocabulary (initial)
 
 `structure.{wall,floor,ceiling,room,building,stairs,column,door,window,fence}` · `vehicle.{car,truck,bus,bike,motorbike,boat,aircraft}` · `furniture.{table,chair,sofa,bed,shelf,desk,cabinet}` · `prop.{streetlamp,sign,bottle,box,plant,tree,rock,barrel,screen}` · `character.{person,animal,creature}` · `nature.{tree,bush,rock,water,terrain}` · `light_fixture.{lamp,neon,lantern}` · `misc.other`
@@ -244,12 +265,18 @@ A patch is an ordered list of operations addressed by **ID** (not array index), 
 |---|---|---|
 | V1 Schema | Types, ranges, enums, required fields, unique IDs, references resolve | None (reject) |
 | V2 Ground | `support = grounded` → bottom = floor_y ± 1 mm | Move Y |
-| V3 Support | `on_object` → bottom = top of `supported_by` ± 1 mm, footprint overlap > 0 | Move Y (and XZ to center if no overlap) |
+| V3 Support | `on_object` → bottom = top of `supported_by` ± 1 mm, footprint overlap > 0 | Move Y (and XZ to center if no overlap). Before the fixpoint (val-2): a `grounded` object placed > 0.25 m up whose centre is over another object and whose bottom is near that object's top (sunk ≤ 50 % / above ≤ max(0.3 m, 50 %) of its height) becomes `on_object` it, instead of dropping to the floor |
 | V4 Overlap | Solid AABB penetration > 1 cm | Push apart along the min-penetration horizontal axis (locked/larger object stays) |
 | V5 Bounds | Inside `environment.bounds` | Clamp + warning |
 | V6 Camera LOS | Ray camera → focus-target center unoccluded at each keyframe | Raise/offset camera (bounded search) or warning |
 | V7 Camera sanity | Camera not inside a solid AABB; look_at ≠ position | Push camera out / reject |
 | V8 Plausibility | Dimensions within category ranges (e.g. car length 3–6 m) | Warning only |
-| V9 Limits | ≤ 200 objects, ≤ 16 lights, ≤ 12 shots, durations 2–10 s | Reject |
+| V9 Limits | ≤ 500 objects, ≤ 64 lights, ≤ 48 shots, ≤ 20 000 scatter instances, durations 2–60 s | Reject |
+| Layers (val-3) | Scene-layer object > 2 km → backdrop layer; child of a backdrop → backdrop; resting on a backdrop → `flying` (+ warning). Backdrops skip V2–V8 | Fix |
+| M1 Motion keys (val-4) | Keys of a grounded root object keep its rest height; keys of a scene-layer root object stay inside `environment.bounds` | Fix |
+| M2 Motion collisions | A moving solid object penetrates another solid at a sampled time (every 0.25 s) | Warning only |
+| M3 Camera in a mover | The camera is inside a moving object at a sampled frame | Warning only |
+
+Within a shot, objects that move are not camera blockers or occluders at their rest pose (V6/V7), and V6 is skipped when the focus target itself moves.
 
 The validator is deterministic (FR-VAL-07): fixed iteration order (by ID), fixed tolerances, and no randomness.

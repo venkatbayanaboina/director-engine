@@ -168,8 +168,12 @@ def test_websocket_events(client: TestClient) -> None:
 def test_websocket_unknown_project(client: TestClient) -> None:
     from starlette.websockets import WebSocketDisconnect
 
-    with pytest.raises(WebSocketDisconnect), client.websocket_connect("/ws/projects/prj_missing") as ws:
+    with (
+        pytest.raises(WebSocketDisconnect) as err,
+        client.websocket_connect("/ws/projects/prj_missing") as ws,
+    ):
         ws.receive_json()
+    assert err.value.code == 4404  # a real close code, so the browser client stops reconnecting
 
 
 def test_health_and_cors(client: TestClient) -> None:

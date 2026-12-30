@@ -1,6 +1,6 @@
 /** Dismissible notifications: validation summaries (UI-03), errors with next steps (NFR-USE-02). */
 import { useState } from "react";
-import { type Toast, dismissToast, useStore } from "../state/store";
+import { type Toast, dismissToast, pinToast, useStore } from "../state/store";
 
 function ToastItem({ t }: { t: Toast }) {
   const [open, setOpen] = useState(false);
@@ -9,7 +9,13 @@ function ToastItem({ t }: { t: Toast }) {
       <div className="row gap">
         <span className="grow">{t.text}</span>
         {t.detail && t.detail.length > 0 && (
-          <button className="link" onClick={() => setOpen((o) => !o)}>
+          <button
+            className="link"
+            onClick={() => {
+              pinToast(t.id);
+              setOpen((o) => !o);
+            }}
+          >
             {open ? "Hide" : "Details"}
           </button>
         )}

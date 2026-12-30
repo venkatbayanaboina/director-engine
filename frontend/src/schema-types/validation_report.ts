@@ -8,6 +8,7 @@ export type Id = string | null;
 export type Message = string;
 export type Path = string | null;
 export type Rule = string;
+export type Advice = Issue[];
 export type Errors = Issue[];
 export type Field = string;
 export type Id1 = string;
@@ -17,6 +18,7 @@ export type Fixes = Fix[];
 export type Warnings = Issue[];
 
 export interface ValidationReport {
+  advice?: Advice;
   errors?: Errors;
   fixes?: Fixes;
   warnings?: Warnings;

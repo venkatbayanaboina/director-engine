@@ -12,7 +12,7 @@ demotes the previous to candidate). Promotion to candidate/production needs an e
 the base model must pass the license gate (training/models.py) at registration time.
 `register` copies the dataset's system profile and prompt hashes (training/profiles.py) into the entry:
 the adapter must be served with exactly that system prompt (compact profile -> the app must send the
-compact prompt, not the production planner-v2/editor-v2 text).
+compact prompt, not the production planner-v3/editor-v3 text).
 """
 
 from __future__ import annotations

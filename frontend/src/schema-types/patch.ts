@@ -10,8 +10,8 @@ export type BaseVersion = number | null;
  * @maxItems 200
  */
 export type Ops = [
-  AddOp | UpdateOp | RemoveOp | SetEnvironmentOp | ApplyPresetOp,
-  ...(AddOp | UpdateOp | RemoveOp | SetEnvironmentOp | ApplyPresetOp)[]
+  AddOp | UpdateOp | RemoveOp | SetEnvironmentOp | SetStyleOp | ApplyPresetOp,
+  ...(AddOp | UpdateOp | RemoveOp | SetEnvironmentOp | SetStyleOp | ApplyPresetOp)[]
 ];
 export type Op = "add";
 export type Target = "object" | "light" | "shot";
@@ -22,7 +22,8 @@ export type Id1 = string;
 export type Op2 = "remove";
 export type Target2 = "object" | "light" | "shot";
 export type Op3 = "set_environment";
-export type Op4 = "apply_preset";
+export type Op4 = "set_style";
+export type Op5 = "apply_preset";
 export type Preset =
   | "static"
   | "orbit"
@@ -89,11 +90,24 @@ export interface Set1 {
   [k: string]: unknown;
 }
 /**
+ * Shallow merge into `style` (look, mood, notes, palette) — schema 1.1.
+ *
+ * This interface was referenced by `ScenePatch`'s JSON-Schema
+ * via the `definition` "SetStyleOp".
+ */
+export interface SetStyleOp {
+  op?: Op4;
+  set: Set2;
+}
+export interface Set2 {
+  [k: string]: unknown;
+}
+/**
  * This interface was referenced by `ScenePatch`'s JSON-Schema
  * via the `definition` "ApplyPresetOp".
  */
 export interface ApplyPresetOp {
-  op?: Op4;
+  op?: Op5;
   preset: Preset;
   preset_params?: PresetParams;
   shot_id: ShotId;

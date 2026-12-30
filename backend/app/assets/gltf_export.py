@@ -27,6 +27,7 @@ from typing import Any
 from app.assets.primitives import Tri, Vertex, primitive_mesh
 from app.scene import mathutil as mu
 from app.scene.hashing import scene_hash
+from app.scene.scatter import instance_matrices
 from app.schemas.categories import default_color
 from app.schemas.scene import PrimitiveAsset, SceneGraph, SceneObject
 
@@ -156,6 +157,12 @@ def _object_mesh(obj: SceneObject) -> tuple[list[Vertex], list[Tri], dict[str, A
     else:
         verts, tris = primitive_mesh("box", obj.dimensions, None)
         extras["asset_ref"] = {"kind": obj.asset.kind, "asset_id": obj.asset.asset_id}
+    if obj.scatter is not None:  # one merged mesh for the group, like the pass worker
+        extras["scatter"] = obj.scatter.model_dump(mode="json")
+        n = len(verts)
+        mats = instance_matrices(obj)
+        verts = [mu.transform_point(m, v) for m in mats for v in verts]
+        tris = [(t[0] + k * n, t[1] + k * n, t[2] + k * n) for k in range(len(mats)) for t in tris]
     return verts, tris, extras
 
 
@@ -182,6 +189,7 @@ def export_scene_glb(scene: SceneGraph, shot_id: str | None, attributions: list[
                 "support": obj.support,
                 "material_hint": obj.material_hint,
                 "visible": obj.visible,
+                "layer": obj.layer,
             },
         }
         if obj.visible:  # hidden objects keep their node (hierarchy) but get no mesh

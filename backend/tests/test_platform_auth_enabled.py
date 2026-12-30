@@ -136,14 +136,16 @@ def test_user_a_cannot_read_user_b_resources(auth_client: TestClient) -> None:
     assert [p["id"] for p in c.get(f"{API}/projects", headers=ha).json()["items"]] == [pid]
     assert c.get(f"{API}/projects", headers=hb).json()["items"] == []
     # websocket needs a token with access
-    with pytest.raises(WebSocketDisconnect), c.websocket_connect(f"/ws/projects/{pid}") as ws:
+    with pytest.raises(WebSocketDisconnect) as no_token, c.websocket_connect(f"/ws/projects/{pid}") as ws:
         ws.receive_json()
+    assert no_token.value.code == 4401
     tok_b = hb["Authorization"].split()[1]
     with (
-        pytest.raises(WebSocketDisconnect),
+        pytest.raises(WebSocketDisconnect) as no_access,
         c.websocket_connect(f"/ws/projects/{pid}?access_token={tok_b}") as ws,
     ):
         ws.receive_json()
+    assert no_access.value.code == 4404
     tok_a = ha["Authorization"].split()[1]
     with c.websocket_connect(f"/ws/projects/{pid}?access_token={tok_a}") as ws:
         ws.send_text("ping")

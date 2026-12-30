@@ -4,10 +4,17 @@ Pipeline of `validate_scene`:
   V1  migrate (`migrate_scene`) + pydantic validation; errors carry JSON-path-like paths
       ("shots[0].duration_s") and no scene is returned. Count/duration limits (V9) come out of the
       same validation and are tagged "V9".
-  normalize: unknown category -> "misc.other" (+ warning, tag "orig_category:<x>"); missing color ->
-      category default.
+  normalize: unknown category -> the closest known one (`closest_category`: aliases such as
+      "animal.bird" -> character.animal), else "misc.other" (+ warning); tag "orig_category:<x>";
+      missing color -> category default.
   locked: with `previous`, objects locked in both versions get position/rotation/dimensions/scale
       restored from `previous`. Locked objects are never moved by any rule.
+  V3 support inference (`_infer_support`): a "grounded", unlocked root object placed clearly above
+      its ground (> ELEVATED_MIN) whose footprint centre lies over another object, with its bottom
+      near that object's top (sunk ≤ SINK_FRACTION or hovering ≤ HOVER_FRACTION of its height), becomes
+      `on_object` that object (the highest top beneath it whose base is lower), instead of being
+      dropped to the floor and pushed out sideways (e.g. a lighthouse placed on a cliff without
+      `supported_by`). Supporters always start lower than what they carry, so no cycles arise.
   object fixpoint (≤ MAX_FIXPOINT rounds): V5 bounds clamp (+ warning) -> V2 ground snap / V3 support
       (topological, supporters first) -> V4 overlap push -> V2/V3 again; stop when nothing moves.
       V4 picks, per penetrating pair, the one horizontal move (either object, ±X/±Z) that creates no new
@@ -17,7 +24,20 @@ Pipeline of `validate_scene`:
       V7 keyframes inside solids pushed out (nearest non-bottom face + 0.3 m) -> V6 line of sight
       (raise 0.5 m steps to +6 m, then lateral ±1..±4 m) -> V7 sampled frames (every 6th) inside
       solids get an inserted keyframe pushed out.
+  motion (schema 1.1, `Shot.object_motion`, after the object fixpoint so rest poses are final):
+      M1 fixes: keys of a grounded root object keep its rest height (it drives on its ground); keys of
+      a scene-layer root object are clamped into the bounds. M2 warnings: a moving solid object runs
+      into another solid at a sampled time (every MOTION_STEP_S). M3 warning: the camera is inside a
+      moving object. Within a shot, objects that move are not camera blockers or occluders at their
+      rest pose (V6/V7), and V6 is skipped when the focus target itself moves.
   V8 plausibility warnings; residual problems become warnings.
+
+Layers and groups (schema 1.1): `layer: "backdrop"` objects (planets, skylines) take part in no rule
+except normalize/locked: they are never clamped, snapped, pushed or used as camera blockers. A
+scene-layer object larger than SCENE_MAX_DIM_M is moved to the backdrop layer (fix); a scene-layer
+object resting on a backdrop becomes `flying`, one parented to a backdrop joins the backdrop layer.
+A scatter group is one entry whose AABB is its whole region (`app.scene.scatter.local_extent`): it is snapped
+and clamped as a whole but never blocks (no V4/V6/V7), since its instances leave gaps.
   Output floats are rounded to 4 decimals. Iteration is always by id: same input -> same bytes.
 
 Ground height (V2 and check_spatial, see `ground_height_at`): a grounded, non-container root object
@@ -43,14 +63,16 @@ from pydantic import ValidationError
 from app.assets.primitives import room_floor_thickness, room_wall_thickness
 from app.scene import camera as cam
 from app.scene import mathutil as mu
+from app.scene import motion as mot
 from app.scene.patch_engine import error_path
-from app.schemas.categories import default_color, dimension_range, is_known
+from app.schemas.categories import closest_category, default_color, dimension_range, is_known
 from app.schemas.migrate import MigrationError, migrate_scene
 from app.schemas.report import Fix, Issue, ValidationReport
 from app.schemas.scene import (
     MAX_LIGHTS,
     MAX_OBJECTS,
     MAX_SHOTS,
+    SCENE_MAX_DIM_M,
     CameraKeyframe,
     PrimitiveAsset,
     SceneGraph,
@@ -59,9 +81,19 @@ from app.schemas.scene import (
 )
 from app.validate import geometry as g
 
-VALIDATOR_VERSION = "val-1"
+VALIDATOR_VERSION = (
+    "val-4"  # val-2: V3 support inference; val-3: backdrop layer, scatter groups; val-4: motion
+)
 
 GROUND_TOL = 0.001  # V2/V3 tolerance (m)
+ELEVATED_MIN = (
+    0.25  # V3 inference: a "grounded" object this far above its ground is meant to sit on something
+)
+SINK_FRACTION = 0.5  # V3 inference: its bottom may sink this fraction of its height into the supporter
+HOVER_FRACTION = (
+    0.5  # V3 inference: ...or float this fraction of its height (min HOVER_MIN) above the supporter
+)
+HOVER_MIN = 0.3
 OVERLAP_TOL = 0.01  # V4 penetration tolerance (m)
 PUSH_GAP = 0.001  # gap left after a V4 push (m)
 MAX_OVERLAP_ITERS = 20
@@ -79,6 +111,7 @@ ORBIT_MIN_CLEARANCE = 0.3  # min distance between the camera and the focus targe
 DECIMALS = 4
 CONTAINER_CATEGORIES = frozenset({"structure.room", "structure.floor", "nature.terrain", "nature.water"})
 LOCK_FIELDS = ("position", "rotation_deg", "dimensions", "scale")
+MOTION_STEP_S = 0.25  # M2/M3 sampling interval (s)
 
 
 # ---------------------------------------------------------------- helpers
@@ -143,7 +176,9 @@ def is_container(obj: SceneObject) -> bool:
 
 def _blocks(obj: SceneObject) -> bool:
     """Takes part in V4 overlap, V6 occlusion and V7 camera checks."""
-    return obj.solid and obj.visible and not is_container(obj)
+    return (
+        obj.solid and obj.visible and not is_container(obj) and obj.scatter is None and obj.layer == "scene"
+    )
 
 
 def _rule_for(loc: tuple[int | str, ...], kind: str) -> str:
@@ -159,19 +194,26 @@ class _State:
         self.scene = scene
         self.report = report
         self.by_id: dict[str, SceneObject] = {o.id: o for o in scene.objects}
-        self.ids = sorted(self.by_id)
-        self.children: dict[str, list[str]] = {i: [] for i in self.ids}
-        self.dependants: dict[str, list[str]] = {i: [] for i in self.ids}
-        for i in self.ids:
+        self.all_ids = sorted(self.by_id)
+        self.children: dict[str, list[str]] = {i: [] for i in self.all_ids}
+        self.dependants: dict[str, list[str]] = {i: [] for i in self.all_ids}
+        for i in self.all_ids:
             o = self.by_id[i]
             if o.parent_id:
                 self.children[o.parent_id].append(i)
             if o.support == "on_object" and o.supported_by:
                 self.dependants[o.supported_by].append(i)
         self._aabb: dict[str, g.AABB] = {}
-        self.rooms = [i for i in self.ids if _is_room_shell(self.by_id[i]) and self.by_id[i].visible]
+        self.ids: list[str] = []
+        self.rooms: list[str] = []
+        self.reindex()
         self._warned: set[tuple[str, str | None, str]] = set()
         self.edited: set[str] = set()  # objects new or moved/resized relative to `previous`
+
+    def reindex(self) -> None:
+        """Scene-layer ids (the ones the spatial rules see) after a layer change."""
+        self.ids = [i for i in self.all_ids if self.by_id[i].layer == "scene"]
+        self.rooms = [i for i in self.ids if _is_room_shell(self.by_id[i]) and self.by_id[i].visible]
 
     # ----- report
     def fix(self, rule: str, node_id: str, field: str, before: Any, after: Any, message: str) -> None:
@@ -285,16 +327,18 @@ def _parse(scene: SceneGraph | dict[str, Any], report: ValidationReport) -> Scen
 
 # ---------------------------------------------------------------- normalize / locked
 def _normalize(st: _State) -> None:
-    for i in st.ids:
+    for i in st.all_ids:
         o = st.by_id[i]
         if not is_known(o.category):
             orig = o.category
-            o.category = "misc.other"
+            mapped = closest_category(orig)
+            o.category = mapped or "misc.other"
             tag = f"orig_category:{orig}"
             if tag not in o.tags and len(o.tags) < 32:
                 o.tags = [*o.tags, tag]
-            st.fix("normalize", i, "category", orig, "misc.other", f"unknown category '{orig}'")
-            st.warn("normalize", i, f"unknown category '{orig}' mapped to misc.other")
+            st.fix("normalize", i, "category", orig, o.category, f"unknown category '{orig}'")
+            if mapped is None:  # a close match is a routine fix, not something to warn about
+                st.warn("normalize", i, f"unknown category '{orig}' mapped to misc.other")
         if o.color is None:
             o.color = default_color(o.category)
             st.fix("normalize", i, "color", None, o.color, "default color for category")
@@ -304,7 +348,7 @@ def _restore_locked(st: _State, previous: SceneGraph | None) -> None:
     if previous is None:
         return
     prev = {o.id: o for o in previous.objects}
-    for i in st.ids:
+    for i in st.all_ids:
         o, p = st.by_id[i], prev.get(i)
         if not (o.locked and p is not None and p.locked):
             continue
@@ -320,10 +364,51 @@ def _mark_edited(st: _State, previous: SceneGraph | None) -> None:
     if previous is None:
         return
     prev = {o.id: o for o in previous.objects}
-    for i in st.ids:
+    for i in st.all_ids:
         o, p = st.by_id[i], prev.get(i)
         if p is None or any(list(getattr(o, f)) != list(getattr(p, f)) for f in LOCK_FIELDS):
             st.edited.add(i)
+
+
+# ---------------------------------------------------------------- layers
+def _size_m(o: SceneObject) -> float:
+    """Largest extent of one object (one instance for a scatter group), scale included."""
+    return max(d * abs(s) for d, s in zip(o.dimensions, o.scale, strict=True))
+
+
+def _layers(st: _State) -> None:
+    for i in st.all_ids:
+        o = st.by_id[i]
+        if o.layer == "scene" and _size_m(o) > SCENE_MAX_DIM_M:
+            o.layer = "backdrop"
+            st.fix(
+                "layer",
+                i,
+                "layer",
+                "scene",
+                "backdrop",
+                f"larger than {SCENE_MAX_DIM_M:g} m: drawn as a backdrop",
+            )
+    changed = True
+    while changed:  # children follow a backdrop parent (fixpoint for chains)
+        changed = False
+        for i in st.all_ids:
+            o = st.by_id[i]
+            parent = st.by_id.get(o.parent_id) if o.parent_id else None
+            if o.layer == "scene" and parent is not None and parent.layer == "backdrop":
+                o.layer = "backdrop"
+                changed = True
+                st.fix("layer", i, "layer", "scene", "backdrop", f"parent '{parent.id}' is a backdrop")
+    for i in st.all_ids:
+        o = st.by_id[i]
+        sup = st.by_id.get(o.supported_by) if o.supported_by else None
+        if o.layer == "scene" and sup is not None and sup.layer == "backdrop":
+            st.fix("layer", i, "support", o.support, "flying", f"cannot rest on the backdrop '{sup.id}'")
+            st.warn("V3", i, f"cannot rest on the backdrop '{sup.id}'; it now floats where it was placed")
+            st.dependants[sup.id] = [d for d in st.dependants[sup.id] if d != i]
+            o.support = "flying"
+            o.supported_by = None
+    st.reindex()
 
 
 # ---------------------------------------------------------------- V5 bounds
@@ -355,6 +440,59 @@ def _v5(st: _State) -> None:
 
 
 # ---------------------------------------------------------------- V2 / V3
+def _infer_support(st: _State) -> None:
+    """See the module docstring (V3 support inference).
+
+    Runs before V2 snapping, so it works on predicted heights: objects are visited lowest first and
+    each one's vertical shift (to the ground, or onto its inferred supporter) is recorded, so a table
+    sunk into the floor still carries the cup placed on its intended top."""
+    roots = [i for i in st.ids if st.by_id[i].parent_id is None]
+    shift: dict[str, float] = {}
+    for i in sorted(roots, key=lambda j: (st.aabb(j)[0][1], j)):
+        o = st.by_id[i]
+        lo, hi = st.aabb(i)
+        grounded = o.support == "grounded" and not o.locked
+        shift[i] = st.ground_height(i) - lo[1] if grounded else 0.0
+        if (
+            not grounded
+            or is_container(o)
+            or o.scatter is not None
+            or lo[1] - st.ground_height(i) <= ELEVATED_MIN
+        ):
+            continue
+        cx, cz = (lo[0] + hi[0]) / 2.0, (lo[2] + hi[2]) / 2.0
+        sink = SINK_FRACTION * (hi[1] - lo[1])
+        hover = max(HOVER_MIN, HOVER_FRACTION * (hi[1] - lo[1]))
+        best: tuple[float, str] | None = None
+        for j in roots:
+            s = st.by_id[j]
+            if (
+                j == i
+                or j not in shift
+                or is_container(s)
+                or not s.visible
+                or s.supported_by == i
+                or s.scatter
+            ):
+                continue
+            slo, shi = st.aabb(j)
+            if not (slo[0] < cx < shi[0] and slo[2] < cz < shi[2]):
+                continue
+            raw_top = st.support_top(j)
+            top = raw_top + shift[j]
+            # near the supporter's top as placed or as it will land; far above it is more likely flying
+            near = any(h - sink <= lo[1] <= h + hover for h in (raw_top, top))
+            if near and top < hi[1] and (best is None or top > best[0]):
+                best = (top, j)
+        if best is None:
+            continue
+        o.supported_by = best[1]
+        o.support = "on_object"
+        st.dependants[best[1]].append(i)
+        shift[i] = best[0] - lo[1]
+        st.fix("V3", i, "supported_by", None, best[1], f"resting on '{best[1]}' (it was placed above it)")
+
+
 def _support_order(st: _State) -> list[str]:
     """Root objects, supporters before their dependants (Kahn, ties by id). Cycles are skipped."""
     roots = [i for i in st.ids if st.by_id[i].parent_id is None]
@@ -696,8 +834,11 @@ def _fit_orbit(st: _State, shot: Shot, blockers: list[tuple[str, g.AABB]]) -> No
 
 def _v6(st: _State, shot: Shot) -> None:
     target = shot.focus_target
+    moving = mot.moving_ids(st.scene, shot)
+    if target in moving:
+        return  # the subject moves: its rest pose says nothing about the line of sight
     c = g.center(st.aabb(target))
-    excluded = {target, *st.descendants(target), *st.ancestors(target)}
+    excluded = {target, *st.descendants(target), *st.ancestors(target), *moving}
     all_blockers = _camera_blockers(st)
     occluders = [(i, b) for i, b in all_blockers if i not in excluded and not g.contains_point(b, c)]
     bounds = st.scene.environment.bounds
@@ -769,6 +910,114 @@ def _v9(st: _State) -> None:
             st.report.errors.append(Issue(rule="V9", path=name, message=f"too many {name}: {n} > {limit}"))
 
 
+def _srgb_luminance(color: str) -> float:
+    def lin(c: int) -> float:
+        v = c / 255.0
+        return v / 12.92 if v <= 0.04045 else float(((v + 0.055) / 1.055) ** 2.4)
+
+    r, gg, b = (int(color[k : k + 2], 16) for k in (1, 3, 5))
+    return 0.2126 * lin(r) + 0.7152 * lin(gg) + 0.0722 * lin(b)
+
+
+DARK_SKY_LUMINANCE = 0.005  # ≈ #0b1030 and darker on both gradient ends
+
+
+def look_warnings(scene: SceneGraph) -> list[Issue]:
+    """Soft look checks (docs/11 Q1), reported as `advice` (not warnings): never fixed automatically.
+
+    L1 no colour palette; L2 sky nearly black; L3 a dark scene with no glowing objects or practical
+    lights (lamps, signs, screens) — such scenes render dull and flat.
+    """
+    out: list[Issue] = []
+    if not scene.style.palette.strip():
+        out.append(Issue(rule="L1", path="style.palette", message="no colour palette set"))
+    sky = scene.environment.sky
+    if max(_srgb_luminance(sky.top), _srgb_luminance(sky.bottom)) < DARK_SKY_LUMINANCE:
+        out.append(
+            Issue(
+                rule="L2",
+                path="environment.sky",
+                message="the sky is nearly black; use deep blue or purple, a star or nebulae instead",
+            )
+        )
+    dark = scene.environment.time_of_day in ("night", "dusk") or scene.environment.ground.kind == "none"
+    practical = any(lt.type in ("point", "spot", "area") for lt in scene.lights)
+    if dark and not practical and not any(o.emissive for o in scene.objects):
+        out.append(
+            Issue(
+                rule="L3",
+                path="objects",
+                message="a dark scene with nothing glowing; make windows, lamps, engines or stars emissive",
+            )
+        )
+    return out
+
+
+# ---------------------------------------------------------------- motion (M1-M3)
+def _motion(st: _State, shot: Shot) -> None:
+    """M1 fixes on the keys of moving objects, then M2 collision warnings at sampled times."""
+    bounds = st.scene.environment.bounds
+    for tr in sorted(shot.object_motion, key=lambda t: t.object_id):
+        o = st.by_id[tr.object_id]
+        if o.layer != "scene" or o.parent_id is not None:
+            continue
+        if o.support == "grounded" and not is_container(o):
+            for k, key in enumerate(tr.keyframes):
+                if abs(key.position[1] - o.position[1]) > GROUND_TOL:
+                    before = list(key.position)
+                    key.position = [key.position[0], o.position[1], key.position[2]]
+                    path = f"shots.{shot.id}.object_motion.{o.id}.keyframes[{k}]"
+                    st.fix("M1", o.id, path, before, list(key.position), "kept on the ground while it moves")
+        for k, key in enumerate(tr.keyframes):
+            d = _bounds_shift(mot.world_aabb_at(st.scene, shot, o, key.t), bounds)
+            if d != (0.0, 0.0, 0.0):
+                before = list(key.position)
+                key.position = [key.position[0] + d[0], key.position[1] + d[1], key.position[2] + d[2]]
+                path = f"shots.{shot.id}.object_motion.{o.id}.keyframes[{k}]"
+                st.fix("M1", o.id, path, before, list(key.position), "motion clamped into the scene bounds")
+    moving = sorted(i for i in mot.moving_ids(st.scene, shot) if i in st.by_id)
+    movers = [
+        i
+        for i in moving
+        if st.by_id[i].layer == "scene" and _blocks(st.by_id[i]) and not is_container(st.by_id[i])
+    ]
+    if not movers:
+        return
+    others = [i for i in st.ids if _blocks(st.by_id[i]) and not is_container(st.by_id[i])]
+    static = {i: st.aabb(i) for i in others if i not in moving}
+    hit: set[tuple[str, str]] = set()
+    for t in mot.sample_times(shot, MOTION_STEP_S):
+        boxes = dict(static)
+        for i in others:
+            if i in moving:
+                boxes[i] = mot.world_aabb_at(st.scene, shot, st.by_id[i], t)
+        for a in movers:
+            for b in others:
+                pair = (a, b) if a < b else (b, a)
+                if b == a or pair in hit or _ignored_pair(st, a, b):
+                    continue
+                if g.penetrates(boxes[a], boxes[b], OVERLAP_TOL):
+                    hit.add(pair)
+                    st.warn("M2", a, f"shot '{shot.id}': moving '{a}' runs into '{b}' at t={t:.2f}s")
+
+
+def _m3(st: _State, shot: Shot) -> None:
+    moving = [
+        i
+        for i in sorted(mot.moving_ids(st.scene, shot))
+        if st.by_id[i].layer == "scene" and _blocks(st.by_id[i]) and not is_container(st.by_id[i])
+    ]
+    if not moving:
+        return
+    fps = st.scene.render.fps
+    for s in cam.sample_shot(shot, fps)[:: max(1, round(fps * MOTION_STEP_S))]:
+        p = mu.v3(s["position"])
+        for i in moving:
+            if g.contains_point(mot.world_aabb_at(st.scene, shot, st.by_id[i], s["t"]), p):
+                st.warn("M3", shot.id, f"camera is inside moving '{i}' at frame {s['frame']}")
+                return
+
+
 def _residual(st: _State) -> None:
     for a, b in _overlap_pairs(st):
         st.warn("V4", a, f"overlap with '{b}' could not be resolved")
@@ -788,8 +1037,10 @@ def validate_scene(
     if report.errors:  # pragma: no cover
         return None, report
     _normalize(st)
+    _layers(st)
     _restore_locked(st, previous)
     _mark_edited(st, previous)
+    _infer_support(st)
 
     for _ in range(MAX_FIXPOINT):
         snapshot = st.positions()
@@ -801,13 +1052,19 @@ def validate_scene(
             break
     _residual(st)
 
-    blockers = _camera_blockers(st)
     for shot in sorted(st.scene.shots, key=lambda s: s.id):
+        _motion(st, shot)
+
+    all_blockers = _camera_blockers(st)
+    for shot in sorted(st.scene.shots, key=lambda s: s.id):
+        moving = mot.moving_ids(st.scene, shot)
+        blockers = [(i, b) for i, b in all_blockers if i not in moving]
         _fit_orbit(st, shot, blockers)
         _v7_keyframes(st, shot, blockers)
         _v6(st, shot)
         if _v7_samples(st, shot, blockers):
             _v6(st, shot)  # line of sight for the inserted keyframes
+        _m3(st, shot)
     _v8(st)
 
     data = _r(st.scene.model_dump(mode="python"))
@@ -820,6 +1077,7 @@ def validate_scene(
         for err in exc.errors(include_url=False):
             report.errors.append(Issue(rule="V1", path=error_path(tuple(err["loc"])), message=err["msg"]))
         return None, report
+    report.advice.extend(look_warnings(out))
     return out, report
 
 

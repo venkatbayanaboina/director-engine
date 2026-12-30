@@ -66,6 +66,7 @@ class PoseEstimator(Protocol):
         frames: Sequence[npt.NDArray[np.uint8]],
         intrinsics: Sequence[Mat],
         depths: Sequence[npt.NDArray[np.floating]] | None = None,
+        masks: Sequence[npt.NDArray[np.bool_]] | None = None,
     ) -> PoseEstimate: ...
 
 
@@ -176,7 +177,9 @@ def estimate_poses_opencv(
     *,
     min_matches: int = 20,
     max_features: int = 1500,
+    masks: Sequence[npt.NDArray[np.bool_]] | None = None,
 ) -> PoseEstimate:
+    """Chain frame-to-frame poses; `masks` (True = static) keep features off moving objects."""
     n = len(frames)
     if n < 2:
         return PoseEstimate(status="failed", reason="need at least 2 frames", method=POSE_VERSION)
@@ -187,7 +190,10 @@ def estimate_poses_opencv(
     )
     det = cv2.SIFT.create(nfeatures=max_features, contrastThreshold=0.02)
     matcher = cv2.BFMatcher(cv2.NORM_L2)
-    feats = [det.detectAndCompute(_gray(f), None) for f in frames]
+    feats = [
+        det.detectAndCompute(_gray(f), None if masks is None else masks[i].astype(np.uint8) * 255)
+        for i, f in enumerate(frames)
+    ]
     c2w_cv = [np.eye(4)]
     last_step = np.eye(4)  # camera(t-1) -> camera(t) motion, for constant-velocity fill-in
     failed = 0
@@ -296,9 +302,10 @@ class OpenCVPoseEstimator:
         frames: Sequence[npt.NDArray[np.uint8]],
         intrinsics: Sequence[Mat],
         depths: Sequence[npt.NDArray[np.floating]] | None = None,
+        masks: Sequence[npt.NDArray[np.bool_]] | None = None,
     ) -> PoseEstimate:
         return estimate_poses_opencv(
-            frames, intrinsics, depths if self.use_depth else None, min_matches=self.min_matches
+            frames, intrinsics, depths if self.use_depth else None, min_matches=self.min_matches, masks=masks
         )
 
 
@@ -328,6 +335,7 @@ class GroundTruthPoseEstimator:
         frames: Sequence[npt.NDArray[np.uint8]],
         intrinsics: Sequence[Mat],
         depths: Sequence[npt.NDArray[np.floating]] | None = None,
+        masks: Sequence[npt.NDArray[np.bool_]] | None = None,
     ) -> PoseEstimate:
         if self.fail:
             return PoseEstimate(status="failed", reason="forced failure (test)", method=self.name)
@@ -356,6 +364,7 @@ class ColmapPoseEstimator:
         frames: Sequence[npt.NDArray[np.uint8]],
         intrinsics: Sequence[Mat],
         depths: Sequence[npt.NDArray[np.floating]] | None = None,
+        masks: Sequence[npt.NDArray[np.bool_]] | None = None,
     ) -> PoseEstimate:
         return PoseEstimate(
             status="failed",

@@ -53,7 +53,7 @@ function AssetSourceLine({ obj }: { obj: SceneObject }) {
       alive = false;
     };
   }, [assetId, online]);
-  if (obj.asset.kind === "primitive") return <span className="muted small">Built-in primitive ({obj.asset.shape}) · no license needed</span>;
+  if (obj.asset.kind === "primitive") return null;
   if (err) return <span className="error small">Asset {assetId}: {err}</span>;
   if (!info) return <span className="muted small">{online ? "Loading asset metadata…" : "Asset metadata needs the backend."}</span>;
   const src = info.source_url && /^https?:\/\//.test(info.source_url) ? info.source_url : null;

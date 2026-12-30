@@ -56,7 +56,7 @@ Status: **documentation phase complete (v1.0, 2026-12-28)**; no code yet. The ne
 
 ## Open questions blocking P0
 
-1. **OI-01:** which LLM provider and API key for the MVP?
+1. ~~**OI-01:** which LLM provider and API key for the MVP?~~ Resolved: Google Gemini (ADR-019). Put `GEMINI_API_KEY` in `.env`.
 2. **OI-05:** team size (estimates assume one developer).
 
 See `10-risks-and-decisions.md` §3 for all open questions.

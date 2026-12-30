@@ -1,0 +1,488 @@
+{
+ "_note": "generated from backend/app/scene/motion.py (see tests/test_motion.py); do not edit",
+ "scene": {
+  "schema_version": "1.1",
+  "scene_id": "scn_draft",
+  "title": "Untitled scene",
+  "prompt": "",
+  "style": {
+   "look": "cinematic photoreal",
+   "mood": "",
+   "notes": "",
+   "palette": ""
+  },
+  "environment": {
+   "floor_y": 0.0,
+   "ground": {
+    "kind": "plane",
+    "size": [
+     50.0,
+     50.0
+    ],
+    "color": "#808080",
+    "material_hint": ""
+   },
+   "sky": {
+    "kind": "gradient",
+    "top": "#87a9d6",
+    "bottom": "#dfe8f2"
+   },
+   "time_of_day": "day",
+   "weather": "clear",
+   "bounds": [
+    100.0,
+    100.0,
+    100.0
+   ]
+  },
+  "render": {
+   "fps": 24,
+   "resolution": [
+    1280,
+    720
+   ]
+  },
+  "objects": [
+   {
+    "id": "car_1",
+    "name": "car",
+    "category": "vehicle.car",
+    "asset": {
+     "kind": "primitive",
+     "shape": "box"
+    },
+    "shape_params": null,
+    "position": [
+     -4.0,
+     0.7,
+     0.0
+    ],
+    "rotation_deg": [
+     0.0,
+     10.0,
+     0.0
+    ],
+    "dimensions": [
+     4.0,
+     1.4,
+     1.8
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "color": null,
+    "material_hint": "",
+    "emissive": false,
+    "emission_strength": 1.0,
+    "layer": "scene",
+    "scatter": null,
+    "support": "grounded",
+    "supported_by": null,
+    "parent_id": null,
+    "solid": true,
+    "locked": false,
+    "visible": true,
+    "tags": [],
+    "references": null
+   },
+   {
+    "id": "glow_1",
+    "name": "glow",
+    "category": "misc.other",
+    "asset": {
+     "kind": "primitive",
+     "shape": "sphere"
+    },
+    "shape_params": null,
+    "position": [
+     0.0,
+     1.0,
+     0.5
+    ],
+    "rotation_deg": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "dimensions": [
+     0.3,
+     0.3,
+     0.3
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "color": null,
+    "material_hint": "",
+    "emissive": false,
+    "emission_strength": 1.0,
+    "layer": "scene",
+    "scatter": null,
+    "support": "flying",
+    "supported_by": null,
+    "parent_id": "car_1",
+    "solid": true,
+    "locked": false,
+    "visible": true,
+    "tags": [],
+    "references": null
+   }
+  ],
+  "lights": [
+   {
+    "id": "head_1",
+    "type": "spot",
+    "color": "#ffffff",
+    "intensity": 50.0,
+    "position": [
+     -2.0,
+     0.7,
+     0.3
+    ],
+    "direction": [
+     -1.0,
+     -0.2,
+     0.0
+    ],
+    "size": null,
+    "spot_angle_deg": 45.0,
+    "cast_shadows": true,
+    "attached_to": "car_1"
+   }
+  ],
+  "shots": [
+   {
+    "id": "shot_1",
+    "name": "",
+    "order": 1,
+    "duration_s": 4.0,
+    "preset": "static",
+    "preset_params": null,
+    "focus_target": "car_1",
+    "keyframes": [
+     {
+      "t": 0.0,
+      "position": [
+       0.0,
+       2.0,
+       14.0
+      ],
+      "look_at": [
+       0.0,
+       1.0,
+       0.0
+      ],
+      "focal_length_mm": 35.0,
+      "roll_deg": 0.0,
+      "interp": "ease_in_out"
+     },
+     {
+      "t": 4.0,
+      "position": [
+       0.0,
+       2.0,
+       14.0
+      ],
+      "look_at": [
+       0.0,
+       1.0,
+       0.0
+      ],
+      "focal_length_mm": 35.0,
+      "roll_deg": 0.0,
+      "interp": "ease_in_out"
+     }
+    ],
+    "shot_prompt": "",
+    "object_motion": [
+     {
+      "object_id": "car_1",
+      "keyframes": [
+       {
+        "t": 0.5,
+        "position": [
+         -4.0,
+         0.7,
+         0.0
+        ],
+        "rotation_deg": null,
+        "scale": null,
+        "interp": "ease_in_out"
+       },
+       {
+        "t": 2.5,
+        "position": [
+         3.0,
+         0.7,
+         -2.0
+        ],
+        "rotation_deg": [
+         0.0,
+         100.0,
+         0.0
+        ],
+        "scale": [
+         1.0,
+         1.2,
+         1.0
+        ],
+        "interp": "ease_in_out"
+       },
+       {
+        "t": 4.0,
+        "position": [
+         6.0,
+         0.7,
+         -5.0
+        ],
+        "rotation_deg": null,
+        "scale": null,
+        "interp": "linear"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "version": "mot-1",
+ "times": [
+  0.0,
+  1.3,
+  2.5,
+  3.1,
+  4.0
+ ],
+ "glow": [
+  [
+   [
+    0.984807753012208,
+    0.0,
+    0.17364817766693033,
+    -3.913175911166535
+   ],
+   [
+    0.0,
+    1.0,
+    0.0,
+    1.7
+   ],
+   [
+    -0.17364817766693033,
+    0.0,
+    0.984807753012208,
+    0.492403876506104
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  ],
+  [
+   [
+    0.7468703459923354,
+    0.0,
+    0.6649696882394636,
+    -1.2035151558802677
+   ],
+   [
+    0.0,
+    1.0704,
+    0.0,
+    1.7704
+   ],
+   [
+    -0.6649696882394636,
+    0.0,
+    0.7468703459923354,
+    -0.3305648270038325
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  ],
+  [
+   [
+    -0.1736481776669303,
+    0.0,
+    0.984807753012208,
+    3.492403876506104
+   ],
+   [
+    0.0,
+    1.2,
+    0.0,
+    1.9
+   ],
+   [
+    -0.984807753012208,
+    0.0,
+    -0.1736481776669303,
+    -2.086824088833465
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  ],
+  [
+   [
+    0.36942240630293954,
+    0.0,
+    0.9292615808917023,
+    4.520630790445852
+   ],
+   [
+    0.0,
+    1.1296,
+    0.0,
+    1.8296
+   ],
+   [
+    -0.9292615808917023,
+    0.0,
+    0.36942240630293954,
+    -2.87128879684853
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  ],
+  [
+   [
+    0.984807753012208,
+    0.0,
+    0.17364817766693033,
+    6.086824088833465
+   ],
+   [
+    0.0,
+    1.0,
+    0.0,
+    1.7
+   ],
+   [
+    -0.17364817766693033,
+    0.0,
+    0.984807753012208,
+    -4.507596123493896
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  ]
+ ],
+ "light": [
+  [
+   [
+    -2.0,
+    0.7,
+    0.3
+   ],
+   [
+    -0.9805806756909201,
+    -0.19611613513818402,
+    0.0
+   ]
+  ],
+  [
+   [
+    0.32354135257777306,
+    0.7,
+    -1.4990509153841847
+   ],
+   [
+    -0.8321395142055217,
+    -0.20933675953505962,
+    0.5135386548305385
+   ]
+  ],
+  [
+   [
+    3.3,
+    0.7,
+    -4.0
+   ],
+   [
+    -2.698916928779764e-17,
+    -0.23337295247532416,
+    0.9723873019805175
+   ]
+  ],
+  [
+   [
+    5.361647604460999,
+    0.7,
+    -4.6004365746009945
+   ],
+   [
+    -0.5122643670985516,
+    -0.22036625383719294,
+    0.8300746546973243
+   ]
+  ],
+  [
+   [
+    8.0,
+    0.7,
+    -4.7
+   ],
+   [
+    -0.9805806756909201,
+    -0.19611613513818402,
+    0.0
+   ]
+  ]
+ ],
+ "preset": [
+  {
+   "t": 0.0,
+   "position": [
+    1.0,
+    3.3708,
+    17.7023
+   ],
+   "look_at": [
+    1.0,
+    0.7,
+    -2.4544
+   ],
+   "focal_length_mm": 35.0,
+   "roll_deg": 0.0,
+   "interp": "ease_in_out"
+  },
+  {
+   "t": 4.0,
+   "position": [
+    1.0,
+    3.3708,
+    17.7023
+   ],
+   "look_at": [
+    1.0,
+    0.7,
+    -2.4544
+   ],
+   "focal_length_mm": 35.0,
+   "roll_deg": 0.0,
+   "interp": "ease_in_out"
+  }
+ ]
+}

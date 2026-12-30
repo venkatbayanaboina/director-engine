@@ -6,6 +6,9 @@ import type { SceneGraph } from "../schema-types/scene";
 import type { PatchOp } from "../scene/types";
 import type {
   ApiErrorBody,
+  Look,
+  LookDraftSet,
+  LookDraftsRequest,
   AssetGenerateRequest,
   AssetGenerateResponse,
   AssetInfo,
@@ -253,6 +256,15 @@ export const api = {
   startRender: async (lockId: string, shotId: string, body: RenderRequest): Promise<string> =>
     (await request<{ job_id: string }>(`/locks/${enc(lockId)}/shots/${enc(shotId)}/renders`, { method: "POST", body })).job_id,
   getRender: (renderId: string): Promise<Render> => request<Render>(`/renders/${enc(renderId)}`),
+  // Q6: look drafts (first frame only, several seeds) and the picked look of a shot
+  startLookDrafts: (lockId: string, shotId: string, body: LookDraftsRequest): Promise<{ job_id: string; seeds: number[]; remote: boolean }> =>
+    request(`/locks/${enc(lockId)}/shots/${enc(shotId)}/look-drafts`, { method: "POST", body }),
+  getLook: (lockId: string, shotId: string): Promise<{ look: Look | null; draft_sets: LookDraftSet[] }> =>
+    request(`/locks/${enc(lockId)}/shots/${enc(shotId)}/look`),
+  pickLook: async (lockId: string, shotId: string, draftSetId: string, seed: number): Promise<Look> =>
+    (await request<{ look: Look }>(`/locks/${enc(lockId)}/shots/${enc(shotId)}/look`, { method: "PUT", body: { draft_set_id: draftSetId, seed } })).look,
+  clearLook: (lockId: string, shotId: string): Promise<void> =>
+    request<void>(`/locks/${enc(lockId)}/shots/${enc(shotId)}/look`, { method: "DELETE" }),
   listRenders: async (lockId: string): Promise<Render[]> =>
     asList<Render>(await request<unknown>(`/locks/${enc(lockId)}/renders`), "renders"),
   scoreRender: async (renderId: string): Promise<string> =>

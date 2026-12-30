@@ -27,6 +27,8 @@ class ValidationReport(BaseModel):
     fixes: list[Fix] = Field(default_factory=list)
     warnings: list[Issue] = Field(default_factory=list)
     errors: list[Issue] = Field(default_factory=list)
+    # look advice for the video model (L1–L3: palette, dark sky, nothing glowing); never fixed
+    advice: list[Issue] = Field(default_factory=list)
 
     @property
     def ok(self) -> bool:

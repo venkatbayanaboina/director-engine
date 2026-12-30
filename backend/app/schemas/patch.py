@@ -39,6 +39,13 @@ class SetEnvironmentOp(_Op):
     set: dict[str, Any] = Field(min_length=1)
 
 
+class SetStyleOp(_Op):
+    """Shallow merge into `style` (look, mood, notes, palette) — schema 1.1."""
+
+    op: Literal["set_style"] = "set_style"
+    set: dict[str, Any] = Field(min_length=1)
+
+
 class ApplyPresetOp(_Op):
     op: Literal["apply_preset"] = "apply_preset"
     shot_id: Annotated[str, Field(pattern=ID_PATTERN)]
@@ -46,7 +53,9 @@ class ApplyPresetOp(_Op):
     preset_params: dict[str, float] | None = None
 
 
-PatchOp = Annotated[AddOp | UpdateOp | RemoveOp | SetEnvironmentOp | ApplyPresetOp, Field(discriminator="op")]
+PatchOp = Annotated[
+    AddOp | UpdateOp | RemoveOp | SetEnvironmentOp | SetStyleOp | ApplyPresetOp, Field(discriminator="op")
+]
 
 
 class ScenePatch(BaseModel):

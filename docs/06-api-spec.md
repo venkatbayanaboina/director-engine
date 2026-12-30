@@ -119,7 +119,7 @@ The response always includes the **ops** the LLM produced, so the UI can show wh
 ### 5.3 Render (P4) — FR-VID-*
 `POST /locks/{lock_id}/shots/{shot_id}/renders`
 ```json
-{ "backend": "wan22_vace",                 // "wan22_vace" | "ltx098_depth" | "cosmos_transfer25"
+{ "backend": "wan22_vace",                 // "wan22_vace" | "wan22_fun_camera" | "ltx098_depth" | "cosmos_transfer25"
   "tier": "standard",                      // "draft" | "standard" | "high"
   "controls": ["depth"],                   // ["depth"] | ["depth","edge"]
   "seed": 1234,                            // optional; random if omitted, always recorded
@@ -148,6 +148,16 @@ The response always includes the **ops** the LLM produced, so the UI can show wh
 | POST | `/renders/{render_id}/score` | (Re)compute Camera Lock → job | P5 |
 | POST | `/locks/{lock_id}/sequence` | `{ "shot_ids": [...], "render_ids": {...} }` → stitch job | P6 |
 | GET | `/backends` | Backend capabilities (fps, frame rule, tiers, controls) | P4 |
+| POST | `/locks/{lock_id}/shots/{shot_id}/look-drafts` | Q6. `{backend, tier = "draft", controls, control_profile, count = 4 (1–8), seed?}` → 202 `{job_id, seeds, remote}` (job type `look`). Renders **only the first frame**, once per seed (`seed`, `seed+1`, …). Result: `{draft_set_id, drafts: [{seed, url, resolution, gpu_seconds, cost_estimate_usd}], cost_estimate_usd}`. 422 for a backend that cannot start from an image (`supports_reference_image`) | P9 |
+| GET | `/locks/{lock_id}/shots/{shot_id}/look` | `{look \| null, draft_sets: [... newest 5]}` | P9 |
+| PUT | `/locks/{lock_id}/shots/{shot_id}/look` | `{draft_set_id, seed}` → `{look: {sha256, seed, draft_set_id, url, …}}`; 404 for an unknown set or seed | P9 |
+| DELETE | `/locks/{lock_id}/shots/{shot_id}/look` | Clear the look (204) | P9 |
+
+**Picked look (Q6).** A render of a shot with a picked look starts from it: the backend keeps the image as frame 0 (Wan VACE `video[0]` = the image, `mask[0]` = black; the fake backend copies it). It applies when the backend has `supports_reference_image` and the body's `use_look` is true (default); an enabled `first_frame_anchor` wins over the look. With no `seed` in the body, the render takes the look's seed. The look's sha256 is part of the render's `input_hash`, and the render JSON gains `look {sha256, seed, draft_set_id, url}` (null without one) and `segments` (Q5: the chained clips of a long shot, `[]` for one piece). The `POST …/renders` response also returns `look`.
+
+**First-frame check (`look-2`, `f0-1`, `backend/app/video/first_frame.py`).** A look draft renders only frame 0, but the shot prompt describes the whole shot, so the model can invent something that only comes into view later (a car that enters at 1 s); a render that starts from such a draft contradicts its own depth control and cuts away right after frame 0. Before drafting, the job reads the seg pass and lists the scene's objects in view at frame 0 (≥ 0.1 % of the pixels) and those not in view, with `enters_later` from 8 sampled frames. The hidden objects' names and category leaves (`vehicle.car` → `car`) go into the drafts' negative prompt, except a name or category that something in view shares. `drafts.json` records it as `first_frame {version, visible, not_in_view, negative_terms}` (null without a seg pass), and the look panel names what is left out. The check is advice: if it fails the drafts still run.
+
+**Step floor (Wan VACE).** Without the Lightning LoRA (steps > 8 or tier `high`), a video render gets at least 20 steps (`MIN_UNDISTILLED_VIDEO_STEPS`); look drafts keep the steps they ask for. At 10 steps on the Wan 2.1 base (2026-12-30 GPU check) anything close to the camera smeared and the scene was lost within a second; 20 steps held it.
 
 ## 6. Jobs — FR-PLT-01
 

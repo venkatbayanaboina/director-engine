@@ -103,11 +103,35 @@ Consequences:
 - upscale minutes are metered as GPU seconds on the job;
 - plan pricing for 4K output is a founder decision (OI-08).
 
+**ADR-019: Google Gemini as the MVP LLM provider (2026-12-29, resolves OI-01).**
+The founder chose Gemini, and the key lives only in the git-ignored `.env`. Live checks on 2026-12-29 found three problems with the original integration:
+1. `gemini-2.5-flash`, the old default, returns 404 for new keys.
+2. Gemini's constrained decoding rejects the full SceneGraph schema as having "too many states for serving" (3.1-flash-lite, 3.5-flash, 3.6-flash).
+3. At the model's default thinking depth, scene generation exceeded the 30 s timeout. The 3.7/3.8 Flash models also returned transient 503 "high demand".
+
+Decision:
+- **Schema mode:** `DE_LLM_GEMINI_SCHEMA=prompt` (default) appends the JSON Schema to the system instruction, with JSON output mode. The planner and editor already validate and repair (up to 3 attempts). `strict` keeps `responseJsonSchema` for small schemas.
+- **Thinking:** Gemini 3+ get `thinkingLevel` from `DE_LLM_EFFORT` (default `low`).
+- **Retries and timeout:** Gemini retries 429/5xx twice with doubling backoff, and the default timeout is 90 s.
+- **Default model:** `gemini-3.5-flash-lite` (Google's suggested replacement), pinned rather than `gemini-flash-latest` for reproducibility.
+
+Measured on 6 probe prompts:
+- 6/6 valid on the first attempt, with 0 validator issues;
+- about 2.3–5.3 s per scene and 1.7 s for a chat edit;
+- about 5.2k input and 0.6–1.1k output tokens per scene.
+
+Unknown nouns now map to sized objects (a giraffe about 5 m tall, an elephant, a waterhole, a castle), where the mock produced a generic box.
+
+Consequences:
+- EV-1 and EV-2 must be re-measured with Gemini to close P1/P2.
+- Tests force `DE_LLM_PROVIDER=mock` and blank keys, so they never call the real API.
+- Check whether the key is on a paid or unpaid tier: on unpaid tiers Google may use prompts to improve its products (docs/09).
+
 ## 3. Open questions for the founder
 
 | ID | Question | Why it matters | Needed by |
 |---|---|---|---|
-| OI-01 | Which LLM provider (and API key) for the MVP? | P1 cannot start without it | P0 |
+| ~~OI-01~~ | ~~Which LLM provider (and API key) for the MVP?~~ — **resolved by ADR-019 (Google Gemini)** | P1 cannot start without it | P0 |
 | OI-02 | Final product name and domain | Branding, repo name | P8 |
 | OI-03 | First beta segment: previs studios, ad agencies, or API/agent platforms? | Shapes P6 priorities and demos | P5 |
 | OI-04 | GPU provider confirmation and monthly R&D GPU budget | P4–P5 spending | P4 |

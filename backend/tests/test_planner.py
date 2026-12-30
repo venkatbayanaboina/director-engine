@@ -80,11 +80,11 @@ def test_forced_fields_and_keyframes_regenerated() -> None:
     extra = copy.deepcopy(raw["shots"][0])
     extra["id"] = "shot_2"
     raw["shots"].append(extra)
-    raw["shots"][0]["duration_s"] = 42
+    raw["shots"][0]["duration_s"] = 75
     p = FakeProvider([raw])
     r = planner.generate_scene("my prompt", provider=p, scene_id="scn_42", camera_preset="orbit")
     s = r.scene
-    assert s.scene_id == "scn_42" and s.prompt == "my prompt" and s.schema_version == "1.0"
+    assert s.scene_id == "scn_42" and s.prompt == "my prompt" and s.schema_version == "1.1"
     # P6 (FR-CAM-05): extra shots are kept and renumbered; the UI preset override applies to shot 1
     assert [sh.id for sh in s.shots] == ["shot_1", "shot_2"] and [sh.order for sh in s.shots] == [1, 2]
     assert s.shots[0].preset == "orbit" and s.shots[0].duration_s == 5.0

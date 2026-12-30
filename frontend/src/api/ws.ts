@@ -13,6 +13,9 @@ function wsUrl(projectId: string): string {
   return `${proto}//${window.location.host}/ws/projects/${encodeURIComponent(projectId)}`;
 }
 
+/** Close codes the server sends on purpose (project gone / no access / not signed in): retrying cannot help. */
+export const FINAL_CLOSE_CODES: ReadonlySet<number> = new Set([4401, 4403, 4404]);
+
 function isWsEvent(x: unknown): x is WsEvent {
   if (typeof x !== "object" || x === null) return false;
   const t = (x as { type?: unknown }).type;
@@ -53,11 +56,12 @@ export function connectProjectSocket(
         /* ignore non-JSON frames (pongs) */
       }
     };
-    ws.onclose = () => {
+    ws.onclose = (ev) => {
       if (ping) clearInterval(ping);
       ping = null;
       onStatus(false);
-      schedule();
+      if (FINAL_CLOSE_CODES.has(ev.code)) closed = true;
+      else schedule();
     };
     ws.onerror = () => {
       ws?.close();

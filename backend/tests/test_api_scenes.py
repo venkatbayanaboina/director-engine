@@ -141,7 +141,7 @@ def test_validate_unsaved_scene(client: TestClient) -> None:
     assert any(f["id"] == obj["id"] for f in body["validation_report"]["fixes"])
     # nothing was stored
     assert client.get(f"{API}/scenes/{g['scene_id']}").json()["version"] == 1
-    bad = {**scene, "shots": [{**scene["shots"][0], "duration_s": 50}]}
+    bad = {**scene, "shots": [{**scene["shots"][0], "duration_s": 75}]}
     r = client.post(f"{API}/scenes/{g['scene_id']}/validate", json={"scene": bad})
     body = r.json()
     assert body["ok"] is False and body["scene"] is None

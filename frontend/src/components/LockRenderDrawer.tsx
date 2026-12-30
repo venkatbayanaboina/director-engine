@@ -13,6 +13,7 @@ import { useActiveShot } from "../state/derived";
 import { createLock, loadLocks, pushToast, setActiveLock, setDrawer, trackJob, useStore } from "../state/store";
 import { ErrorBoundary } from "./ErrorBoundary";
 import { JobRow } from "./JobRow";
+import { LookPanel } from "./LookPanel";
 import { CLS_THRESHOLD, PASSES, PassViewer, RenderCard } from "./RenderViews";
 import { RerenderPanel, SequencePanel, ShotsStatusTable } from "./SequencePanels";
 
@@ -228,7 +229,6 @@ export function LockRenderDrawer() {
         <div className="drawer-body">
           <section>
             <h3>1 · Lock</h3>
-            <p className="muted small">A lock freezes a scene version so passes and renders are reproducible.</p>
             <div className="row gap">
               <button className="btn primary" onClick={() => void createLock()}>
                 Lock version {version}
@@ -237,18 +237,14 @@ export function LockRenderDrawer() {
                 <select value={activeLockId ?? ""} onChange={(e) => setActiveLock(e.target.value || null)}>
                   {locks.map((l) => (
                     <option key={l.lock_id} value={l.lock_id}>
-                      {l.lock_id} · v{l.version}
+                      Version {l.version}
+                      {l.created_at ? ` · ${new Date(l.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}` : ""}
                     </option>
                   ))}
                 </select>
               )}
             </div>
-            {activeLock && (
-              <p className="muted small">
-                Active: <code>{activeLock.lock_id}</code> · v{activeLock.version} · <code title={activeLock.scene_hash}>{activeLock.scene_hash.slice(0, 18)}…</code>
-                {activeLock.version !== version && " · the scene has changed since this lock"}
-              </p>
-            )}
+            {activeLock && activeLock.version !== version && <p className="hint">The scene has changed since this lock.</p>}
           </section>
 
           {activeLock && (
@@ -301,7 +297,12 @@ export function LockRenderDrawer() {
               </section>
 
               <section>
-                <h3>4 · Render settings</h3>
+                <h3>4 · Look · {shot.name || shot.id}</h3>
+                <LookPanel lockId={activeLock.lock_id} shotId={shot.id} backend={backend} backendInfo={backendInfo} controls={controls.split("+")} />
+              </section>
+
+              <section>
+                <h3>5 · Render settings</h3>
                 {backendsError && <p className="error small">Could not load backends: {backendsError}</p>}
                 <div className="form-grid">
                   <label>
@@ -337,12 +338,6 @@ export function LockRenderDrawer() {
                     <input value={seed} placeholder="random" inputMode="numeric" onChange={(e) => setSeed(e.target.value)} />
                   </label>
                 </div>
-                {backendInfo && (
-                  <p className="muted small">
-                    {backendInfo.fps ? `${backendInfo.fps} fps` : ""}
-                    {backendInfo.frame_rule ? ` · frames ${backendInfo.frame_rule}` : ""}
-                  </p>
-                )}
                 <input className="full" placeholder="Shot prompt override (optional)" value={promptOverride} onChange={(e) => setPromptOverride(e.target.value)} />
                 <button className="link small" onClick={() => setAdvanced((a) => !a)} aria-expanded={advanced}>
                   {advanced ? "▾" : "▸"} Advanced
@@ -404,7 +399,7 @@ export function LockRenderDrawer() {
 
               <section>
                 <div className="row gap">
-                  <h3 className="grow">5 · Gallery · {shot.name || shot.id}</h3>
+                  <h3 className="grow">6 · Gallery · {shot.name || shot.id}</h3>
                   <button className="btn small" onClick={loadRenders}>
                     Refresh
                   </button>
@@ -426,14 +421,14 @@ export function LockRenderDrawer() {
               </section>
 
               <section>
-                <h3>6 · Sequence</h3>
+                <h3>7 · Sequence</h3>
                 <ErrorBoundary title="Sequence">
                   <SequencePanel lock={activeLock} shots={lockShots} renders={renders} jobs={lockJobs} />
                 </ErrorBoundary>
               </section>
 
               <section>
-                <h3>7 · Re-render changed shots</h3>
+                <h3>8 · Re-render changed shots</h3>
                 <ErrorBoundary title="Re-render">
                   <RerenderPanel lock={activeLock} renderBody={renderBody} renderDisabled={renderDisabled} />
                 </ErrorBoundary>

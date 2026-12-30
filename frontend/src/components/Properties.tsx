@@ -1,7 +1,9 @@
 /** Properties panel (FR-EDT-08): numeric edits for the selected object / light / shot / keyframe. */
 import { CATEGORIES, defaultColor } from "../scene/categories";
 import { r4, r4v } from "../scene/patch";
-import type { CameraKeyframe, Light, PatchOp, Preset, Scene, SceneObject, Shot, Vec3 } from "../scene/types";
+import { sampleTrack, trackOf } from "../scene/motion";
+import type { CameraKeyframe, Light, ObjectKeyframe, ObjectTrack, PatchOp, Preset, Scatter, Scene, SceneObject, Shot, Vec3 } from "../scene/types";
+import { useActiveShot } from "../state/derived";
 import { commit, useStore } from "../state/store";
 import { AssetSection, ReferencesSection } from "./AssetPanel";
 import { ErrorBoundary } from "./ErrorBoundary";
@@ -13,15 +15,18 @@ function updateObject(obj: SceneObject, set: Record<string, unknown>, label: str
   void commit([{ op: "update", target: "object", id: obj.id, set }], label);
 }
 
+/** An object's name, with its id only when another object has the same name. */
+function objectLabel(scene: Scene, o: SceneObject): string {
+  return scene.objects.some((x) => x.id !== o.id && x.name === o.name) ? `${o.name} (${o.id})` : o.name;
+}
+
 function ObjectProps({ scene, obj }: { scene: Scene; obj: SceneObject }) {
   const locked = obj.locked;
   const others = scene.objects.filter((o) => o.id !== obj.id);
   return (
     <>
-      <h3 className="panel-title">
-        Object <code>{obj.id}</code>
-      </h3>
-      {locked && <p className="hint">Locked — unlock it to edit (FR-VAL-08).</p>}
+      <h3 className="panel-title">{obj.name}</h3>
+      {locked && <p className="hint">Locked — unlock it to edit.</p>}
       <Row label="Name">
         <TextField value={obj.name} maxLength={120} disabled={locked} onCommit={(v) => v.trim() && updateObject(obj, { name: v.trim() }, `Rename ${obj.id}`)} />
       </Row>
@@ -31,9 +36,6 @@ function ObjectProps({ scene, obj }: { scene: Scene; obj: SceneObject }) {
             <option key={c}>{c}</option>
           ))}
         </select>
-      </Row>
-      <Row label="Asset">
-        <span className="muted">{obj.asset.kind === "primitive" ? `primitive · ${obj.asset.shape}` : `${obj.asset.kind} · ${obj.asset.asset_id}`}</span>
       </Row>
       <ErrorBoundary title="Asset tools" resetKey={obj.id}>
         <AssetSection obj={obj} />
@@ -49,7 +51,7 @@ function ObjectProps({ scene, obj }: { scene: Scene; obj: SceneObject }) {
           value={obj.dimensions}
           labels={["W", "H", "D"]}
           min={0.01}
-          max={200}
+          max={obj.layer === "backdrop" ? 1e10 : 2000}
           step={0.1}
           disabled={locked}
           onCommit={(v) => updateObject(obj, { dimensions: r4v(v) }, `Resize ${obj.name}`)}
@@ -96,7 +98,7 @@ function ObjectProps({ scene, obj }: { scene: Scene; obj: SceneObject }) {
           <select value={obj.supported_by ?? ""} disabled={locked} onChange={(e) => updateObject(obj, { supported_by: e.target.value }, `Support of ${obj.name}`)}>
             {others.map((o) => (
               <option key={o.id} value={o.id}>
-                {o.name} ({o.id})
+                {objectLabel(scene, o)}
               </option>
             ))}
           </select>
@@ -113,12 +115,162 @@ function ObjectProps({ scene, obj }: { scene: Scene; obj: SceneObject }) {
           <input type="checkbox" checked={obj.visible} disabled={locked} onChange={(e) => updateObject(obj, { visible: e.target.checked }, `Visibility ${obj.name}`)} /> visible
         </label>
       </Row>
+      <Row label="Glow">
+        <label className="check">
+          <input type="checkbox" checked={obj.emissive} onChange={(e) => updateObject(obj, { emissive: e.target.checked }, `Glow ${obj.name}`)} /> glows
+        </label>
+        {obj.emissive && (
+          <NumberField value={obj.emission_strength} min={0} max={100} step={0.5} onCommit={(v) => updateObject(obj, { emission_strength: r4(v) }, `Glow strength ${obj.name}`)} />
+        )}
+      </Row>
+      <Row label="Layer">
+        <select value={obj.layer} disabled={locked} onChange={(e) => updateObject(obj, { layer: e.target.value }, `Layer of ${obj.name}`)} title="Backdrop: far scenery (planets, skylines) drawn behind the scene at its size in frame">
+          <option value="scene">scene</option>
+          <option value="backdrop">backdrop (far away)</option>
+        </select>
+      </Row>
+      <ScatterProps obj={obj} locked={locked} />
+      <MotionProps scene={scene} obj={obj} />
       {obj.category.startsWith("character.") && (
         <>
           <h4 className="sub-title">Identity references ({obj.references?.image_ids?.length ?? 0})</h4>
           <ErrorBoundary title="References" resetKey={obj.id}>
             <ReferencesSection obj={obj} />
           </ErrorBoundary>
+        </>
+      )}
+    </>
+  );
+}
+
+function commitTracks(shot: Shot, tracks: ObjectTrack[], label: string): void {
+  void commit([{ op: "update", target: "shot", id: shot.id, set: { object_motion: tracks } }], label);
+}
+
+/** Motion of this object during the active shot (Shot.object_motion): keys in shot time. */
+function MotionProps({ scene, obj }: { scene: Scene; obj: SceneObject }) {
+  const shot = useActiveShot();
+  const frame = useStore((s) => s.frame);
+  if (!shot) return null;
+  const fps = scene.render.fps;
+  const track = trackOf(shot, obj.id);
+  const others = shot.object_motion.filter((tr) => tr.object_id !== obj.id);
+  const save = (keys: ObjectKeyframe[], label: string) => {
+    const sorted = [...keys].sort((a, b) => a.t - b.t);
+    commitTracks(shot, [...others, { object_id: obj.id, keyframes: sorted }], label);
+  };
+  const toggle = (on: boolean) => {
+    if (!on) return commitTracks(shot, others, `${obj.name} stops moving`);
+    const p = obj.position;
+    save(
+      [
+        { t: 0, position: [...p] as Vec3, rotation_deg: null, scale: null, interp: "linear" },
+        { t: shot.duration_s, position: r4v([p[0] + 2, p[1], p[2]]) as Vec3, rotation_deg: null, scale: null, interp: "linear" },
+      ],
+      `${obj.name} moves`,
+    );
+  };
+  const t = Math.min(frame / fps, shot.duration_s);
+  const keys = track?.keyframes ?? [];
+  const nearKey = keys.findIndex((k) => Math.abs(k.t - t) < 0.5 / fps);
+  const addAtPlayhead = () => {
+    if (!track || nearKey >= 0 || keys.length >= 64) return;
+    const [pos, rot] = sampleTrack(obj, track, t);
+    save([...keys, { t: r4(t), position: r4v([...pos]) as Vec3, rotation_deg: r4v([...rot]) as Vec3, scale: null, interp: "linear" }], `Motion key for ${obj.name}`);
+  };
+  const setKey = (i: number, patch: Partial<ObjectKeyframe>, label: string) => save(keys.map((k, j) => (j === i ? { ...k, ...patch } : k)), label);
+  return (
+    <>
+      <h4 className="sub-title">Motion in {shot.name || shot.id}</h4>
+      <Row label="Moves">
+        <label className="check" title="The object travels or turns during this shot; other shots use its position above">
+          <input type="checkbox" checked={!!track} onChange={(e) => toggle(e.target.checked)} /> during this shot
+        </label>
+        {track && (
+          <button className="btn small" disabled={nearKey >= 0 || keys.length >= 64} onClick={addAtPlayhead} title="Add a key at the playhead with the pose shown there">
+            + Key at {t.toFixed(2)} s
+          </button>
+        )}
+      </Row>
+      {track && <p className="hint">Edit the keys here (the move gizmo is off while it moves). Children and attached lights move with it.</p>}
+      {keys.map((k, i) => (
+        <div key={i} className="motion-key">
+          <Row label={`Key ${i + 1}`}>
+            <div className="motion-key-head">
+              <NumberField label="t" title="Time in the shot (s)" value={k.t} min={0} max={shot.duration_s} step={0.1} onCommit={(v) => setKey(i, { t: r4(Math.min(shot.duration_s, Math.max(0, v))) }, `Retime ${obj.name} key`)} />
+              <select value={k.interp} onChange={(e) => setKey(i, { interp: e.target.value as ObjectKeyframe["interp"] }, `${obj.name} key easing`)} title="How it moves toward the next key">
+                <option value="linear">steady</option>
+                <option value="ease_in_out">smooth</option>
+              </select>
+              <button className="btn small" disabled={keys.length <= 1} title="Delete this key" aria-label={`Delete key ${i + 1}`} onClick={() => save(keys.filter((_k, j) => j !== i), `Delete ${obj.name} key`)}>
+                ✕
+              </button>
+            </div>
+          </Row>
+          <Row label="Position">
+            <Vec3Field value={k.position} step={0.1} onCommit={(v) => setKey(i, { position: r4v(v) }, `Move ${obj.name} key`)} />
+          </Row>
+          <Row label="Rotation °">
+            <Vec3Field value={k.rotation_deg ?? obj.rotation_deg} step={5} onCommit={(v) => setKey(i, { rotation_deg: r4v(v) }, `Turn ${obj.name} key`)} />
+          </Row>
+        </div>
+      ))}
+    </>
+  );
+}
+
+const DEFAULT_SCATTER: Scatter = {
+  count: 50,
+  region: "box",
+  region_size: [20, 0, 20],
+  inner_ratio: 0,
+  seed: 1,
+  scale_jitter: 0.3,
+  rotation_jitter_deg: 30,
+};
+
+/** A scatter group: many copies of this object (asteroids, a crowd, a forest) as one entry. */
+function ScatterProps({ obj, locked }: { obj: SceneObject; locked: boolean }) {
+  const sc = obj.scatter;
+  const up = (patch: Partial<Scatter>, label: string) => sc && updateObject(obj, { scatter: { ...sc, ...patch } }, label);
+  return (
+    <>
+      <Row label="Group">
+        <label className="check">
+          <input
+            type="checkbox"
+            checked={sc !== null}
+            disabled={locked}
+            onChange={(e) => updateObject(obj, { scatter: e.target.checked ? DEFAULT_SCATTER : null }, `${e.target.checked ? "Group" : "Ungroup"} ${obj.name}`)}
+          />{" "}
+          many copies
+        </label>
+        {sc && <NumberField value={sc.count} min={1} max={5000} step={1} disabled={locked} onCommit={(v) => up({ count: Math.round(v) }, `Group size ${obj.name}`)} />}
+      </Row>
+      {sc && (
+        <>
+          <Row label="Spread">
+            <select value={sc.region} disabled={locked} onChange={(e) => up({ region: e.target.value as Scatter["region"] }, `Group shape ${obj.name}`)}>
+              <option value="box">box</option>
+              <option value="ring">ring</option>
+              <option value="shell">shell</option>
+            </select>
+          </Row>
+          <Row label="Area (m)">
+            <Vec3Field value={sc.region_size} labels={["W", "H", "D"]} min={0} step={1} disabled={locked} onCommit={(v) => up({ region_size: r4v(v) }, `Group area ${obj.name}`)} />
+          </Row>
+          {sc.region !== "box" && (
+            <Row label="Hole">
+              <NumberField value={sc.inner_ratio} min={0} max={0.95} step={0.05} disabled={locked} onCommit={(v) => up({ inner_ratio: r4(v) }, `Group hole ${obj.name}`)} />
+            </Row>
+          )}
+          <Row label="Variation">
+            <NumberField label="size" value={sc.scale_jitter} min={0} max={0.9} step={0.05} disabled={locked} onCommit={(v) => up({ scale_jitter: r4(v) }, `Group variation ${obj.name}`)} />
+            <NumberField label="turn °" value={sc.rotation_jitter_deg} min={0} max={180} step={5} disabled={locked} onCommit={(v) => up({ rotation_jitter_deg: r4(v) }, `Group variation ${obj.name}`)} />
+          </Row>
+          <Row label="Seed">
+            <NumberField value={sc.seed} min={0} max={2147483647} step={1} disabled={locked} onCommit={(v) => up({ seed: Math.round(v) }, `Group seed ${obj.name}`)} />
+          </Row>
         </>
       )}
     </>
@@ -138,9 +290,7 @@ function LightProps({ scene, light }: { scene: Scene; light: Light }) {
   };
   return (
     <>
-      <h3 className="panel-title">
-        Light <code>{light.id}</code>
-      </h3>
+      <h3 className="panel-title">{light.id.replace(/_/g, " ")}</h3>
       <Row label="Type">
         <select value={light.type} onChange={(e) => changeType(e.target.value as Light["type"])}>
           <option value="sun">sun</option>
@@ -188,7 +338,7 @@ function LightProps({ scene, light }: { scene: Scene; light: Light }) {
           <option value="">—</option>
           {scene.objects.map((o) => (
             <option key={o.id} value={o.id}>
-              {o.name} ({o.id})
+              {objectLabel(scene, o)}
             </option>
           ))}
         </select>
@@ -219,9 +369,7 @@ function ShotProps({ scene, shot }: { scene: Scene; shot: Shot }) {
   const focal = shot.keyframes[0]?.focal_length_mm ?? 35;
   return (
     <>
-      <h3 className="panel-title">
-        Shot <code>{shot.id}</code>
-      </h3>
+      <h3 className="panel-title">{shot.name || shot.id.replace(/_/g, " ")}</h3>
       <Row label="Name">
         <TextField value={shot.name} maxLength={120} onCommit={(v) => up({ name: v }, `Rename shot`)} />
       </Row>
@@ -229,9 +377,9 @@ function ShotProps({ scene, shot }: { scene: Scene; shot: Shot }) {
         <NumberField
           value={shot.duration_s}
           min={2}
-          max={10}
+          max={60}
           step={0.5}
-          title="2–10 s (FR-CAM-06)"
+          title="2–60 s. Shots longer than the video model's clip (5 s for Wan) render as chained clips."
           onCommit={(v) => {
             const d = r4(v);
             const ops: PatchOp[] = [
@@ -262,7 +410,7 @@ function ShotProps({ scene, shot }: { scene: Scene; shot: Shot }) {
         >
           {scene.objects.map((o) => (
             <option key={o.id} value={o.id}>
-              {o.name} ({o.id})
+              {objectLabel(scene, o)}
             </option>
           ))}
         </select>
@@ -323,11 +471,28 @@ function ShotProps({ scene, shot }: { scene: Scene; shot: Shot }) {
 
 function EnvironmentProps({ scene }: { scene: Scene }) {
   const env = scene.environment;
+  const advice = useStore((s) => s.report?.advice ?? []);
   const setEnv = (set: Record<string, unknown>, label: string) => void commit([{ op: "set_environment", set }], label);
+  const setStyle = (set: Record<string, unknown>, label: string) => void commit([{ op: "set_style", set }], label);
   return (
     <>
+      <h3 className="panel-title">Look</h3>
+      <Row label="Look">
+        <TextField value={scene.style.look} maxLength={200} onCommit={(v) => setStyle({ look: v }, `Look`)} />
+      </Row>
+      <Row label="Palette">
+        <TextField value={scene.style.palette} maxLength={200} placeholder="e.g. teal and warm orange" onCommit={(v) => setStyle({ palette: v }, `Palette`)} />
+      </Row>
+      {advice.length > 0 && (
+        <ul className="hint-list">
+          {advice.map((a) => (
+            <li key={a.rule} className="muted">
+              {a.message}
+            </li>
+          ))}
+        </ul>
+      )}
       <h3 className="panel-title">Environment</h3>
-      <p className="hint">Select an object, light or shot to edit it. Click empty space to come back here.</p>
       <Row label="Time of day">
         <select value={env.time_of_day} onChange={(e) => setEnv({ time_of_day: e.target.value }, `Time of day`)}>
           {["dawn", "day", "golden_hour", "dusk", "night"].map((t) => (
@@ -352,13 +517,9 @@ function EnvironmentProps({ scene }: { scene: Scene }) {
       <Row label="Ground material">
         <TextField value={env.ground.material_hint} maxLength={200} onCommit={(v) => setEnv({ ground: { ...env.ground, material_hint: v } }, `Ground material`)} />
       </Row>
-      <Row label="Floor Y">
+      <Row label="Floor height">
         <NumberField value={env.floor_y} step={0.1} onCommit={(v) => setEnv({ floor_y: r4(v) }, `Floor height`)} />
       </Row>
-      <p className="muted small">
-        {scene.objects.length} objects · {scene.lights.length} lights · {scene.shots.length} shot(s) · style: {scene.style.look}
-        {scene.style.mood ? `, ${scene.style.mood}` : ""}
-      </p>
     </>
   );
 }

@@ -1,11 +1,20 @@
 """Google Gemini provider (generateContent REST API via httpx).
 
-Structured output: `generationConfig.responseMimeType = application/json` + `responseJsonSchema`
-(JSON Schema subset; unsupported keywords are stripped and `const` becomes a one-value `enum`).
+Output is JSON (`responseMimeType = application/json`). Two schema modes (`DE_LLM_GEMINI_SCHEMA`):
+- `prompt` (default): the JSON Schema is appended to the system instruction and the planner/editor
+  validate and repair the result. Needed because Gemini's constrained decoding rejects the full
+  SceneGraph schema ("too many states for serving") on current models (measured 2026-12-29 on
+  gemini-3.1-flash-lite, 3.5-flash, 3.6-flash).
+- `strict`: `responseJsonSchema` (JSON Schema subset; unsupported keywords are stripped and `const`
+  becomes a one-value `enum`). Use for small schemas or models that accept them.
+Thinking: Gemini 3+ models get `thinkingConfig.thinkingLevel` from `DE_LLM_EFFORT` (default `low`;
+the model default is slower and timed out at 30 s on scene generation). 503 "high demand" responses
+are retried twice with backoff.
 """
 
 from __future__ import annotations
 
+import json
 import time
 from typing import Any
 
@@ -18,6 +27,21 @@ from app.llm.providers._http import Sleep, as_int, parse_json_text, post_json
 from app.llm.schema_utils import GEMINI_DROP_KEYS, strip_keys
 
 API_BASE = "https://generativelanguage.googleapis.com/v1beta"
+SCHEMA_MODES = ("prompt", "strict")
+THINKING_LEVELS = ("minimal", "low", "medium", "high")
+HTTP_ATTEMPTS = 3
+SCHEMA_INSTRUCTION = "\n\nReturn ONLY a JSON object that validates against this JSON Schema:\n"
+
+
+def thinking_level_for(model: str, effort: str) -> str | None:
+    """`thinkingLevel` for Gemini 3+ models; None for older models (2.x use thinkingBudget) or Gemma."""
+    level = effort.strip().lower()
+    if level not in THINKING_LEVELS:
+        return None
+    m = model.lower().removeprefix("models/")
+    if not m.startswith("gemini-") or m.startswith(("gemini-1", "gemini-2")):
+        return None
+    return level
 
 
 class GeminiProvider:
@@ -29,6 +53,8 @@ class GeminiProvider:
         api_key: SecretStr | None,
         model: str,
         timeout_s: float = 30.0,
+        schema_mode: str = "prompt",
+        thinking: str = "low",
         api_base: str = API_BASE,
         transport: httpx.BaseTransport | None = None,
         sleep: Sleep = time.sleep,
@@ -36,6 +62,8 @@ class GeminiProvider:
         self._api_key = api_key
         self.model = model
         self.timeout_s = timeout_s
+        self.schema_mode = schema_mode if schema_mode in SCHEMA_MODES else "prompt"
+        self.thinking = thinking
         self.api_base = api_base.rstrip("/")
         self._transport = transport
         self._sleep = sleep
@@ -51,15 +79,23 @@ class GeminiProvider:
     def build_request(
         self, system: str, user: str, json_schema: dict[str, Any], *, max_tokens: int, temperature: float
     ) -> dict[str, Any]:
+        schema = strip_keys(json_schema, GEMINI_DROP_KEYS, const_to_enum=True)
+        gen: dict[str, Any] = {
+            "responseMimeType": "application/json",
+            "maxOutputTokens": max_tokens,
+            "temperature": temperature,
+        }
+        if self.schema_mode == "strict":
+            gen["responseJsonSchema"] = schema
+        else:
+            system = system + SCHEMA_INSTRUCTION + json.dumps(schema, separators=(",", ":"))
+        level = thinking_level_for(self.model, self.thinking)
+        if level:
+            gen["thinkingConfig"] = {"thinkingLevel": level}
         return {
             "systemInstruction": {"parts": [{"text": system}]},
             "contents": [{"role": "user", "parts": [{"text": user}]}],
-            "generationConfig": {
-                "responseMimeType": "application/json",
-                "responseJsonSchema": strip_keys(json_schema, GEMINI_DROP_KEYS, const_to_enum=True),
-                "maxOutputTokens": max_tokens,
-                "temperature": temperature,
-            },
+            "generationConfig": gen,
         }
 
     def parse_response(self, data: dict[str, Any], *, latency_ms: float) -> LLMResult:
@@ -116,5 +152,6 @@ class GeminiProvider:
             key_hint="GEMINI_API_KEY",
             transport=self._transport,
             sleep=self._sleep,
+            attempts=HTTP_ATTEMPTS,
         )
         return self.parse_response(data, latency_ms=(time.perf_counter() - t0) * 1000.0)

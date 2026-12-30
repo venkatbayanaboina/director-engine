@@ -20,7 +20,7 @@ DEFAULT_MODELS: dict[str, str] = {
     "mock": "mock-director-1",
     "anthropic": "claude-sonnet-5-6",
     "openai": "gpt-5-mini",
-    "gemini": "gemini-2.5-flash",
+    "gemini": "gemini-3.5-flash-lite",  # 2.5-flash is closed to new keys (404, 2026-12-29)
     "openai_compatible": "",
 }
 
@@ -36,10 +36,12 @@ class LLMSettings(BaseSettings):
     provider: str = Field(default="mock", validation_alias=AliasChoices("DE_LLM_PROVIDER"))
     model: str = Field(default="", validation_alias=AliasChoices("DE_LLM_MODEL"))
     base_url: str = Field(default="", validation_alias=AliasChoices("DE_LLM_BASE_URL"))
-    timeout_s: float = Field(default=30.0, gt=0, le=600, validation_alias=AliasChoices("DE_LLM_TIMEOUT_S"))
-    # Anthropic only: output_config.effort ("" = omit and use the model default).
+    timeout_s: float = Field(default=90.0, gt=0, le=600, validation_alias=AliasChoices("DE_LLM_TIMEOUT_S"))
+    # Anthropic: output_config.effort. Gemini 3+: thinkingConfig.thinkingLevel. "" = model default.
     effort: str = Field(default="low", validation_alias=AliasChoices("DE_LLM_EFFORT"))
     # openai_compatible only: "response_format" (OpenAI json_schema) or "guided_json" (older vLLM).
+    # Gemini: "prompt" (schema in the system instruction, default) or "strict" (responseJsonSchema).
+    gemini_schema: str = Field(default="prompt", validation_alias=AliasChoices("DE_LLM_GEMINI_SCHEMA"))
     compat_mode: str = Field(default="response_format", validation_alias=AliasChoices("DE_LLM_COMPAT_MODE"))
     # System-prompt profile: "full" (default) or "compact" (must match how a fine-tuned adapter was trained).
     prompt_profile: str = Field(default="full", validation_alias=AliasChoices("DE_LLM_PROMPT_PROFILE"))

@@ -64,7 +64,7 @@
         "bounds": {
           "items": {
             "exclusiveMinimum": 0,
-            "maximum": 1000,
+            "maximum": 10000.0,
             "type": "number"
           },
           "maxItems": 3,
@@ -138,7 +138,7 @@
         "size": {
           "items": {
             "exclusiveMinimum": 0,
-            "maximum": 400,
+            "maximum": 20000.0,
             "type": "number"
           },
           "maxItems": 2,
@@ -272,6 +272,103 @@
       "title": "Light",
       "type": "object"
     },
+    "ObjectKeyframe": {
+      "additionalProperties": false,
+      "description": "A moving object's local transform at shot time t (same space as the object's own position).",
+      "properties": {
+        "interp": {
+          "default": "ease_in_out",
+          "enum": [
+            "linear",
+            "ease_in_out"
+          ],
+          "title": "Interp",
+          "type": "string"
+        },
+        "position": {
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "title": "Position",
+          "type": "array"
+        },
+        "rotation_deg": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "number"
+              },
+              "maxItems": 3,
+              "minItems": 3,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rotation Deg"
+        },
+        "scale": {
+          "anyOf": [
+            {
+              "items": {
+                "exclusiveMinimum": 0,
+                "maximum": 100,
+                "type": "number"
+              },
+              "maxItems": 3,
+              "minItems": 3,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Scale"
+        },
+        "t": {
+          "minimum": 0,
+          "title": "T",
+          "type": "number"
+        }
+      },
+      "required": [
+        "t",
+        "position"
+      ],
+      "title": "ObjectKeyframe",
+      "type": "object"
+    },
+    "ObjectTrack": {
+      "additionalProperties": false,
+      "description": "Motion of one object (and its children, and lights attached to it) during a shot.",
+      "properties": {
+        "keyframes": {
+          "items": {
+            "$ref": "#/$defs/ObjectKeyframe"
+          },
+          "maxItems": 64,
+          "minItems": 1,
+          "title": "Keyframes",
+          "type": "array"
+        },
+        "object_id": {
+          "pattern": "^[a-z][a-z0-9_]{1,47}$",
+          "title": "Object Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "object_id",
+        "keyframes"
+      ],
+      "title": "ObjectTrack",
+      "type": "object"
+    },
     "PrimitiveAsset": {
       "additionalProperties": false,
       "properties": {
@@ -367,6 +464,73 @@
       "title": "RenderSettings",
       "type": "object"
     },
+    "Scatter": {
+      "additionalProperties": false,
+      "description": "A group of `count` copies of the object (asteroids, a crowd, a forest), one scene-graph entry.\n\nInstances are placed deterministically from `seed` (app/scene/scatter.py, mirrored in the frontend)\ninside a region centred on the object's position, in the object's local frame (so the object's\nrotation and scale apply to the whole group). `region_size` is the region's full extent [x, y, z]:\nbox = a box; ring = a flat elliptical ring (y = thickness), hole = `inner_ratio` of the radius;\nshell = an ellipsoid shell, hole = `inner_ratio`. A grounded group keeps every instance on the\nground (no vertical spread, yaw-only rotation jitter). Each instance is `dimensions` big times\n1 \u00b1 `scale_jitter`.",
+      "properties": {
+        "count": {
+          "maximum": 5000,
+          "minimum": 1,
+          "title": "Count",
+          "type": "integer"
+        },
+        "inner_ratio": {
+          "default": 0.0,
+          "maximum": 0.95,
+          "minimum": 0,
+          "title": "Inner Ratio",
+          "type": "number"
+        },
+        "region": {
+          "default": "box",
+          "enum": [
+            "box",
+            "ring",
+            "shell"
+          ],
+          "title": "Region",
+          "type": "string"
+        },
+        "region_size": {
+          "items": {
+            "maximum": 10000000000.0,
+            "minimum": 0,
+            "type": "number"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "title": "Region Size",
+          "type": "array"
+        },
+        "rotation_jitter_deg": {
+          "default": 0.0,
+          "maximum": 180,
+          "minimum": 0,
+          "title": "Rotation Jitter Deg",
+          "type": "number"
+        },
+        "scale_jitter": {
+          "default": 0.0,
+          "maximum": 0.9,
+          "minimum": 0,
+          "title": "Scale Jitter",
+          "type": "number"
+        },
+        "seed": {
+          "default": 0,
+          "maximum": 2147483647,
+          "minimum": 0,
+          "title": "Seed",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "count",
+        "region_size"
+      ],
+      "title": "Scatter",
+      "type": "object"
+    },
     "SceneObject": {
       "additionalProperties": false,
       "properties": {
@@ -411,7 +575,7 @@
         },
         "dimensions": {
           "items": {
-            "maximum": 200,
+            "maximum": 10000000000.0,
             "minimum": 0.01,
             "type": "number"
           },
@@ -420,9 +584,30 @@
           "title": "Dimensions",
           "type": "array"
         },
+        "emission_strength": {
+          "default": 1.0,
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Emission Strength",
+          "type": "number"
+        },
+        "emissive": {
+          "default": false,
+          "title": "Emissive",
+          "type": "boolean"
+        },
         "id": {
           "pattern": "^[a-z][a-z0-9_]{1,47}$",
           "title": "Id",
+          "type": "string"
+        },
+        "layer": {
+          "default": "scene",
+          "enum": [
+            "scene",
+            "backdrop"
+          ],
+          "title": "Layer",
           "type": "string"
         },
         "locked": {
@@ -495,6 +680,17 @@
           "title": "Scale",
           "type": "array"
         },
+        "scatter": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Scatter"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
         "shape_params": {
           "anyOf": [
             {
@@ -566,8 +762,8 @@
       "additionalProperties": false,
       "properties": {
         "duration_s": {
-          "maximum": 10,
-          "minimum": 2,
+          "maximum": 60.0,
+          "minimum": 2.0,
           "title": "Duration S",
           "type": "number"
         },
@@ -595,6 +791,14 @@
           "maxLength": 120,
           "title": "Name",
           "type": "string"
+        },
+        "object_motion": {
+          "items": {
+            "$ref": "#/$defs/ObjectTrack"
+          },
+          "maxItems": 64,
+          "title": "Object Motion",
+          "type": "array"
         },
         "order": {
           "maximum": 1000,
@@ -699,6 +903,12 @@
           "maxLength": 1000,
           "title": "Notes",
           "type": "string"
+        },
+        "palette": {
+          "default": "",
+          "maxLength": 200,
+          "title": "Palette",
+          "type": "string"
         }
       },
       "title": "Style",
@@ -714,7 +924,7 @@
       "items": {
         "$ref": "#/$defs/Light"
       },
-      "maxItems": 16,
+      "maxItems": 64,
       "title": "Lights",
       "type": "array"
     },
@@ -722,7 +932,7 @@
       "items": {
         "$ref": "#/$defs/SceneObject"
       },
-      "maxItems": 200,
+      "maxItems": 500,
       "minItems": 1,
       "title": "Objects",
       "type": "array"
@@ -743,8 +953,11 @@
       "type": "string"
     },
     "schema_version": {
-      "const": "1.0",
-      "default": "1.0",
+      "default": "1.1",
+      "enum": [
+        "1.0",
+        "1.1"
+      ],
       "title": "Schema Version",
       "type": "string"
     },
@@ -752,7 +965,7 @@
       "items": {
         "$ref": "#/$defs/Shot"
       },
-      "maxItems": 12,
+      "maxItems": 48,
       "minItems": 1,
       "title": "Shots",
       "type": "array"

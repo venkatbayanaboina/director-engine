@@ -140,8 +140,9 @@ export function Outliner() {
         {objects.map((o) => (
           <li key={o.id} className={isSel("object", o.id) ? "selected" : ""} onClick={() => select({ kind: "object", id: o.id })}>
             <span className={`swatch`} style={{ background: o.color ?? defaultColor(o.category) }} />
-            <span className={`tree-name${o.visible ? "" : " hidden-obj"}`} title={`${o.id} · ${o.category}`}>
+            <span className={`tree-name${o.visible ? "" : " hidden-obj"}`} title={`${o.id} · ${o.category}${o.layer === "backdrop" ? " · backdrop" : ""}`}>
               {o.name}
+              {o.scatter && <span className="muted"> ×{o.scatter.count}</span>}
             </span>
             <span className="tree-actions" onClick={(e) => e.stopPropagation()}>
               <button className={`icon${o.visible ? "" : " off"}`} title={o.visible ? "Hide" : "Show"} onClick={() => toggleFlag(o, "visible")}>

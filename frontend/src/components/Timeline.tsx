@@ -1,13 +1,13 @@
 /**
  * Shot timeline (UI-01e, FR-CAM-02): play/pause/scrub, keyframe markers (select, drag to retime, delete),
- * set keyframe from view. "Sequence" mode (FR-CAM-05) adds a scrubber over all shots in timeline order;
+ * set keyframe from view; one row per moving object (Shot.object_motion) with its keys. "Sequence" mode (FR-CAM-05) adds a scrubber over all shots in timeline order;
  * playback then runs back-to-back and the shot camera cuts at shot boundaries.
  */
 import { type PointerEvent as RPointerEvent, useRef, useState } from "react";
 import { frameCount } from "../camera/camera";
 import { focalFromHfovDeg } from "../camera/math";
 import { r4, r4v } from "../scene/patch";
-import type { CameraKeyframe, Preset, Scene, Shot } from "../scene/types";
+import type { CameraKeyframe, ObjectTrack, Preset, Scene, Shot } from "../scene/types";
 import { useActiveShot } from "../state/derived";
 import { sequenceLayout } from "../scene/shots";
 import {
@@ -116,6 +116,34 @@ function SequenceBar({ scene }: { scene: Scene }) {
   );
 }
 
+/** One moving object's keys under the camera track (Shot.object_motion): click a key to select it there. */
+function ObjectTrackRow({ scene, shot, track, fps }: { scene: Scene; shot: Shot; track: ObjectTrack; fps: number }) {
+  const selection = useStore((s) => s.selection);
+  const obj = scene.objects.find((o) => o.id === track.object_id);
+  const selected = selection?.kind === "object" && selection.id === track.object_id;
+  const name = obj?.name ?? track.object_id;
+  return (
+    <div className={`tl-objtrack${selected ? " selected" : ""}`} title={`${name} moves in this shot`}>
+      <span className="tl-objtrack-name">{name}</span>
+      {track.keyframes.map((k, i) => (
+        <button
+          key={i}
+          type="button"
+          className="tl-objkey"
+          style={{ left: `${(k.t / shot.duration_s) * 100}%` }}
+          title={`${name} · key ${i + 1} · t=${k.t.toFixed(2)} s`}
+          aria-label={`${name} key ${i + 1} at ${k.t.toFixed(2)} seconds`}
+          onClick={() => {
+            setPlaying(false);
+            select({ kind: "object", id: track.object_id });
+            setFrame(Math.round(k.t * fps));
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
 export function Timeline() {
   const shot = useActiveShot();
   const scene = useStore((s) => s.scene);
@@ -188,7 +216,7 @@ export function Timeline() {
           ⏮
         </button>
         <span className="readout">
-          f {f}/{n - 1} · {t.toFixed(2)}/{shot.duration_s.toFixed(2)} s · {fps} fps
+          {t.toFixed(1)} / {shot.duration_s.toFixed(1)} s
         </span>
         {scene.shots.length > 1 && (
           <select value={activeShotId ?? ""} onChange={(e) => select({ kind: "shot", id: e.target.value })}>
@@ -220,7 +248,7 @@ export function Timeline() {
         >
           {PRESETS.map((p) => (
             <option key={p} value={p}>
-              {p}
+              {p.replace("_", " ")}
             </option>
           ))}
         </select>
@@ -277,6 +305,9 @@ export function Timeline() {
           })}
           <span className="tl-head" style={{ left: `${(t / shot.duration_s) * 100}%` }} />
         </div>
+        {shot.object_motion.map((tr) => (
+          <ObjectTrackRow key={tr.object_id} scene={scene} shot={shot} track={tr} fps={fps} />
+        ))}
         <input
           className="tl-slider"
           type="range"

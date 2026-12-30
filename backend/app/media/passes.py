@@ -78,6 +78,9 @@ class CameraJson(BaseModel):
     depth_encoding: str = DEPTH_ENCODING
     coordinate_system: str = "right-handed, +Y up, meters (glTF)"
     segmentation: dict[str, str] = Field(default_factory=dict)  # object id -> "#rrggbb" (seg pass)
+    moving_objects: list[str] = Field(
+        default_factory=list
+    )  # objects with Shot.object_motion (seg-masked in scoring)
     frames: list[CameraFrame]
 
     @property

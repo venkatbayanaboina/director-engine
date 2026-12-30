@@ -12,6 +12,8 @@ from app.api.deps import AppContext, Ctx
 from app.api.errors import ApiError, not_found
 from app.api.models import (
     LockBody,
+    LookDraftsBody,
+    LookPickBody,
     PassesBody,
     RenderBody,
     RerenderBody,
@@ -32,6 +34,7 @@ from app.jobs.handlers import (
     pass_set_result,
     sequence_json,
 )
+from app.jobs.look_job import clear_look, current_look, list_draft_sets, pick_look, with_urls
 from app.jobs.runner import JobError
 from app.jobs.upscale_job import cached_upscale
 from app.media.archive import zip_pass_set
@@ -160,7 +163,13 @@ def start_render(ctx: Ctx, lock_id: str, shot_id: str, body: RenderBody) -> dict
     backend = ctx.services.backend_factory(body.backend)  # VideoError unknown_backend -> 400
     caps = backend.capabilities()
     seed = body.seed if body.seed is not None else secrets.randbelow(2**31 - 1)
-    params = RenderParams(tier=body.tier, seed=seed, controls=list(body.controls))
+    params = RenderParams(
+        tier=body.tier,
+        seed=seed,
+        controls=list(body.controls),
+        control_profile=body.control_profile,
+        conditioning_scale=body.conditioning_scale,
+    )
     resolve_params(caps, params)  # tier / controls / resolution -> 422 unsupported_backend_params
     validate_duration(shot.duration_s, caps)  # frame count vs backend limits -> 422
     if (
@@ -174,12 +183,26 @@ def start_render(ctx: Ctx, lock_id: str, shot_id: str, body: RenderBody) -> dict
             "(see docs/phase-reports/P4.md) or choose the fake_local backend.",
         )
     anchor = _check_anchor(body, caps)
+    look = current_look(ctx.store.ws, lock, shot_id) if body.use_look and anchor is None else None
+    if look is not None and not caps.supports_reference_image:
+        look = None  # this backend cannot start from an image: render without the look
+    if caps.requires_reference_image and look is None and anchor is None:
+        raise VideoError(
+            "unsupported_backend_params",
+            f"{caps.display_name} starts from a picked look: make look drafts for this shot and pick "
+            "one first (or enable a first-frame anchor).",
+            details=[{"path": "backend", "issue": "needs_reference_image"}],
+        )
+    if look is not None and body.seed is None and look.get("seed") is not None:
+        seed = int(look["seed"])  # the picked draft's seed, so the render starts like the draft
     payload = {
         "lock_id": lock_id,
         "shot_id": shot_id,
         "backend": body.backend,
         "tier": body.tier,
         "controls": list(body.controls),
+        "control_profile": body.control_profile,
+        "conditioning_scale": body.conditioning_scale,
         "seed": seed,
         "shot_prompt_override": body.shot_prompt_override,
         "auto_retry": body.auto_retry.model_dump(),
@@ -187,12 +210,91 @@ def start_render(ctx: Ctx, lock_id: str, shot_id: str, body: RenderBody) -> dict
     }
     if anchor is not None:
         payload["first_frame_anchor"] = anchor
+    if look is not None:
+        payload["look"] = {k: look[k] for k in ("sha256", "image", "seed", "draft_set_id")}
     if body.upscale is not None:
         _check_upscale_request(ctx, body.upscale.target, body.upscale.model)
         payload["upscale"] = body.upscale.model_dump()
     _check_identity_refs(ctx, lock, shot_id)
     job_id = ctx.runner.submit("render", payload, project_id=lock.project_id)
-    return {"job_id": job_id, "seed": seed, "status": "queued"}
+    return {"job_id": job_id, "seed": seed, "status": "queued", "look": payload.get("look")}
+
+
+# ---------------------------------------------------------------- look drafts (Q6)
+def _check_gpu_ready(ctx: AppContext, caps: BackendCaps) -> None:
+    if (
+        caps.remote
+        and ctx.settings.video_executor.strip().lower() == "modal"
+        and not modal_token_configured()
+    ):
+        raise VideoError(
+            "gpu_unavailable",
+            f"{caps.display_name} runs on Modal, but no Modal token is configured. Configure Modal "
+            "(see docs/phase-reports/P4.md) or choose the fake_local backend.",
+        )
+
+
+@router.post("/locks/{lock_id}/shots/{shot_id}/look-drafts", status_code=202)
+def start_look_drafts(ctx: Ctx, lock_id: str, shot_id: str, body: LookDraftsBody) -> dict[str, Any]:
+    lock = _lock_shot(ctx, lock_id, shot_id)
+    shot = lock.scene.shot(shot_id)
+    assert shot is not None
+    backend = ctx.services.backend_factory(body.backend)
+    caps = backend.capabilities()
+    if not caps.supports_reference_image or not hasattr(backend, "render_still"):
+        raise VideoError(
+            "unsupported_backend_params",
+            f"{caps.display_name} cannot start a render from a picked frame, so look drafts would not "
+            "be used. Choose Wan VACE or the fake backend.",
+            details=[{"path": "backend", "issue": "no_reference_image"}],
+        )
+    params = RenderParams(tier=body.tier, controls=list(body.controls), control_profile=body.control_profile)
+    resolve_params(caps, params)  # tier / controls -> 422
+    validate_duration(shot.duration_s, caps)
+    _check_gpu_ready(ctx, caps)
+    first = body.seed if body.seed is not None else secrets.randbelow(2**31 - 10)
+    seeds = [first + i for i in range(body.count)]
+    payload = {
+        "lock_id": lock_id,
+        "shot_id": shot_id,
+        "backend": body.backend,
+        "tier": body.tier,
+        "controls": list(body.controls),
+        "control_profile": body.control_profile,
+        "conditioning_scale": body.conditioning_scale,
+        "seeds": seeds,
+        "shot_prompt_override": body.shot_prompt_override,
+    }
+    job_id = ctx.runner.submit("look", payload, project_id=lock.project_id)
+    return {"job_id": job_id, "seeds": seeds, "status": "queued", "remote": caps.remote}
+
+
+@router.get("/locks/{lock_id}/shots/{shot_id}/look")
+def get_look(ctx: Ctx, lock_id: str, shot_id: str) -> dict[str, Any]:
+    lock = _lock_shot(ctx, lock_id, shot_id)
+    ws = ctx.store.ws
+    look = current_look(ws, lock, shot_id)
+    return {
+        "look": with_urls(ws, look) if look else None,
+        "draft_sets": list_draft_sets(ws, lock, shot_id),
+    }
+
+
+@router.put("/locks/{lock_id}/shots/{shot_id}/look")
+def set_look(ctx: Ctx, lock_id: str, shot_id: str, body: LookPickBody) -> dict[str, Any]:
+    lock = _lock_shot(ctx, lock_id, shot_id)
+    try:
+        look = pick_look(ctx.store.ws, lock, shot_id, body.draft_set_id, body.seed)
+    except JobError as exc:
+        raise ApiError(404, exc.code, exc.message) from exc
+    return {"look": with_urls(ctx.store.ws, look)}
+
+
+@router.delete("/locks/{lock_id}/shots/{shot_id}/look", status_code=204)
+def delete_look(ctx: Ctx, lock_id: str, shot_id: str) -> Response:
+    lock = _lock_shot(ctx, lock_id, shot_id)
+    clear_look(ctx.store.ws, lock, shot_id)
+    return Response(status_code=204)
 
 
 def _check_upscale_request(ctx: AppContext, target: str, model: str) -> None:

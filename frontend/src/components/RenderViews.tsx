@@ -148,14 +148,17 @@ export function RenderCard({
   return (
     <div className="render-card">
       {video ? <video src={video} controls loop muted playsInline preload="metadata" /> : <div className="muted small">No video URL.</div>}
-      <div className="row gap wrap small">
-        <b>{r.backend}</b>
-        <span className="muted">
-          {r.tier} · seed {r.seed}
-          {r.frames ? ` · ${r.frames} f @ ${r.fps} fps` : ""}
-        </span>
-        {r.gpu?.cost_estimate_usd !== undefined && r.gpu.cost_estimate_usd !== null && <span className="muted">≈ ${r.gpu.cost_estimate_usd.toFixed(3)}</span>}
+      <div
+        className="row gap wrap small"
+        title={`${r.backend} · seed ${r.seed}${r.frames ? ` · ${r.frames} frames @ ${r.fps} fps` : ""}`}
+      >
+        <b>{r.tier}</b>
+        {r.gpu?.cost_estimate_usd ? <span className="muted">≈ ${r.gpu.cost_estimate_usd.toFixed(2)}</span> : null}
         {r.first_frame_anchor?.enabled && <span className="tag">anchor · {r.first_frame_anchor.model}</span>}
+        {r.look && <span className="tag" title={`Started from the picked look (seed ${r.look.seed ?? "?"})`}>look</span>}
+        {r.segments && r.segments.length > 1 && (
+          <span className="tag" title="A long shot rendered as chained clips that share one frame">{r.segments.length} clips</span>
+        )}
         {r.identity && <span className="tag">identity refs</span>}
       </div>
       {cls ? (
@@ -164,17 +167,19 @@ export function RenderCard({
             <span>{cls.score.toFixed(1)}</span>
             <small>{cls.passed ? "passed" : "below threshold"}</small>
           </div>
-          <div className="metrics">
-            <Metric label="edge F1" value={cls.edge_f1} />
-            <Metric label="depth AbsRel" value={cls.depth_absrel} />
-            <Metric label="rot err" value={cls.rot_err_deg} unit="°" />
-            <Metric label="trans err" value={cls.trans_err} />
-          </div>
-          <span className="muted small">formula {cls.formula_version}</span>
+          <details className="metrics-wrap">
+            <summary className="muted small">Camera match details</summary>
+            <div className="metrics">
+              <Metric label="edge F1" value={cls.edge_f1} />
+              <Metric label="depth AbsRel" value={cls.depth_absrel} />
+              <Metric label="rot err" value={cls.rot_err_deg} unit="°" />
+              <Metric label="trans err" value={cls.trans_err} />
+            </div>
+          </details>
         </div>
       ) : (
         <div className="row gap small">
-          <span className="muted">Camera Lock Score not computed yet.</span>
+          <span className="muted">Not scored yet.</span>
           <button className="btn small" onClick={() => onScore(r.render_id)}>
             Score
           </button>

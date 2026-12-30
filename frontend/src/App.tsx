@@ -1,5 +1,6 @@
-/** Five-area editor layout (UI-01): projects+outliner | viewport+timeline | properties+chat; drawer for Lock & Render. */
-import { useEffect } from "react";
+/** Editor layout (UI-01): scenes/objects sidebar | viewport + timeline | director (prompt & chat) / inspector;
+ * a drawer for Lock & Render. Narrow windows stack the columns and turn the sidebar into an overlay. */
+import { type ReactNode, useEffect } from "react";
 import { frameCount } from "./camera/camera";
 import { ChatPanel } from "./components/ChatPanel";
 import { ErrorBoundary } from "./components/ErrorBoundary";
@@ -22,7 +23,10 @@ import {
   retryConnection,
   setFrame,
   setGizmoMode,
+  setLeftTab,
+  setRightTab,
   setSequenceFrame,
+  setSidebar,
   setViewMode,
   togglePlay,
   undo,
@@ -138,8 +142,33 @@ function useReconnect(): void {
   }, [status]);
 }
 
+function Tabs<T extends string>({ value, options, onChange }: { value: T; options: [T, ReactNode][]; onChange: (v: T) => void }) {
+  return (
+    <div className="col-tabs" role="tablist">
+      {options.map(([key, label]) => (
+        <button key={key} role="tab" aria-selected={value === key} className={value === key ? "active" : ""} onClick={() => onChange(key)}>
+          {label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** Selecting something opens the inspector; clearing the selection goes back to the director. */
+function useInspectorFollowsSelection(): void {
+  const selection = useStore((s) => s.selection);
+  const key = selection ? `${selection.kind}:${selection.id}` : "";
+  useEffect(() => {
+    setRightTab(key ? "inspect" : "director");
+  }, [key]);
+}
+
 export function App() {
   const sceneId = useStore((s) => s.sceneId);
+  const sidebarOpen = useStore((s) => s.sidebarOpen);
+  const leftTab = useStore((s) => s.leftTab);
+  const rightTab = useStore((s) => s.rightTab);
+  const objectCount = useStore((s) => (s.scene ? s.scene.objects.length + s.scene.lights.length + s.scene.shots.length : 0));
   useEffect(() => {
     void initApp();
   }, []);
@@ -147,22 +176,31 @@ export function App() {
   usePlayback();
   useJobPolling();
   useReconnect();
+  useInspectorFollowsSelection();
   return (
     <div className="app">
       <TopBar />
       <OfflineBanner />
-      <div className="main">
-        <aside className="left">
-          <section className="panel projects-panel">
-            <h2 className="panel-head">Projects</h2>
-            <ProjectPanel />
-          </section>
-          <section className="panel outliner-panel">
-            <h2 className="panel-head">Outliner</h2>
-            <ErrorBoundary title="Outliner">
-              <Outliner />
-            </ErrorBoundary>
-          </section>
+      <div className={`main${sidebarOpen ? "" : " no-left"}`}>
+        {sidebarOpen && <div className="scrim" onClick={() => setSidebar(false)} />}
+        <aside className="left" hidden={!sidebarOpen}>
+          <Tabs
+            value={leftTab}
+            onChange={setLeftTab}
+            options={[
+              ["scenes", "Scenes"],
+              ["objects", <>In this scene{objectCount > 0 && <span className="count">{objectCount}</span>}</>],
+            ]}
+          />
+          <div className="col-body">
+            {leftTab === "scenes" ? (
+              <ProjectPanel />
+            ) : (
+              <ErrorBoundary title="Outliner">
+                <Outliner />
+              </ErrorBoundary>
+            )}
+          </div>
         </aside>
         <main className="center">
           <ViewportToolbar />
@@ -174,18 +212,25 @@ export function App() {
           </ErrorBoundary>
         </main>
         <aside className="right">
-          <section className="panel props-panel">
-            <h2 className="panel-head">Properties</h2>
-            <ErrorBoundary title="Properties" resetKey={sceneId ?? ""}>
-              <Properties />
-            </ErrorBoundary>
-          </section>
-          <section className="panel chat-panel">
-            <h2 className="panel-head">Prompt &amp; chat</h2>
-            <ErrorBoundary title="Chat panel">
-              <ChatPanel />
-            </ErrorBoundary>
-          </section>
+          <Tabs
+            value={rightTab}
+            onChange={setRightTab}
+            options={[
+              ["director", <><span className="spark">✦</span> Director</>],
+              ["inspect", "Inspect"],
+            ]}
+          />
+          <div className="col-body">
+            {rightTab === "director" ? (
+              <ErrorBoundary title="Chat panel">
+                <ChatPanel />
+              </ErrorBoundary>
+            ) : (
+              <ErrorBoundary title="Properties" resetKey={sceneId ?? ""}>
+                <Properties />
+              </ErrorBoundary>
+            )}
+          </div>
         </aside>
       </div>
       <ErrorBoundary title="Lock & Render">

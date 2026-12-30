@@ -33,6 +33,7 @@ from app.llm.providers.mock_scene import (
     sky_for,
     sun_light,
 )
+from app.schemas.scene import MAX_SHOT_DURATION_S, MAX_SHOTS, MIN_SHOT_DURATION_S
 
 NO_MATCH_MESSAGE = "I couldn't map that instruction to an edit; try 'move the car left by 2 m'."
 
@@ -991,7 +992,7 @@ def op_camera(ctx: Ctx, tokens: list[str], text: str) -> bool:
 
 def _set_duration(ctx: Ctx, seconds: float) -> None:
     assert ctx.shot is not None
-    d = round(min(max(seconds, 2.0), 10.0), 3)
+    d = round(min(max(seconds, MIN_SHOT_DURATION_S), MAX_SHOT_DURATION_S), 3)
     kfs = _scaled_keyframes(ctx.shot, d)
     ctx.ops.append(
         {"op": "update", "target": "shot", "id": ctx.shot["id"], "set": {"duration_s": d, "keyframes": kfs}}
@@ -1068,11 +1069,11 @@ def op_add_shot(ctx: Ctx, tokens: list[str], text: str) -> None:
     if focus is None:
         ctx.errors.append("Name the object the new shot should frame.")
         return
-    if len(ctx.shots) >= 12:
-        ctx.errors.append("A scene holds at most 12 shots; delete one first.")
+    if len(ctx.shots) >= MAX_SHOTS:
+        ctx.errors.append(f"A scene holds at most {MAX_SHOTS} shots; delete one first.")
         return
     dur = _amount(tokens, ("s", "sec", "secs", "second", "seconds"))
-    d = round(min(max(dur if dur is not None else 5.0, 2.0), 10.0), 3)
+    d = round(min(max(dur if dur is not None else 5.0, MIN_SHOT_DURATION_S), MAX_SHOT_DURATION_S), 3)
     sid = ctx.new_id("shot")
     order = max((int(s.get("order", 0)) for s in ctx.shots), default=0) + 1
     label = "close-up" if params.get("focal_length_mm") == 70.0 else preset.replace("_", " ")

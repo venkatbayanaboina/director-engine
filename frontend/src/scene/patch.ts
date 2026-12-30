@@ -7,7 +7,7 @@ import { presetKeyframes } from "../camera/camera";
 import * as mu from "../camera/math";
 import type * as G from "../schema-types/scene";
 import { normalizeEnvironment, normalizeLight, normalizeObject, normalizeShot } from "./normalize";
-import type { NodeTarget, PatchOp, Scene, SceneObject } from "./types";
+import type { NodeTarget, ObjectTrack, PatchOp, Scene, SceneObject } from "./types";
 
 export class LocalPatchError extends Error {
   constructor(
@@ -57,7 +57,18 @@ export function applyPatchLocal(scene: Scene, ops: readonly PatchOp[]): Scene {
           throw new LocalPatchError("object_locked", `"${op.id}" is locked. Unlock it first, then edit.`);
         }
         if ("id" in op.set && op.set.id !== op.id) throw new LocalPatchError("invalid_patch", "IDs cannot change.");
-        list[idx] = normalizeNode(op.target, { ...cur, ...op.set }) as unknown as Record<string, unknown>;
+        const merged: Record<string, unknown> = { ...cur, ...op.set };
+        if (op.target === "shot" && "duration_s" in op.set && !("object_motion" in op.set)) {
+          // object motion follows a duration change (as the server's patch engine)
+          const old = Number(cur.duration_s);
+          const dur = Number(op.set.duration_s);
+          const k = old > 0 ? dur / old : 1;
+          merged.object_motion = ((cur.object_motion as ObjectTrack[] | undefined) ?? []).map((tr) => ({
+            ...tr,
+            keyframes: tr.keyframes.map((kf) => ({ ...kf, t: Math.min(mu.pyRound(kf.t * k, 6), dur) })),
+          }));
+        }
+        list[idx] = normalizeNode(op.target, merged) as unknown as Record<string, unknown>;
         break;
       }
       case "remove": {
@@ -71,6 +82,7 @@ export function applyPatchLocal(scene: Scene, ops: readonly PatchOp[]): Scene {
         list.splice(idx, 1);
         if (op.target === "object") {
           next.lights = next.lights.filter((l) => l.attached_to !== op.id);
+          for (const sh of next.shots) sh.object_motion = sh.object_motion.filter((tr) => tr.object_id !== op.id);
           for (const o of next.objects) {
             if (o.parent_id === op.id) o.parent_id = null;
             if (o.supported_by === op.id) {
@@ -84,11 +96,14 @@ export function applyPatchLocal(scene: Scene, ops: readonly PatchOp[]): Scene {
       case "set_environment":
         next.environment = normalizeEnvironment({ ...next.environment, ...op.set } as G.Environment);
         break;
+      case "set_style":
+        next.style = { ...next.style, ...(op.set as Partial<Scene["style"]>) };
+        break;
       case "apply_preset": {
         const shot = next.shots.find((s) => s.id === op.shot_id);
         if (!shot) throw new LocalPatchError("invalid_patch", `No shot with ID "${op.shot_id}".`);
         try {
-          shot.keyframes = presetKeyframes(next, op.preset, shot.focus_target, shot.duration_s, op.preset_params ?? null);
+          shot.keyframes = presetKeyframes(next, op.preset, shot.focus_target, shot.duration_s, op.preset_params ?? null, shot);
         } catch (e) {
           throw new LocalPatchError("invalid_patch", e instanceof Error ? e.message : String(e));
         }

@@ -11,6 +11,7 @@ Rules (in addition to docs/05 §9):
   (their world position is kept) and turns objects supported by it into grounded ones. A shot
   focused on it must be retargeted by the same patch. The last object / last shot cannot be removed.
 - `set_environment`: shallow merge; `ground` and `sky` are merged as dicts.
+- `set_style`: shallow merge into `style` (look, mood, notes, palette).
 - `apply_preset`: sets preset (+ preset_params) and regenerates keyframes.
 - Locked objects (FR-VAL-08): updating position / rotation_deg / dimensions / scale / parent_id or
   removing them raises PatchError("object_locked"). Setting `locked: false` (unlock) is allowed.
@@ -28,7 +29,7 @@ from pydantic import BaseModel, ValidationError
 
 from app.scene import camera as cam
 from app.scene import mathutil as mu
-from app.schemas.patch import AddOp, ApplyPresetOp, PatchOp, RemoveOp, SetEnvironmentOp, UpdateOp
+from app.schemas.patch import AddOp, ApplyPresetOp, PatchOp, RemoveOp, SetEnvironmentOp, SetStyleOp, UpdateOp
 from app.schemas.scene import (
     Environment,
     Light,
@@ -36,6 +37,7 @@ from app.schemas.scene import (
     SceneGraph,
     SceneObject,
     Shot,
+    Style,
 )
 
 LOCKED_FIELDS = frozenset({"position", "rotation_deg", "dimensions", "scale", "parent_id"})
@@ -181,6 +183,8 @@ def _op_update(w: _Work, op: UpdateOp, i: int) -> None:
                 merged["keyframes"] = _placeholder_keyframes(merged.get("duration_s"))
             elif "duration_s" in changed:
                 merged["keyframes"] = _scaled_keyframes(node, merged.get("duration_s"))
+        if "duration_s" in changed and "object_motion" not in fields:
+            merged["object_motion"] = _scaled_tracks(node, merged.get("duration_s"))
     new = _validate_node(op.target, merged, i)
     node.clear()
     node.update(new)
@@ -197,6 +201,19 @@ def _scaled_keyframes(shot: dict[str, Any], new_duration: Any) -> list[dict[str,
     kfs[0]["t"] = 0.0
     kfs[-1]["t"] = float(new_duration)
     return list(kfs)
+
+
+def _scaled_tracks(shot: dict[str, Any], new_duration: Any) -> list[dict[str, Any]]:
+    """Object motion follows a duration change: key times scale with the shot."""
+    tracks = copy.deepcopy(shot.get("object_motion") or [])
+    old = float(shot["duration_s"])
+    if not isinstance(new_duration, int | float) or isinstance(new_duration, bool) or old <= 0:
+        return list(tracks)
+    k = float(new_duration) / old
+    for tr in tracks:
+        for kf in tr["keyframes"]:
+            kf["t"] = min(round(kf["t"] * k, 6), float(new_duration))
+    return list(tracks)
 
 
 def _op_remove(w: _Work, op: RemoveOp, i: int) -> None:
@@ -216,6 +233,9 @@ def _op_remove(w: _Work, op: RemoveOp, i: int) -> None:
                 o["supported_by"] = None
                 o["support"] = "grounded"
         w.data["lights"] = [lt for lt in w.items("light") if lt.get("attached_to") != op.id]
+        for shot in w.items("shot"):
+            if shot.get("object_motion"):
+                shot["object_motion"] = [tr for tr in shot["object_motion"] if tr["object_id"] != op.id]
     w.data[_COLLECTION[op.target]] = [n for n in w.items(op.target) if n["id"] != op.id]
     if op.target == "shot":
         w.regen.discard(op.id)
@@ -255,6 +275,14 @@ def _op_set_environment(w: _Work, op: SetEnvironmentOp, i: int) -> None:
         raise PatchError("invalid_patch", f"invalid environment in op {i}", _details(exc, i, "set")) from exc
 
 
+def _op_set_style(w: _Work, op: SetStyleOp, i: int) -> None:
+    style = {**copy.deepcopy(w.data["style"]), **copy.deepcopy(op.set)}
+    try:
+        w.data["style"] = Style.model_validate(style).model_dump(mode="python")
+    except ValidationError as exc:
+        raise PatchError("invalid_patch", f"invalid style in op {i}", _details(exc, i, "set")) from exc
+
+
 def _op_apply_preset(w: _Work, op: ApplyPresetOp, i: int) -> None:
     shot = w.find("shot", op.shot_id)
     if shot is None:
@@ -278,6 +306,7 @@ def _regenerate(w: _Work) -> None:
                 shot["focus_target"],
                 float(shot["duration_s"]),
                 shot.get("preset_params"),
+                motion_shot=graph.shot(shot["id"]),
             )
         except (ValueError, ValidationError) as exc:
             raise _invalid(f"cannot generate keyframes for shot '{shot['id']}': {exc}") from exc
@@ -312,6 +341,8 @@ def apply_patch(scene: SceneGraph, ops: Sequence[PatchOp]) -> SceneGraph:
             _op_remove(w, op, i)
         elif isinstance(op, SetEnvironmentOp):
             _op_set_environment(w, op, i)
+        elif isinstance(op, SetStyleOp):
+            _op_set_style(w, op, i)
         elif isinstance(op, ApplyPresetOp):
             _op_apply_preset(w, op, i)
         else:  # pragma: no cover - PatchOp is a closed union

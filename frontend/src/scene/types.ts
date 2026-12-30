@@ -26,6 +26,19 @@ export interface Environment {
   bounds: Vec3;
 }
 
+export type Layer = "scene" | "backdrop";
+export type ScatterRegion = "box" | "ring" | "shell";
+
+export interface Scatter {
+  count: number;
+  region: ScatterRegion;
+  region_size: Vec3;
+  inner_ratio: number;
+  seed: number;
+  scale_jitter: number;
+  rotation_jitter_deg: number;
+}
+
 export interface SceneObject {
   id: string;
   name: string;
@@ -38,6 +51,10 @@ export interface SceneObject {
   scale: Vec3;
   color: string | null;
   material_hint: string;
+  emissive: boolean;
+  emission_strength: number;
+  layer: Layer;
+  scatter: Scatter | null;
   support: Support;
   supported_by: string | null;
   parent_id: string | null;
@@ -70,6 +87,22 @@ export interface CameraKeyframe {
   interp: Interp;
 }
 
+/** A moving object's local transform at shot time t (schema 1.1, motion mot-1). */
+export interface ObjectKeyframe {
+  t: number;
+  position: Vec3;
+  /** null: the object's own rotation */
+  rotation_deg: Vec3 | null;
+  /** null: the object's own scale */
+  scale: Vec3 | null;
+  interp: Interp;
+}
+
+export interface ObjectTrack {
+  object_id: string;
+  keyframes: ObjectKeyframe[];
+}
+
 export interface Shot {
   id: string;
   name: string;
@@ -80,14 +113,15 @@ export interface Shot {
   focus_target: string;
   keyframes: CameraKeyframe[];
   shot_prompt: string;
+  object_motion: ObjectTrack[];
 }
 
 export interface Scene {
-  schema_version: "1.0";
+  schema_version: "1.0" | "1.1";
   scene_id: string;
   title: string;
   prompt: string;
-  style: { look: string; mood: string; notes: string };
+  style: { look: string; mood: string; notes: string; palette: string };
   environment: Environment;
   render: { fps: number; resolution: Vec2 };
   objects: SceneObject[];
@@ -103,6 +137,7 @@ export type PatchOp =
   | { op: "update"; target: NodeTarget; id: string; set: Record<string, unknown> }
   | { op: "remove"; target: NodeTarget; id: string }
   | { op: "set_environment"; set: Record<string, unknown> }
+  | { op: "set_style"; set: Record<string, unknown> }
   | { op: "apply_preset"; shot_id: string; preset: Preset; preset_params?: Record<string, number> | null };
 
 export interface Fix {
@@ -125,4 +160,6 @@ export interface ValidationReport {
   fixes: Fix[];
   warnings: Issue[];
   errors: Issue[];
+  /** Look advice for the video model (L1–L3); shown quietly, never auto-fixed. */
+  advice: Issue[];
 }

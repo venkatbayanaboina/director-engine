@@ -4,8 +4,9 @@ An object is *visible in a shot* when it is not hidden (`visible: false`) and it
 the view frustum of ANY sampled frame. Frames are sampled every `FRAME_STEP`-th frame plus the last one.
 The frustum uses the pass worker's camera (sensor-fit horizontal, 36 mm sensor, aspect of the pass /
 render resolution), near = 0.1 m and far = `FAR_M`. The pass worker's far plane (camera.json rule)
-always encloses all scene geometry (capped at 5000 m), so the far plane never culls anything closer;
-`FAR_M` is that cap.
+always encloses all scene-layer geometry (capped at 40 km), so the far plane never culls anything
+closer; `FAR_M` is that cap. Backdrop objects (planets) have no far limit: the pass worker always
+fits them behind the scene (app/scene/backdrop.py).
 
 The test is conservative (an AABB is culled only when all 8 corners lie outside the same frustum
 plane) and the frustum is widened by `ANGLE_MARGIN` so motion between sampled frames is covered.
@@ -15,16 +16,17 @@ by objects outside the frustum are a known limitation — such objects can darke
 
 from __future__ import annotations
 
+import math
 from collections.abc import Sequence
 
 from app.scene import camera as cam
 from app.scene import mathutil as mu
 from app.schemas.scene import SceneGraph, Shot
 
-VISIBILITY_VERSION = "vis-1"
+VISIBILITY_VERSION = "vis-2"  # vis-2: backdrops never far-culled
 FRAME_STEP = 4
 NEAR_M = 0.1
-FAR_M = 5000.0
+FAR_M = 40000.0
 ANGLE_MARGIN = 1.05  # tan(half-fov) widened by 5 %
 
 
@@ -86,7 +88,8 @@ def visible_object_ids(scene: SceneGraph, shot_id: str, resolution: Sequence[int
         if not obj.visible:
             continue
         lo, hi = cam.object_world_aabb(scene, obj)
-        if any(aabb_in_frustum(lo, hi, c2w, f, aspect) for c2w, f in frames):
+        far = math.inf if obj.layer == "backdrop" else FAR_M
+        if any(aabb_in_frustum(lo, hi, c2w, f, aspect, far=far) for c2w, f in frames):
             out.append(obj.id)
     return out
 

@@ -30,7 +30,14 @@ from app.llm.schema_utils import planner_json_schema
 from app.scene import camera
 from app.scene.patch_engine import error_path
 from app.schemas.report import ValidationReport
-from app.schemas.scene import MAX_SHOTS, SCHEMA_VERSION, SceneGraph
+from app.schemas.scene import (
+    MAX_MOVING_OBJECTS,
+    MAX_SHOT_DURATION_S,
+    MAX_SHOTS,
+    MIN_SHOT_DURATION_S,
+    SCHEMA_VERSION,
+    SceneGraph,
+)
 from app.validate import validator
 
 PROMPT_VERSION = PLANNER_PROMPT_VERSION
@@ -109,7 +116,8 @@ def _normalize(
             if shot.get("preset") not in PRESETS:
                 shot["preset"] = "dolly_in"
             dur = shot.get("duration_s")
-            if not isinstance(dur, int | float) or not 2.0 <= float(dur) <= 10.0:
+            ok_dur = isinstance(dur, int | float) and MIN_SHOT_DURATION_S <= float(dur) <= MAX_SHOT_DURATION_S
+            if not ok_dur:
                 shot["duration_s"] = DEFAULT_DURATION_S
             if shot["preset"] != "custom" or not shot.get("keyframes"):
                 # placeholder; regenerated from the preset once the objects are known
@@ -120,9 +128,41 @@ def _normalize(
                 ]
             if obj_ids and shot.get("focus_target") not in obj_ids:
                 shot["focus_target"] = obj_ids[0]
+            if "object_motion" in shot:
+                shot["object_motion"] = _clean_motion(
+                    shot.get("object_motion"), obj_ids, float(shot["duration_s"])
+                )
             out.append(shot)
         data["shots"] = out
     return data
+
+
+def _clean_motion(raw: Any, obj_ids: list[Any], duration: float) -> list[dict[str, Any]]:
+    """Lenient repair of LLM object tracks: unknown/duplicate objects dropped, key times clamped
+    into [0, duration] and sorted (the schema then checks the rest)."""
+    if not isinstance(raw, list):
+        return []
+    out: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for tr in raw:
+        if not isinstance(tr, dict):
+            continue
+        oid = tr.get("object_id")
+        if not isinstance(oid, str) or oid not in obj_ids or oid in seen:
+            continue
+        keys = [
+            k
+            for k in (tr.get("keyframes") or [])
+            if isinstance(k, dict) and isinstance(k.get("t"), int | float)
+        ]
+        if not keys:
+            continue
+        for k in keys:
+            k["t"] = min(max(float(k["t"]), 0.0), duration)
+        keys.sort(key=lambda k: k["t"])
+        seen.add(oid)
+        out.append({**tr, "keyframes": keys[:64]})
+    return out[:MAX_MOVING_OBJECTS]
 
 
 def _with_preset_keyframes(scene: SceneGraph) -> SceneGraph:
@@ -132,7 +172,7 @@ def _with_preset_keyframes(scene: SceneGraph) -> SceneGraph:
         if shot.preset == "custom":
             continue
         kfs = camera.preset_keyframes(
-            scene, shot.preset, shot.focus_target, shot.duration_s, shot.preset_params
+            scene, shot.preset, shot.focus_target, shot.duration_s, shot.preset_params, motion_shot=shot
         )
         data["shots"][k]["keyframes"] = [kf.model_dump() for kf in kfs]
         changed = True

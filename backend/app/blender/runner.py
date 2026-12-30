@@ -23,6 +23,13 @@ units (r155+, `decay = 2`), so the browser preview uses it unchanged:
   Scenes without lights get one default sun: intensity 2.5, direction (−0.4, −1, −0.3).
   Area lights without `direction` face −Y (down). Positions are world coordinates (`attached_to`
   is informational in P3).
+
+Schema 1.1: a scatter group becomes ONE merged mesh (its instances from `scatter.instance_matrices`,
+one seg colour for the group); backdrop objects are moved and scaled per shot (`backdrop.py`) so the
+far plane, and with it the linear depth precision, follows the scene layer only. Moving objects
+(`Shot.object_motion`, `motion.py`) and lights attached to them carry `frame_matrices`, one world matrix
+per payload frame, pre-sampled like the camera; a shot with motion always renders seg, and camera.json
+lists `moving_objects` so the scorer can mask them.
 """
 
 from __future__ import annotations
@@ -44,6 +51,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
+import numpy as np
 from pydantic import BaseModel, Field
 
 from app.assets import gltf_io as gio
@@ -52,10 +60,13 @@ from app.assets.store import resolve_ref_asset
 from app.blender import passes as pp
 from app.scene import camera as cam
 from app.scene import mathutil as mu
+from app.scene import motion as mot
+from app.scene.backdrop import backdrop_transforms, far_with_backdrops
 from app.scene.hashing import scene_hash
+from app.scene.scatter import instance_matrices, local_extent
 from app.schemas.scene import Light, PrimitiveAsset, SceneGraph, SceneObject
 
-COMPILER_VERSION = "bpy-2"  # must equal COMPILER_VERSION in compile_bpy.py (P6: seg pass, .glb meshes)
+COMPILER_VERSION = "bpy-4"  # must equal compile_bpy.py (P6: seg, .glb; Q1: emissive clay; Q4: moving objects)
 PAYLOAD_VERSION = "de-bpy-payload-1"
 CAMJSON_VERSION = "camjson-1"
 COMPILE_SCRIPT = Path(__file__).with_name("compile_bpy.py")
@@ -65,8 +76,13 @@ ALL_PASSES = ("depth", "normal", "edge", "clay", "seg")
 DEFAULT_PASSES = ("depth", "normal", "edge", "clay")  # seg (FR-PAS-09) is optional
 NEAR_M = 0.1
 FAR_MARGIN = 1.05
+SCENE_FAR_CAP_M = 40000.0  # covers the largest bounds (±10 km) from anywhere inside them
+SCATTER_WARN_VERTICES = 1_000_000  # a group this big makes slow passes
+SCATTER_MAX_VERTICES = 4_000_000  # above this a group's instances are drawn as boxes
+MOTION_FAR_STEP = 6  # sampled frames between moving-object far-plane checks
 CAMERA_TOLERANCE = 1e-5
 DEFAULT_TIMEOUT_S = 1800.0
+TIMEOUT_PER_FRAME_S = 2.0  # long shots (up to 60 s, Q5): the timeout grows with the frame count
 SEED = 0
 # Cycles' Vector Transform "camera" space looks down +Z; flip so +Z points toward the camera.
 NORMAL_FLIP_Z = True
@@ -215,6 +231,25 @@ def _object_mesh(obj: SceneObject, warnings: list[str]) -> tuple[list[Any], list
     return [list(v) for v in verts], [list(t) for t in tris]
 
 
+def _scatter_mesh(
+    obj: SceneObject, verts: list[Any], tris: list[Any], warnings: list[str]
+) -> tuple[list[Any], list[Any]]:
+    """All instances of a scatter group merged into one mesh in the object's local frame."""
+    mats = instance_matrices(obj)
+    if len(verts) * len(mats) > SCATTER_MAX_VERTICES:
+        warnings.append(f"object '{obj.id}': {len(mats)} instances are too detailed; drawn as boxes")
+        bv, bt = primitive_mesh("box", obj.dimensions, None)
+        verts, tris = [list(v) for v in bv], [list(t) for t in bt]
+    elif len(verts) * len(mats) > SCATTER_WARN_VERTICES:
+        warnings.append(f"object '{obj.id}': {len(verts) * len(mats)} vertices; passes will be slow")
+    v = np.asarray(verts, dtype=np.float64).reshape(-1, 3)
+    m = np.asarray(mats, dtype=np.float64)  # (k, 4, 4)
+    world = np.einsum("kij,nj->kni", m[:, :3, :3], v) + m[:, None, :3, 3]
+    t = np.asarray(tris, dtype=np.int64).reshape(-1, 3)
+    offs = (np.arange(len(mats), dtype=np.int64) * len(v))[:, None, None]
+    return world.reshape(-1, 3).tolist(), (t[None, :, :] + offs).reshape(-1, 3).tolist()
+
+
 def _corners(m: mu.Mat4, dims: Sequence[float]) -> list[mu.V3]:
     hx, hy, hz = (float(d) / 2.0 for d in dims)
     return [
@@ -232,7 +267,7 @@ def _far_plane(points: list[mu.V3], c2ws: list[mu.Mat4]) -> float:
         for p in points:
             far = max(far, -mu.transform_point(w2c, p)[2])
     far = math.ceil(far * FAR_MARGIN + 0.5)
-    return float(min(max(far, NEAR_M + 10.0), 5000.0))
+    return float(min(max(far, NEAR_M + 10.0), SCENE_FAR_CAP_M))
 
 
 def build_payload(
@@ -256,31 +291,68 @@ def build_payload(
     fps = scene.render.fps
     warnings: list[str] = []
 
-    objects: list[dict[str, Any]] = []
-    points: list[mu.V3] = []
-    palette = pp.segmentation_palette([o.id for o in scene.objects if o.visible])
-    for obj in scene.objects:
-        if not obj.visible:
-            continue
-        verts, tris = _object_mesh(obj, warnings)
-        m = cam.object_world_matrix(scene, obj)
-        points.extend(_corners(m, obj.dimensions))
-        objects.append(
-            {
-                "id": obj.id,
-                "vertices": verts,
-                "triangles": tris,
-                "color_linear": srgb_hex_to_linear(obj.color or "#808080"),
-                "seg_rgb": _hex_rgb(palette[obj.id]),
-                "matrix_world": to_blender(m),
-            }
-        )
+    samples = cam.sample_shot(shot, fps)[::frame_step]
+    c2ws = [cam.camera_matrix(s) for s in samples]
     env = scene.environment
+    visible = [o for o in scene.objects if o.visible]
+    moving = mot.moving_ids(scene, shot)
+    times = [float(s["t"]) for s in samples]
+    # far plane from the scene layer (and the ground) only; backdrops are then fitted behind it
+    points: list[mu.V3] = []
+    path_times = times[::MOTION_FAR_STEP] + times[-1:]
+    for obj in visible:
+        if obj.layer == "scene":
+            if obj.id in moving:
+                for t in path_times:
+                    points.extend(_corners(mot.world_matrix_at(scene, shot, obj, t), local_extent(obj)))
+            else:
+                points.extend(_corners(cam.object_world_matrix(scene, obj), local_extent(obj)))
     if env.ground.kind == "plane":
-        gw, gd = (float(s) for s in env.ground.size)
+        gw, gd = (float(x) for x in env.ground.size)
+        ground_m = mu.compose_trs([0.0, env.floor_y, 0.0], [0.0, 0.0, 0.0], [1.0, 1.0, 1.0])
+        points.extend(_corners(ground_m, [gw, 0.0, gd]))
+    far = _far_plane(points, c2ws)
+    moved = backdrop_transforms(scene, shot, far, warnings)
+    backdrop_points: list[mu.V3] = []
+
+    objects: list[dict[str, Any]] = []
+    palette = pp.segmentation_palette([o.id for o in visible])
+    for obj in visible:
+        verts, tris = _object_mesh(obj, warnings)
+        if obj.scatter is not None:
+            verts, tris = _scatter_mesh(obj, verts, tris, warnings)
+        per_frame: list[mu.Mat4] | None = None
+        if obj.id in moving:
+            per_frame = [mot.world_matrix_at(scene, shot, obj, t) for t in times]
+            if obj.id in moved:
+                per_frame = [mu.matmul(moved[obj.id], mf) for mf in per_frame]
+            m = per_frame[0]
+        else:
+            m = cam.object_world_matrix(scene, obj)
+            if obj.id in moved:
+                m = mu.matmul(moved[obj.id], m)
+        if obj.layer == "backdrop":
+            for mf in per_frame[::MOTION_FAR_STEP] + per_frame[-1:] if per_frame else [m]:
+                backdrop_points.extend(_corners(mf, local_extent(obj)))
+        item: dict[str, Any] = {
+            "id": obj.id,
+            "vertices": verts,
+            "triangles": tris,
+            "color_linear": srgb_hex_to_linear(obj.color or "#808080"),
+            "seg_rgb": _hex_rgb(palette[obj.id]),
+            "matrix_world": to_blender(m),
+            "emission": float(obj.emission_strength) if obj.emissive else 0.0,
+        }
+        if per_frame is not None:
+            # one matrix per payload frame (same order as payload["frames"]); keyed CONSTANT in Blender
+            item["frame_matrices"] = [to_blender(mf) for mf in per_frame]
+        objects.append(item)
+    if backdrop_points:
+        far = far_with_backdrops(far, backdrop_points, c2ws)
+    if env.ground.kind == "plane":
+        gw, gd = (float(x) for x in env.ground.size)
         verts_g, tris_g = primitive_mesh("plane", [gw, 0.01, gd], None)
         m = mu.compose_trs([0.0, env.floor_y, 0.0], [0.0, 0.0, 0.0], [1.0, 1.0, 1.0])
-        points.extend(_corners(m, [gw, 0.0, gd]))
         objects.append(
             {
                 "id": "de_ground",
@@ -294,7 +366,18 @@ def build_payload(
     if not objects:
         warnings.append("no visible geometry: passes will be empty (all sky)")
 
-    lights = [light_payload(lt) for lt in scene.lights]
+    lights = []
+    for lt in scene.lights:
+        lp = light_payload(lt)
+        if lt.attached_to and lt.attached_to in moving:
+            frames_m = []
+            for t in times:
+                pos, direction = mot.light_at(scene, shot, lt, t)
+                moved_lt = lt.model_copy(update={"position": pos, "direction": direction})
+                frames_m.append(light_payload(moved_lt)["matrix_world"])
+            lp["matrix_world"] = frames_m[0]
+            lp["frame_matrices"] = frames_m
+        lights.append(lp)
     if not lights:
         default = Light(
             id="de_default_sun",
@@ -304,9 +387,6 @@ def build_payload(
         )
         lights.append(light_payload(default))
 
-    samples = cam.sample_shot(shot, fps)[::frame_step]
-    c2ws = [cam.camera_matrix(s) for s in samples]
-    far = _far_plane(points, c2ws)
     frames_payload = []
     frames_doc = []
     for s, c2w in zip(samples, c2ws, strict=True):
@@ -333,8 +413,9 @@ def build_payload(
         )
 
     render = [p for p in ("depth", "normal", "clay") if p in passes or (p != "clay" and "edge" in passes)]
-    if "seg" in passes:
-        render.append("seg")
+    moving_visible = sorted(o.id for o in visible if o.id in moving)
+    if "seg" in passes or moving_visible:
+        render.append("seg")  # moving objects need seg: Camera Lock scoring masks them out
     ambient = AMBIENT_THREE / math.pi
     payload: dict[str, Any] = {
         "payload_version": PAYLOAD_VERSION,
@@ -376,6 +457,9 @@ def build_payload(
         "segmentation": palette,
         "frames": frames_doc,
     }
+    if moving_visible:
+        camera_doc["moving_objects"] = moving_visible
+        camera_doc["motion_version"] = mot.MOTION_VERSION
     return payload, camera_doc, warnings
 
 
@@ -549,7 +633,9 @@ def render_passes(
                     errors.append(line[len("DE_ERROR ") :])
 
             t_bl = time.perf_counter()
-            code, tail = _run_blender(cmd, timeout_s=timeout_s, cancel=cancel, on_line=on_line)
+            n_frames = len(camera_doc.get("frames", [])) or 1
+            limit = max(timeout_s, TIMEOUT_PER_FRAME_S * n_frames)
+            code, tail = _run_blender(cmd, timeout_s=limit, cancel=cancel, on_line=on_line)
             timings["blender_total"] = time.perf_counter() - t_bl
         meta_path = work / "blender_meta.json"
         if code != 0 or errors or not meta_path.is_file():
@@ -600,7 +686,7 @@ def render_passes(
         out_dir=out_dir,
         shot_id=shot_id,
         scene_hash=str(camera_doc["scene_hash"]),
-        passes=[p for p in ALL_PASSES if p in passes],
+        passes=[p for p in ALL_PASSES if p in passes or (p == "seg" and p in payload["passes"])],
         frame_count=int(camera_doc["frame_count"]),
         fps=int(camera_doc["fps"]),
         width=int(camera_doc["width"]),

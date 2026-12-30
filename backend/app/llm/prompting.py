@@ -14,8 +14,8 @@ from pathlib import Path
 from app.schemas.categories import CATEGORY_NAMES, typical_dimensions
 from app.schemas.scene import Preset
 
-PLANNER_PROMPT_VERSION = "planner-v2"  # v2 (P6): up to 12 shots when asked (FR-CAM-05)
-EDITOR_PROMPT_VERSION = "editor-v2"  # v2 (P6): shot add / remove / reorder
+PLANNER_PROMPT_VERSION = "planner-v4"  # v2: 12 shots; v3: on_object / flying; v4: key light, palette, glow
+EDITOR_PROMPT_VERSION = "editor-v4"  # v2 (P6): shots; v3: support for new objects; v4: palette, glow
 COMPACT_PROMPT_VERSION = "compact-1"  # short rule summaries for fine-tuned adapters (P7)
 PROMPT_PROFILES: tuple[str, ...] = ("full", "compact")
 _DIR = Path(__file__).resolve().parent / "prompts"
@@ -72,13 +72,13 @@ def _planner_prompt(profile: str) -> str:
     if profile == "compact":
         tpl = (_DIR / "planner_compact.md").read_text(encoding="utf-8").strip()
         return tpl.replace("{{PRESETS}}", ", ".join(_PRESETS))
-    tpl = (_DIR / "planner_v2.md").read_text(encoding="utf-8")
+    tpl = (_DIR / "planner_v4.md").read_text(encoding="utf-8")
     return tpl.replace("{{PRESETS}}", presets_list()).replace("{{CATEGORIES}}", categories_table())
 
 
 @cache
 def _editor_prompt(profile: str) -> str:
-    name = "editor_compact.md" if profile == "compact" else "editor_v2.md"
+    name = "editor_compact.md" if profile == "compact" else "editor_v4.md"
     tpl = (_DIR / name).read_text(encoding="utf-8")
     if profile == "compact":
         tpl = tpl.strip()

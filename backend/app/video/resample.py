@@ -41,12 +41,13 @@ def validate_duration(duration_s: float, caps: BackendCaps) -> int:
     if not (MIN_DURATION_S - _EPS <= duration_s <= MAX_DURATION_S + _EPS):
         raise VideoError(
             "unsupported_backend_params",
-            f"Shot duration {duration_s:.2f} s is outside the supported 2–10 s range. "
+            f"Shot duration {duration_s:.2f} s is outside the supported "
+            f"{MIN_DURATION_S:g}–{MAX_DURATION_S:g} s range. "
             "Change the shot duration and lock the scene again.",
             details=[{"path": "shots[].duration_s", "issue": "out_of_range"}],
         )
     n = native_frame_count(duration_s, caps.fps, caps.frame_rule)
-    if n > caps.max_frames:
+    if n > caps.max_frames and not caps.supports_continuation:
         max_s = (caps.max_frames - 1) / caps.fps
         raise VideoError(
             "unsupported_backend_params",

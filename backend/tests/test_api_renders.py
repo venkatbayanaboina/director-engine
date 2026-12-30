@@ -107,12 +107,12 @@ def test_render_request_validation(client: TestClient) -> None:
     assert r.status_code == 422 and r.json()["error"]["code"] == "unsupported_backend_params"
     r = client.post(url, json={"backend": "fake_local", "controls": ["edge"]})
     assert r.status_code == 422 and r.json()["error"]["code"] == "unsupported_backend_params"
-    # a 10 s shot exceeds Wan's 81-frame limit
-    _, _, lock10, shot10 = short_scene_lock(client, duration=10.0)
-    r = client.post(f"{API}/locks/{lock10}/shots/{shot10}/renders", json={"backend": "wan22_vace"})
+    # an 11 s shot is over LTX's 257-frame limit, and LTX does not chain segments (Wan does, Q5)
+    _, _, lock11, shot11 = short_scene_lock(client, duration=11.0)
+    r = client.post(f"{API}/locks/{lock11}/shots/{shot11}/renders", json={"backend": "ltx098_depth"})
     assert r.status_code == 422 and r.json()["error"]["code"] == "unsupported_backend_params"
     assert "frames" in r.json()["error"]["message"]
-    r = client.post(f"{API}/locks/{lock10}/shots/{shot10}/renders", json={"backend": "cosmos_transfer25"})
+    r = client.post(f"{API}/locks/{lock11}/shots/{shot11}/renders", json={"backend": "cosmos_transfer25"})
     assert r.status_code == 422  # cosmos offers only the "high" tier
 
 
@@ -139,7 +139,7 @@ def test_render_end_to_end_with_fake_backend_and_rescore(client: TestClient) -> 
     }  # fmt: skip
     assert expected <= set(render)
     assert render["lock_id"] == lock_id and render["backend"] == "fake_local" and render["tier"] == "draft"
-    assert render["fps"] == 16 and render["frames"] == 33 and render["template_version"] == "vp-1"
+    assert render["fps"] == 16 and render["frames"] == 33 and render["template_version"] == "vp-1.1"
     assert render["seed"] in {a["seed"] for a in render["attempts"]}
     assert set(render["gpu"]) == {"type", "seconds", "cost_estimate_usd", "cold_start_s"}
     cl = render["camera_lock"]

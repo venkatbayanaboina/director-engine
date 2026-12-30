@@ -62,7 +62,13 @@ def get_provider(name: str | None = None, *, settings: LLMSettings | None = None
     if pname == "gemini":
         from app.llm.providers.gemini import GeminiProvider
 
-        return GeminiProvider(api_key=s.gemini_api_key, model=model, timeout_s=s.timeout_s)
+        return GeminiProvider(
+            api_key=s.gemini_api_key,
+            model=model,
+            timeout_s=s.timeout_s,
+            schema_mode=s.gemini_schema,
+            thinking=s.effort,
+        )
     if pname == "openai_compatible":
         from app.llm.providers.openai import OpenAICompatibleProvider
 

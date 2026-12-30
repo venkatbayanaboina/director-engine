@@ -13,7 +13,8 @@ import time
 from typing import Final
 
 ALPHABET: Final = "0123456789abcdefghjkmnpqrstvwxyz"  # Crockford base32, lower case
-PREFIXES: Final = frozenset({"prj", "scn", "lck", "job", "rnd", "pas", "req", "llm", "scr", "ast"})
+# lks = look draft set (Q6)
+PREFIXES: Final = frozenset({"prj", "scn", "lck", "job", "rnd", "pas", "req", "llm", "scr", "ast", "lks"})
 _BODY_LEN: Final = 26
 _RAND_BITS: Final = 80
 _ID_RE: Final = re.compile(r"^([a-z]{3})_([0-9a-hjkmnp-tv-z]{26})$")

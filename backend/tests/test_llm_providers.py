@@ -307,23 +307,73 @@ def test_gemini_request_and_parse() -> None:
         json={
             "candidates": [{"content": {"parts": [{"text": '{"a": 7}'}]}, "finishReason": "STOP"}],
             "usageMetadata": {"promptTokenCount": 30, "candidatesTokenCount": 8, "thoughtsTokenCount": 2},
-            "modelVersion": "gemini-2.5-flash",
+            "modelVersion": "gemini-3.5-flash-lite",
         },
     )
+    schema = {"type": "object", "properties": {"op": {"const": "add", "default": "add", "pattern": "x"}}}
+
+    # default: schema mode "prompt" -> schema in the system instruction, thinking level "low"
     rec = Recorder([resp])
     p = GeminiProvider(
-        api_key=SecretStr(SECRET), model="gemini-2.5-flash", transport=rec.transport(), sleep=_no_sleep
+        api_key=SecretStr(SECRET), model="gemini-3.5-flash-lite", transport=rec.transport(), sleep=_no_sleep
     )
-    schema = {"type": "object", "properties": {"op": {"const": "add", "default": "add", "pattern": "x"}}}
     r = p.generate_json("SYS", "USER", schema, schema_name="X", max_tokens=100, temperature=0.2)
     req = rec.requests[0]
-    assert req.url.path.endswith("/models/gemini-2.5-flash:generateContent")
+    assert req.url.path.endswith("/models/gemini-3.5-flash-lite:generateContent")
     assert SECRET not in str(req.url) and req.headers["x-goog-api-key"] == SECRET
     gc = rec.body()["generationConfig"]
-    assert gc["responseMimeType"] == "application/json"
-    assert gc["responseJsonSchema"]["properties"]["op"] == {"enum": ["add"]}
-    assert rec.body()["systemInstruction"]["parts"][0]["text"] == "SYS"
+    assert gc["responseMimeType"] == "application/json" and "responseJsonSchema" not in gc
+    assert gc["thinkingConfig"] == {"thinkingLevel": "low"}
+    sys_text = rec.body()["systemInstruction"]["parts"][0]["text"]
+    assert sys_text.startswith("SYS\n\nReturn ONLY a JSON object") and '"op":{"enum":["add"]}' in sys_text
     assert r.parsed == {"a": 7} and (r.input_tokens, r.output_tokens) == (30, 10)
+
+    # strict: responseJsonSchema, system untouched; older models get no thinkingLevel
+    rec = Recorder([resp])
+    p = GeminiProvider(
+        api_key=SecretStr(SECRET),
+        model="gemini-2.5-pro",
+        schema_mode="strict",
+        transport=rec.transport(),
+        sleep=_no_sleep,
+    )
+    p.generate_json("SYS", "USER", schema, schema_name="X", max_tokens=100, temperature=0.2)
+    gc = rec.body()["generationConfig"]
+    assert gc["responseJsonSchema"]["properties"]["op"] == {"enum": ["add"]} and "thinkingConfig" not in gc
+    assert rec.body()["systemInstruction"]["parts"][0]["text"] == "SYS"
+
+
+def test_gemini_thinking_level_rules() -> None:
+    from app.llm.providers.gemini import thinking_level_for
+
+    assert thinking_level_for("gemini-3.8-flash", "low") == "low"
+    assert thinking_level_for("models/gemini-4-neon", "HIGH") == "high"
+    assert thinking_level_for("gemini-helium", "medium") == "medium"
+    for model, effort in [("gemini-2.5-flash", "low"), ("gemma-4-31b-it", "low"), ("gemini-3.8-flash", "")]:
+        assert thinking_level_for(model, effort) is None
+
+
+def test_gemini_retries_high_demand_twice() -> None:
+    busy = httpx.Response(
+        503, json={"error": {"message": "This model is currently experiencing high demand."}}
+    )
+    ok = httpx.Response(
+        200, json={"candidates": [{"content": {"parts": [{"text": '{"a": 1}'}]}, "finishReason": "STOP"}]}
+    )
+    rec = Recorder([busy, busy, ok])
+    slept: list[float] = []
+    p = GeminiProvider(
+        api_key=SecretStr(SECRET), model="gemini-3.8-flash", transport=rec.transport(), sleep=slept.append
+    )
+    assert p.generate_json("s", "u", SCHEMA, schema_name="X", max_tokens=10, temperature=0).parsed == {"a": 1}
+    assert len(rec.requests) == 3 and slept == [1.0, 2.0]
+    rec = Recorder([busy, busy, busy])
+    p = GeminiProvider(
+        api_key=SecretStr(SECRET), model="gemini-3.8-flash", transport=rec.transport(), sleep=_no_sleep
+    )
+    with pytest.raises(LLMUnavailable, match="high demand"):
+        p.generate_json("s", "u", SCHEMA, schema_name="X", max_tokens=10, temperature=0)
+    assert len(rec.requests) == 3
 
 
 def test_gemini_bad_finish() -> None:

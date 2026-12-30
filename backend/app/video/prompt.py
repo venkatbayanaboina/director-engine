@@ -2,11 +2,13 @@
 
 Deterministic: identical (scene, shot, override) → identical prompt string. Layout::
 
-    {look}[, {mood}]. {time-of-day phrase}, {weather phrase}. Scene: {objects}. Camera: {move}.
-    [{shot prompt}.] [{style notes}.]
+    {look}[, {mood}]. [Color palette: {palette}.] {time-of-day phrase}, {weather phrase}.
+    Scene: {objects}. Camera: {move}. [{shot prompt}.] [{style notes}.]
 
 * Objects: visible objects, the shot's focus target first, then scene order; identical
   (name, material) pairs are grouped ("two streetlamps"); at most ``MAX_OBJECTS_IN_PROMPT``.
+* Emissive objects are described as glowing ("a glowing beacon (red light)").
+* This template is the fallback of the LLM shot prompt writer (``app/video/shot_prompt.py``, vp-2).
 * Weather/time of day come from the environment (ADR-013: weather is prompt conditioning, not
   geometry).
 * User and LLM text is treated as data: whitespace collapsed, control characters removed,
@@ -19,7 +21,7 @@ import re
 
 from app.schemas.scene import SceneGraph, SceneObject, Shot
 
-TEMPLATE_VERSION = "vp-1"
+TEMPLATE_VERSION = "vp-1.1"  # 1.1: palette, glowing objects
 MAX_OBJECTS_IN_PROMPT = 12
 MAX_PROMPT_CHARS = 1500
 
@@ -90,9 +92,13 @@ def _describe(obj: SceneObject, count: int) -> str:
     name = clean_text(obj.name, 80).lower()
     material = clean_text(obj.material_hint, 80)
     if count > 1:
+        if obj.emissive and "glow" not in name:
+            name = f"glowing {name}"
         num = _NUMBERS[count] if count < len(_NUMBERS) else str(count)
         phrase = f"{num} {_plural(name)}"
     else:
+        if obj.emissive and "glow" not in name:
+            name = f"glowing {name}"
         phrase = (
             name if re.match(r"^(a|an|the)\b", name) else (("an " if name[:1] in "aeiou" else "a ") + name)
         )
@@ -111,11 +117,12 @@ def object_phrases(scene: SceneGraph, shot: Shot) -> list[str]:
     order: list[tuple[str, str]] = []
     for obj in _ordered_objects(scene, shot):
         key = (clean_text(obj.name, 80).lower(), clean_text(obj.material_hint, 80).lower())
+        copies = obj.scatter.count if obj.scatter is not None else 1  # a group: "forty asteroids"
         if key in groups:
             first, n = groups[key]
-            groups[key] = (first, n + 1)
+            groups[key] = (first, n + copies)
         else:
-            groups[key] = (obj, 1)
+            groups[key] = (obj, copies)
             order.append(key)
     return [_describe(*groups[k]) for k in order[:MAX_OBJECTS_IN_PROMPT]]
 
@@ -130,6 +137,9 @@ def compose_prompt(scene: SceneGraph, shot_id: str, override: str | None = None)
     look = clean_text(style.look, 200) or "cinematic photoreal"
     mood = clean_text(style.mood, 200)
     parts = [f"{look}, {mood}" if mood else look]
+    palette = clean_text(style.palette, 200)
+    if palette:
+        parts.append(f"Color palette: {palette}")
     parts.append(f"{TIME_OF_DAY[env.time_of_day]}, {WEATHER[env.weather]}")
     objs = object_phrases(scene, shot)
     if objs:

@@ -13,10 +13,13 @@ Passes are rendered WITHOUT the compositor, via view-layer material overrides:
   normal — Cycles, same settings, emission = camera-space shading normal · 0.5 + 0.5, 8-bit RGB PNG.
            Sky = (0, 0, 0).
   clay   — EEVEE, uniform diffuse grey, scene lights + small ambient, 'Standard' view, 8-bit RGB PNG.
+           Emissive objects glow in their own colour: object custom properties `de_emit` (strength)
+           and `de_emit_rgb` (linear colour), read by Attribute nodes of type OBJECT.
   seg    — Cycles, same settings as depth: emission = Object Info color (each object's `color` is set to
            its exact palette value / 255), 'Raw' view, 8-bit RGB PNG, world and ground black: one flat,
            exact, unique color per object, no anti-aliasing (FR-PAS-09).
 Each pass is one animation render (camera keyed on every rendered frame with CONSTANT interpolation).
+Moving objects and lights (`frame_matrices`, one world matrix per payload frame) are keyed the same way.
 stdout protocol: `DE_PROGRESS <0..1> <pass>`, `DE_TIMING <pass> <seconds>`, `DE_WARNING <text>`.
 Files written: out_dir/<pass>/frame_####.png (#### = shot frame index + 1) and out_dir/blender_meta.json.
 """
@@ -31,7 +34,7 @@ import bmesh
 import bpy
 from mathutils import Matrix
 
-COMPILER_VERSION = "bpy-2"
+COMPILER_VERSION = "bpy-4"
 PAYLOAD_VERSION = "de-bpy-payload-1"
 SMOOTH_ANGLE_DEG = 30.0
 DATA_PASSES = ("depth", "normal", "seg")
@@ -101,6 +104,18 @@ def make_material(name, rgb_linear):
     return mat
 
 
+def key_motion(ob, payload, frame_matrices):
+    """Key loc/rot/scale on every payload frame, CONSTANT interpolation (motion is pre-sampled, ADR-012)."""
+    bpy.context.preferences.edit.keyframe_new_interpolation_type = "CONSTANT"
+    ob.rotation_mode = "QUATERNION"
+    for fr, rows in zip(payload["frames"], frame_matrices):
+        k = int(fr["blender_frame"])
+        ob.matrix_world = matrix(rows)
+        ob.keyframe_insert(data_path="location", frame=k)
+        ob.keyframe_insert(data_path="rotation_quaternion", frame=k)
+        ob.keyframe_insert(data_path="scale", frame=k)
+
+
 def build_objects(scene, payload, warnings):
     materials = {}
     created = []
@@ -115,10 +130,17 @@ def build_objects(scene, payload, warnings):
         ob.matrix_world = matrix(item["matrix_world"])
         seg = item.get("seg_rgb") or [0, 0, 0]
         ob.color = (seg[0] / 255.0, seg[1] / 255.0, seg[2] / 255.0, 1.0)
+        ob["de_emit"] = float(item.get("emission", 0.0))
+        ob["de_emit_rgb"] = [float(c) for c in item["color_linear"]]
         created.append((ob, item))
     bpy.context.view_layer.update()
     for ob, item in created:
         want = matrix(item["matrix_world"])
+        if item.get("frame_matrices"):
+            if max_abs_diff(ob.matrix_world, want) > 1e-5:
+                warnings.append(f"object '{item['id']}': moving with shear; shear is dropped")
+            key_motion(ob, payload, item["frame_matrices"])
+            continue
         if max_abs_diff(ob.matrix_world, want) > 1e-5:
             # Shear (non-uniform parent scale x child rotation) cannot live in loc/rot/scale:
             # bake the exact world matrix into the vertices instead.
@@ -149,6 +171,8 @@ def build_lights(scene, payload):
         ob = bpy.data.objects.new(item["id"], ld)
         scene.collection.objects.link(ob)
         ob.matrix_world = matrix(item["matrix_world"])
+        if item.get("frame_matrices"):
+            key_motion(ob, payload, item["frame_matrices"])
 
 
 def build_camera(scene, payload):
@@ -241,7 +265,20 @@ def clay_material(albedo):
     bsdf = nt.nodes.new("ShaderNodeBsdfDiffuse")
     bsdf.inputs["Color"].default_value = (albedo, albedo, albedo, 1.0)
     bsdf.inputs["Roughness"].default_value = 0.0
-    nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
+    # emissive objects: + emission(colour = de_emit_rgb, strength = de_emit); 0 for everything else
+    strength = nt.nodes.new("ShaderNodeAttribute")
+    strength.attribute_type = "OBJECT"
+    strength.attribute_name = "de_emit"
+    color = nt.nodes.new("ShaderNodeAttribute")
+    color.attribute_type = "OBJECT"
+    color.attribute_name = "de_emit_rgb"
+    emit = nt.nodes.new("ShaderNodeEmission")
+    nt.links.new(color.outputs["Color"], emit.inputs["Color"])
+    nt.links.new(strength.outputs["Fac"], emit.inputs["Strength"])
+    add = nt.nodes.new("ShaderNodeAddShader")
+    nt.links.new(bsdf.outputs["BSDF"], add.inputs[0])
+    nt.links.new(emit.outputs["Emission"], add.inputs[1])
+    nt.links.new(add.outputs["Shader"], out.inputs["Surface"])
     return mat
 
 

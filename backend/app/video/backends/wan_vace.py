@@ -56,13 +56,15 @@ WAN22_LIGHTNING = ModelSpec(
     license="Apache-2.0 (HF tag)",
     license_status="TODO-verify",
 )
-# Wan 2.1 VACE fallback uses the Wan 2.1 step-distill LoRA (TODO-verify file + license).
+# Wan 2.1 VACE uses the Wan 2.1 T2V 4-step distill LoRA (no CFG; 631 MB). The repo without the
+# "-Lightx2v" suffix holds no LoRA file. Checked 2026-12-30: Apache-2.0 (model card + LICENSE).
 WAN21_LIGHTX2V = ModelSpec(
     role="distill",
-    repo_id="lightx2v/Wan2.1-T2V-14B-StepDistill-CfgDistill",
-    revision="main",
-    license="Apache-2.0 (HF tag)",
-    license_status="TODO-verify",
+    repo_id="lightx2v/Wan2.1-T2V-14B-StepDistill-CfgDistill-Lightx2v",
+    revision="f683105866bf9afe574cb2dea6069c7f3d003e54",
+    filename="loras/Wan21_T2V_14B_lightx2v_cfg_step_distill_lora_rank64.safetensors",
+    license="Apache-2.0 (model card)",
+    license_status="conditional",
 )
 WAN22_BOUNDARY_RATIO = 0.875  # Wan 2.2 T2V A14B expert switch (TODO-verify for VACE-Fun)
 
@@ -71,7 +73,7 @@ WAN_CAPS = BackendCaps(
     display_name="Wan 2.2 VACE-Fun A14B (depth)",
     fps=16,
     frame_rule="4n+1",
-    max_frames=81,  # trained length; longer shots need chunking (P6) or the LTX tier
+    max_frames=81,  # trained length; longer shots render as chained segments (Q5, app/video/segments.py)
     min_frames=17,
     resolutions={"draft": (832, 480), "standard": (1280, 720), "high": (1280, 720)},
     resolution_multiple=16,
@@ -80,13 +82,19 @@ WAN_CAPS = BackendCaps(
     # draft/standard: Lightning 4-step, no CFG. high: undistilled 20 steps, CFG 3.5 (~850 GPU-s, costly).
     default_steps={"draft": 4, "standard": 4, "high": 20},
     default_guidance={"draft": 1.0, "standard": 1.0, "high": 3.5},
-    supports_reference_image=False,
+    # VACE keeps a given frame: video[0] = the image, mask[0] = black (gpu/video_app.py, worker 3).
+    # Used for the first-frame anchor (FR-VID-10) and to chain the segments of long shots (Q5).
+    supports_reference_image=True,
+    supports_continuation=True,
     remote=True,
     license_note=(
         "Wan 2.1/2.2 + VACE: Apache-2.0 (approved). VACE-Fun and Lightning LoRA weight licenses: "
         "TODO verify individually (docs/09 §2.1)."
     ),
 )
+
+
+MIN_UNDISTILLED_VIDEO_STEPS = 20
 
 
 class WanVaceBackend(RemoteBackend):
@@ -99,6 +107,20 @@ class WanVaceBackend(RemoteBackend):
     def __init__(self, executor: Executor | None = None, base: Literal["wan22", "wan21"] = "wan22") -> None:
         super().__init__(executor)
         self.base = base
+        if base == "wan21":
+            self.caps = WAN_CAPS.model_copy(update={"display_name": "Wan 2.1 VACE 14B (depth)"})
+
+    def video_params(self, params: RenderParams) -> RenderParams:
+        """Without the Lightning LoRA (steps > 8, or tier high) a video needs at least
+        ``MIN_UNDISTILLED_VIDEO_STEPS`` steps: the 2026-12-30 GPU check at 10 steps (Wan 2.1 base)
+        smeared anything close to the camera and lost the scene within a second; 20 steps held
+        it. Look drafts (one frame) keep the steps they ask for."""
+        if self.uses_lightning(params):
+            return params
+        steps = params.steps or self.caps.default_steps[params.tier]
+        if steps >= MIN_UNDISTILLED_VIDEO_STEPS:
+            return params
+        return params.model_copy(update={"steps": MIN_UNDISTILLED_VIDEO_STEPS})
 
     def uses_lightning(self, params: RenderParams) -> bool:
         steps = params.steps or self.caps.default_steps[params.tier]

@@ -3,7 +3,7 @@ resampled to the same grid, with the same nearest mapping the controls used)."""
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import cv2
@@ -23,6 +23,10 @@ class GroundTruth:
     near: float
     far: float
     src_indices: list[int]
+    # True where the pixel shows nothing that moves on its own (Shot.object_motion); None: nothing moves
+    static_masks: list[npt.NDArray[np.bool_]] | None = None
+    moving_objects: list[str] = field(default_factory=list)
+    moving_fraction: float = 0.0  # mean share of pixels masked out
 
     @property
     def scene_scale(self) -> float:
@@ -55,7 +59,11 @@ def load_ground_truth(
             cache[i] = d
         depths.append(cache[i])
     cams = resample_cameras(cam, n_frames, cam.fps, (w, h), mode="nearest")
+    masks, frac = _static_masks(ps, idx, (w, h))
     return GroundTruth(
+        static_masks=masks,
+        moving_objects=list(cam.moving_objects) if masks is not None else [],
+        moving_fraction=frac,
         depths=depths,
         cameras=cams,
         intrinsics=[k_from_frame(c) for c in cams],
@@ -64,3 +72,33 @@ def load_ground_truth(
         far=cam.far,
         src_indices=idx,
     )
+
+
+MASK_DILATE_FRACTION = 0.01  # moving-object masks grow by 1% of the frame height (edges, motion blur)
+
+
+def _static_masks(
+    ps: PassSet, idx: list[int], resolution: tuple[int, int]
+) -> tuple[list[npt.NDArray[np.bool_]] | None, float]:
+    """Per scored frame: pixels NOT covered by a moving object (from the seg pass), dilated."""
+    cam = ps.camera
+    colors = [cam.segmentation[i] for i in cam.moving_objects if i in cam.segmentation]
+    if not colors or not ps.has("seg"):
+        return None, 0.0
+    rgb = np.array([[int(c[k : k + 2], 16) for k in (1, 3, 5)] for c in colors], dtype=np.int16)
+    w, h = resolution
+    r = max(1, round(MASK_DILATE_FRACTION * h))
+    kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * r + 1, 2 * r + 1))
+    out: list[npt.NDArray[np.bool_]] = []
+    cache: dict[int, npt.NDArray[np.bool_]] = {}
+    for i in idx:
+        if i not in cache:
+            seg = ps.seg(i).astype(np.int16)
+            hit = (np.abs(seg[:, :, None, :] - rgb[None, None, :, :]).sum(-1) == 0).any(-1)
+            u8 = hit.astype(np.uint8)
+            if u8.shape != (h, w):
+                u8 = cv2.resize(u8, (w, h), interpolation=cv2.INTER_NEAREST)
+            cache[i] = ~(cv2.dilate(u8, kernel) > 0)
+        out.append(cache[i])
+    frac = float(np.mean([1.0 - m.mean() for m in out])) if out else 0.0
+    return out, frac

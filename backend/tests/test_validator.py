@@ -83,13 +83,13 @@ def rules(rep: Any) -> list[str]:
 
 
 def test_version_constant() -> None:
-    assert VALIDATOR_VERSION == "val-1"
+    assert VALIDATOR_VERSION == "val-4"
 
 
 # ---------------------------------------------------------------- V1 / V9
 def test_v1_field_level_errors_with_paths() -> None:
     data = scene([obj("box_1", [0, 0.5, 0], [1, 1, 1])])
-    data["shots"][0]["duration_s"] = 30
+    data["shots"][0]["duration_s"] = 90
     data["objects"][0]["position"] = [0, "up", 0]
     out, rep = validate_scene(data)
     assert out is None
@@ -115,7 +115,7 @@ def test_v1_unknown_field_missing_field_and_bad_reference() -> None:
 
 
 def test_v9_too_many_objects() -> None:
-    objs = [obj(f"box_{i}", [i * 2.0, 0.5, 0], [1, 1, 1]) for i in range(201)]
+    objs = [obj(f"box_{i}", [i * 2.0, 0.5, 0], [1, 1, 1]) for i in range(501)]
     out, rep = validate_scene(scene(objs))
     assert out is None
     assert any(e.rule == "V9" and e.path == "objects" for e in rep.errors)
@@ -146,6 +146,24 @@ def test_normalize_unknown_category_and_default_color() -> None:
     assert any(w.rule == "normalize" for w in rep.warnings)
     fields = {(f.rule, f.field) for f in rep.fixes}
     assert ("normalize", "category") in fields and ("normalize", "color") in fields
+
+
+def test_normalize_maps_unknown_category_to_closest_known() -> None:
+    """Gemini (2026-12-29) wrote 'animal.bird' for a seagull; it became a grey misc.other + warning."""
+    out, rep = run(
+        scene(
+            [
+                obj("gull_1", [0, 0.15, 0], [0.5, 0.3, 0.5], category="animal.bird"),
+                obj("tree_1", [3, 3, 0], [2, 6, 2], category="outdoor.tree"),
+                obj("sea_1", [0, 0.05, 0], [40, 0.1, 40], category="environment.ocean"),
+            ]
+        )
+    )
+    cats = {o.id: o.category for o in out.objects}
+    assert cats == {"gull_1": "character.animal", "tree_1": "nature.tree", "sea_1": "nature.water"}
+    gull = out.object("gull_1")
+    assert gull is not None and "orig_category:animal.bird" in gull.tags
+    assert not [w for w in rep.warnings if w.rule == "normalize"]
 
 
 def test_existing_color_kept() -> None:
@@ -647,3 +665,63 @@ def test_check_spatial_flags_object_sunk_into_slab() -> None:
     assert check_spatial(out) == []
     again, _ = run(copy.deepcopy(scene(objs, [shot("chair")])))
     assert again.model_dump_json() == out.model_dump_json()
+
+
+# ---------------------------------------------------------------- V3 support inference
+def test_v3_infers_support_for_object_placed_on_top() -> None:
+    """Gemini output (2026-12-29): a lighthouse placed above a cliff without `supported_by` used to be
+    dropped to the floor and pushed out of the cliff, hiding the shot's subject."""
+    data = scene(
+        [
+            obj("cliff_1", [-3, 5, -5], [8, 10, 8], category="nature.rock"),
+            obj("lighthouse_1", [-3, 12, -5], [1.5, 6, 1.5], category="prop.streetlamp", shape="cylinder"),
+            obj("boat_1", [2, 0.5, -2], [2, 1.2, 4], category="vehicle.boat"),
+        ],
+        [shot("lighthouse_1")],
+    )
+    out, rep = run(data)
+    lh = out.object("lighthouse_1")
+    assert lh is not None and lh.support == "on_object" and lh.supported_by == "cliff_1"
+    cliff_lo, cliff_hi = aabb(out, "cliff_1")
+    lh_lo, lh_hi = aabb(out, "lighthouse_1")
+    assert cliff_lo[1] == pytest.approx(0.0)  # the cliff itself still lands on the ground
+    assert lh_lo[1] == pytest.approx(cliff_hi[1])  # the lighthouse sits on top of it
+    assert lh_lo[0] > cliff_lo[0] and lh_hi[0] < cliff_hi[0]  # not pushed out sideways
+    assert any(f.rule == "V3" and f.field == "supported_by" and f.id == "lighthouse_1" for f in rep.fixes)
+    boat = out.object("boat_1")
+    assert boat is not None and boat.support == "grounded" and aabb(out, "boat_1")[0][1] == pytest.approx(0.0)
+
+
+def test_v3_inference_needs_something_beneath_and_respects_locks() -> None:
+    # floating with nothing below -> still snapped to the ground
+    out, _ = run(scene([obj("crate_1", [10, 4, 10], [1, 1, 1]), obj("table_1", [0, 0, 0], [2, 1, 1])]))
+    crate = out.object("crate_1")
+    assert (
+        crate is not None and crate.support == "grounded" and aabb(out, "crate_1")[0][1] == pytest.approx(0.0)
+    )
+    # a cup a bit above a table -> placed on the table; a stack resolves bottom-up
+    out, _ = run(
+        scene(
+            [
+                obj("table_1", [0, 0, 0], [2, 0.8, 1], category="furniture.table"),
+                obj("book_1", [0, 1.0, 0], [0.3, 0.05, 0.2]),
+                obj("cup_1", [0.05, 1.3, 0], [0.1, 0.12, 0.1], category="prop.bottle"),
+            ]
+        )
+    )
+    book, cup = out.object("book_1"), out.object("cup_1")
+    assert book is not None and book.supported_by == "table_1"
+    assert cup is not None and cup.supported_by == "book_1"
+    assert aabb(out, "cup_1")[0][1] == pytest.approx(aabb(out, "book_1")[1][1])
+    # locked objects are never re-parented
+    out, _ = run(
+        scene(
+            [obj("table_1", [0, 0, 0], [2, 0.8, 1]), obj("vase_1", [0, 1.5, 0], [0.2, 0.4, 0.2], locked=True)]
+        )
+    )
+    vase = out.object("vase_1")
+    assert vase is not None and vase.support == "grounded"
+    # far above a supporter (e.g. a bird over a lighthouse) is not "resting on" it
+    out, _ = run(scene([obj("tower_1", [0, 5, 0], [2, 10, 2]), obj("bird_1", [0, 14, 0], [0.5, 0.3, 0.5])]))
+    bird = out.object("bird_1")
+    assert bird is not None and bird.supported_by is None

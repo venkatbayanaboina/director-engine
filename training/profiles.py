@@ -1,8 +1,8 @@
 """System-prompt profiles for training samples.
 
-  full     the production prompts (app.llm.prompting: planner-v2 / editor-v2, ≈ 8.3 KB / 3.7 KB rendered)
-  compact  short rule summaries (backend/app/llm/prompts/*_compact.md, ≈ 1.8 KB / 1.6 KB rendered). The rules are
-           the same, without the category table and examples: a fine-tuned model learns those from data.
+  full     the production prompts (app.llm.prompting: planner-v3 / editor-v3, ≈ 8.3 KB / 3.7 KB rendered)
+  compact  short rule summaries (backend/app/llm/prompts/*_compact.md, ≈ 1.8 KB / 1.6 KB rendered). The rules
+           are the same, without the category table and examples: a fine-tuned model learns those from data.
            This cuts about 1.7k tokens from every plan sample and 0.5k from every edit sample.
 
 An adapter must be served with the SAME system prompt it was trained with. The dataset manifest

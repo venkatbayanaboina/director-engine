@@ -17,10 +17,13 @@ import type { Scene, Shot } from "../scene/types";
 import { selectKeyframe, setOrbitView, useStore } from "../state/store";
 import { applyMatrix } from "./convert";
 
+/** Camera far plane: covers the ±10 km scene layer and the backdrops fitted behind it. */
+export const VIEW_FAR = 50000;
+
 export function sceneExtent(scene: Scene): { center: THREE.Vector3; radius: number } {
   const box = new THREE.Box3();
   for (const o of scene.objects) {
-    if (!o.visible) continue;
+    if (!o.visible || o.layer === "backdrop") continue; // far scenery would swamp the framing
     const [lo, hi] = objectWorldAabb(scene, o);
     box.expandByPoint(new THREE.Vector3(...lo));
     box.expandByPoint(new THREE.Vector3(...hi));
@@ -41,7 +44,7 @@ export function ShotCamera({ samples, renderAspect }: { samples: FrameSample[]; 
   const set = useThree((s) => s.set);
   const get = useThree((s) => s.get);
   const cam = useMemo(() => {
-    const c = new THREE.PerspectiveCamera(50, renderAspect, 0.05, 2000);
+    const c = new THREE.PerspectiveCamera(50, renderAspect, 0.05, VIEW_FAR);
     c.matrixAutoUpdate = false;
     return c;
     // eslint-disable-next-line react-hooks/exhaustive-deps

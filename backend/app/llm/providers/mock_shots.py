@@ -9,7 +9,7 @@ Deterministic rules:
 - shots without a description cycle through: wide establishing, dolly in, orbit, truck, close-up, crane;
   their focus targets cycle through the explicitly mentioned objects (main subject first);
 - durations: "<n> second sequence" / "<n> seconds total" for several shots is the total, split evenly
-  (each clamped to 2–10 s); otherwise each shot uses the prompt's duration (default 5 s).
+  (each clamped to 2–60 s); otherwise each shot uses the prompt's duration (default 5 s).
 """
 
 from __future__ import annotations
@@ -18,8 +18,8 @@ import re
 from dataclasses import dataclass
 
 from app.llm.providers.mock_lexicon import CAMERA_WORDS, NUMBER_WORDS, match_noun, match_phrase, tokenize
+from app.schemas.scene import MAX_SHOTS
 
-MAX_SHOTS = 12
 WIDE_MM = 24.0
 CLOSE_MM = 70.0
 

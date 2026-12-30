@@ -41,6 +41,7 @@ function OpsList({ ops }: { ops: PatchOp[] }) {
             </>
           )}
           {op.op === "set_environment" && <>{Object.keys(op.set).join(", ")}</>}
+          {op.op === "set_style" && <>{Object.keys(op.set).join(", ")}</>}
           {op.op === "apply_preset" && (
             <>
               <b>{op.shot_id}</b> → {op.preset}
@@ -59,20 +60,25 @@ function ChatLog({ entries }: { entries: ChatEntry[] }) {
     // that returns a non-function crashes React's commit phase in production ("m is not a function").
     end.current?.scrollIntoView({ block: "end" });
   }, [entries.length]);
-  if (!entries.length) return <p className="muted small">Edits you type here become patches on the current scene — every one can be undone.</p>;
   return (
     <div className="chat-log">
       {entries.map((e) => (
         <div key={e.id} className={`chat-msg ${e.role}`}>
           <div>{e.text}</div>
-          {e.ops && e.ops.length > 0 && <OpsList ops={e.ops} />}
-          {e.summary && e.summary !== "no fixes needed" && <div className="muted small">Validator: {e.summary}</div>}
+          {e.ops && e.ops.length > 0 && (
+            <details className="ops-wrap">
+              <summary>{e.ops.length} change{e.ops.length === 1 ? "" : "s"}</summary>
+              <OpsList ops={e.ops} />
+            </details>
+          )}
         </div>
       ))}
       <div ref={end} />
     </div>
   );
 }
+
+const EDIT_IDEAS = ["make it night with light rain", "move the camera closer", "make the camera move slower", "add fog"];
 
 function Elapsed({ since }: { since: number }) {
   const [now, setNow] = useState(Date.now());
@@ -89,126 +95,122 @@ export function ChatPanel() {
   const chat = useStore((s) => s.chat);
   const online = useStore((s) => s.apiStatus === "online");
   const demo = useStore((s) => s.demo);
-  const [tab, setTab] = useState<"generate" | "edit">(scene && !demo ? "edit" : "generate");
-  const [prompt, setPrompt] = useState("");
+  const canEdit = !!scene && online && !demo;
+  const [mode, setMode] = useState<"new" | "edit">(canEdit ? "edit" : "new");
+  const [text, setText] = useState("");
   const [style, setStyle] = useState("");
   const [preset, setPreset] = useState("");
-  const [instruction, setInstruction] = useState("");
-  const [showExamples, setShowExamples] = useState(false);
   const llmBusy = busy?.kind === "generate" || busy?.kind === "chat";
+  const effective = canEdit ? mode : "new";
 
-  const submitGenerate = () => {
-    if (!prompt.trim() || llmBusy) return;
-    void generateScene(prompt, style, preset).then(() => setTab("edit"));
+  // A newly opened scene (or the API coming back) makes "edit" the natural mode again.
+  const sceneKey = scene?.scene_id ?? "";
+  useEffect(() => {
+    if (canEdit) setMode("edit");
+  }, [sceneKey, canEdit]);
+
+  const submit = () => {
+    const value = text.trim();
+    if (!value || llmBusy || !online) return;
+    if (effective === "new") {
+      void generateScene(value, style, preset).then((ok) => {
+        if (ok) {
+          setText("");
+          setMode("edit");
+        }
+      });
+    } else {
+      setText("");
+      void chatEdit(value);
+    }
   };
-  const submitEdit = () => {
-    if (!instruction.trim() || llmBusy) return;
-    const text = instruction;
-    setInstruction("");
-    void chatEdit(text);
-  };
+
+  const placeholder =
+    effective === "new"
+      ? "Describe a shot: the place, what is in it, the mood and how the camera moves…"
+      : "Tell the director what to change, e.g. “move the boat closer and make it dusk”";
 
   return (
-    <div className="panel-body chat">
-      <div className="tabs">
-        <button className={tab === "generate" ? "active" : ""} onClick={() => setTab("generate")}>
-          New scene
-        </button>
-        <button className={tab === "edit" ? "active" : ""} onClick={() => setTab("edit")} disabled={!scene}>
-          Edit by chat
-        </button>
-      </div>
-
-      {tab === "generate" && (
-        <div className="gen">
-          <textarea
-            value={prompt}
-            maxLength={2000}
-            rows={4}
-            placeholder="Describe the shot: place, objects, mood, camera move…"
-            onChange={(e) => setPrompt(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) submitGenerate();
-            }}
-          />
-          <div className="row gap small">
-            <input className="grow" placeholder="Style (optional), e.g. cinematic photoreal" value={style} onChange={(e) => setStyle(e.target.value)} />
-            <select value={preset} onChange={(e) => setPreset(e.target.value)} title="Camera preset (optional)">
-              <option value="">camera: auto</option>
-              {PRESETS.filter((p) => p !== "custom").map((p) => (
-                <option key={p} value={p}>
-                  {p}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className="row gap">
-            <button className="btn primary grow" disabled={!prompt.trim() || llmBusy || !online} onClick={submitGenerate}>
-              {busy?.kind === "generate" ? (
-                <>
-                  <span className="spinner" /> Generating… <Elapsed since={busy.startedAt} />
-                </>
-              ) : (
-                "Generate scene"
-              )}
-            </button>
-            <button className="btn" onClick={() => setShowExamples((v) => !v)}>
-              Examples
-            </button>
-          </div>
-          {!online && <p className="hint">Generation needs the backend (`make dev`). Meanwhile you can edit the demo scene.</p>}
-          <div className="muted small">{prompt.length}/2000 · ⌘/Ctrl+Enter to generate</div>
-          {showExamples && (
+    <div className="director">
+      {chat.length === 0 ? (
+        <div className="director-empty">
+          <h2>{effective === "new" ? "What do you want to film?" : "Direct your scene"}</h2>
+          {effective === "new" ? (
             <div className="examples">
-              {EXAMPLE_PROMPTS.map((ex) => (
-                <button
-                  key={ex.title}
-                  className="example"
-                  title={ex.prompt}
-                  onClick={() => {
-                    setPrompt(ex.prompt);
-                    setShowExamples(false);
-                  }}
-                >
+              {EXAMPLE_PROMPTS.slice(0, 6).map((ex) => (
+                <button key={ex.title} className="example" title={ex.prompt} onClick={() => setText(ex.prompt)}>
                   <b>{ex.title}</b>
                   <span>{ex.prompt}</span>
                 </button>
               ))}
             </div>
+          ) : (
+            <div className="chips">
+              {EDIT_IDEAS.map((idea) => (
+                <button key={idea} className="chip" onClick={() => setText(idea)}>
+                  {idea}
+                </button>
+              ))}
+            </div>
           )}
         </div>
+      ) : (
+        <ChatLog entries={chat} />
       )}
 
-      {tab === "edit" && (
-        <div className="edit">
-          <ChatLog entries={chat} />
-          <div className="chat-input">
-            <textarea
-              value={instruction}
-              rows={2}
-              maxLength={2000}
-              disabled={!scene}
-              placeholder={online && !demo ? "e.g. move the car left and make the camera push in faster" : "Chat edits need the backend (`make dev`)."}
-              onChange={(e) => setInstruction(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && !e.shiftKey) {
-                  e.preventDefault();
-                  submitEdit();
-                }
-              }}
-            />
-            <button className="btn primary" disabled={!instruction.trim() || llmBusy || !online || demo} onClick={submitEdit}>
-              {busy?.kind === "chat" ? (
-                <>
-                  <span className="spinner" /> <Elapsed since={busy.startedAt} />
-                </>
-              ) : (
-                "Send"
-              )}
+      <div className={`composer${llmBusy ? " busy" : ""}`}>
+        {canEdit && (
+          <div className="mode-switch" role="radiogroup" aria-label="What the prompt does">
+            <button role="radio" aria-checked={mode === "edit"} className={mode === "edit" ? "active" : ""} onClick={() => setMode("edit")}>
+              Edit this scene
+            </button>
+            <button role="radio" aria-checked={mode === "new"} className={mode === "new" ? "active" : ""} onClick={() => setMode("new")}>
+              New scene
             </button>
           </div>
+        )}
+        <textarea
+          value={text}
+          maxLength={2000}
+          rows={effective === "new" ? 4 : 2}
+          placeholder={online ? placeholder : "Start the backend (make dev) to generate and edit scenes."}
+          aria-label={effective === "new" ? "Scene prompt" : "Edit instruction"}
+          onChange={(e) => setText(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && (e.metaKey || e.ctrlKey || (effective === "edit" && !e.shiftKey))) {
+              e.preventDefault();
+              submit();
+            }
+          }}
+        />
+        {effective === "new" && (
+          <div className="row gap composer-opts">
+            <input className="grow" placeholder="Look (optional): cinematic photoreal, anime…" value={style} onChange={(e) => setStyle(e.target.value)} />
+            <select value={preset} onChange={(e) => setPreset(e.target.value)} title="Camera move (optional)">
+              <option value="">Camera: auto</option>
+              {PRESETS.filter((p) => p !== "custom").map((p) => (
+                <option key={p} value={p}>
+                  {p.replace("_", " ")}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
+        <div className="row gap composer-foot">
+          <span className="grow" />
+          <button className="btn primary" disabled={!text.trim() || llmBusy || !online} onClick={submit}>
+            {llmBusy ? (
+              <>
+                <span className="spinner" /> {busy?.kind === "generate" ? "Building scene" : "Applying"}… <Elapsed since={busy.startedAt} />
+              </>
+            ) : effective === "new" ? (
+              "✦ Generate scene"
+            ) : (
+              "Send"
+            )}
+          </button>
         </div>
-      )}
+      </div>
     </div>
   );
 }

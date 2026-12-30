@@ -80,3 +80,60 @@ def typical_dimensions(category: str) -> tuple[float, float, float]:
 
 def is_known(category: str) -> bool:
     return category in CATEGORIES
+
+
+# Words an LLM uses for things the vocabulary has under another name (matched against every
+# dot-separated part of an unknown category, e.g. "animal.bird" -> "animal" / "bird").
+_ALIASES: Final[dict[str, str]] = {
+    **dict.fromkeys(
+        [
+            "animal",
+            "animals",
+            "bird",
+            "birds",
+            "seagull",
+            "gull",
+            "dog",
+            "cat",
+            "horse",
+            "deer",
+            "cow",
+            "fish",
+            "wildlife",
+            "pet",
+        ],
+        "character.animal",
+    ),
+    **dict.fromkeys(["human", "humans", "people", "man", "woman", "child", "figure"], "character.person"),
+    **dict.fromkeys(["monster", "robot", "alien", "dragon"], "character.creature"),
+    **dict.fromkeys(["ship", "yacht", "sailboat", "canoe", "kayak", "ferry"], "vehicle.boat"),
+    **dict.fromkeys(["airplane", "plane", "jet", "helicopter"], "vehicle.aircraft"),
+    **dict.fromkeys(["van", "suv", "taxi", "sedan"], "vehicle.car"),
+    **dict.fromkeys(["bicycle", "cycle"], "vehicle.bike"),
+    **dict.fromkeys(
+        ["lighthouse", "tower", "house", "cabin", "hut", "shed", "skyscraper"], "structure.building"
+    ),
+    **dict.fromkeys(["sea", "ocean", "lake", "river", "pond", "pool"], "nature.water"),
+    **dict.fromkeys(["cliff", "boulder", "stone", "mountain"], "nature.rock"),
+    **dict.fromkeys(
+        ["ground", "grass", "hill", "landscape", "field", "sand", "beach", "snow"], "nature.terrain"
+    ),
+    **dict.fromkeys(["flower", "flowers", "vase", "pot"], "prop.plant"),
+    **dict.fromkeys(["crate", "package", "container"], "prop.box"),
+    **dict.fromkeys(["bench", "stool"], "furniture.chair"),
+    **dict.fromkeys(["tv", "monitor", "television", "billboard"], "prop.screen"),
+}
+
+
+def closest_category(category: str) -> str | None:
+    """A known category for an unknown one, or None: an alias of one of its parts first, then a
+    known category with the same last part ("outdoor.tree" -> "nature.tree")."""
+    parts = [x for x in category.lower().replace("-", "_").replace("/", ".").split(".") if x]
+    for part in reversed(parts):  # the most specific word wins ("animal.bird" -> "bird")
+        if part in _ALIASES:
+            return _ALIASES[part]
+    if parts:
+        same_leaf = [c for c in CATEGORY_NAMES if c.split(".")[-1] == parts[-1]]
+        if same_leaf:
+            return same_leaf[0]
+    return None

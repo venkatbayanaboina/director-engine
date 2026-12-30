@@ -10,10 +10,10 @@ from __future__ import annotations
 from functools import lru_cache
 from pathlib import Path
 
-from pydantic import AliasChoices, Field, SecretStr
+from pydantic import AliasChoices, Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-from app.settings import REPO_ROOT
+from app.settings import REPO_ROOT, repo_path
 
 POLICY_PATH = Path(__file__).with_name("policy_v1.json")
 
@@ -67,6 +67,14 @@ class PlatformSettings(BaseSettings):
     c2pa_keys_dir: Path | None = Field(default=None, validation_alias=_env("DE_C2PA_KEYS_DIR"))
     c2pa_cert_path: Path | None = Field(default=None, validation_alias=_env("DE_C2PA_CERT"))
     c2pa_key_path: Path | None = Field(default=None, validation_alias=_env("DE_C2PA_KEY"))
+
+    @field_validator(
+        "moderation_policy_path", "c2pa_keys_dir", "c2pa_cert_path", "c2pa_key_path", mode="after"
+    )
+    @classmethod
+    def _repo_relative(cls, v: Path | None) -> Path | None:
+        return None if v is None else repo_path(v)
+
     c2pa_tsa_url: str | None = Field(default=None, validation_alias=_env("DE_C2PA_TSA_URL"))
 
     # ---- signed media URLs (NFR-SEC-05)

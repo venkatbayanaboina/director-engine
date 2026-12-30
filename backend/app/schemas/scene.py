@@ -12,7 +12,7 @@ from typing import Annotated, Any, Final, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-SCHEMA_VERSION: Final = "1.0"
+SCHEMA_VERSION: Final = "1.1"  # 1.1: style.palette, emissive, layer (backdrop), scatter groups, object_motion
 
 ID_PATTERN = r"^[a-z][a-z0-9_]{1,47}$"
 HEX_PATTERN = r"^#[0-9a-fA-F]{6}$"
@@ -21,7 +21,9 @@ NodeId = Annotated[str, Field(pattern=ID_PATTERN)]
 HexColor = Annotated[str, Field(pattern=HEX_PATTERN)]
 Vec3 = Annotated[list[float], Field(min_length=3, max_length=3)]
 Vec2 = Annotated[list[float], Field(min_length=2, max_length=2)]
-Dim3 = Annotated[list[Annotated[float, Field(ge=0.01, le=200)]], Field(min_length=3, max_length=3)]
+# up to 1e10 m: backdrop objects (planets, a sun disc of 1.4e9 m) may be huge; scene-layer objects larger than
+# SCENE_MAX_DIM_M are moved to the backdrop layer by the validator
+Dim3 = Annotated[list[Annotated[float, Field(ge=0.01, le=1e10)]], Field(min_length=3, max_length=3)]
 Scale3 = Annotated[list[Annotated[float, Field(gt=0, le=100)]], Field(min_length=3, max_length=3)]
 
 Shape = Literal["box", "plane", "cylinder", "sphere", "cone", "room_shell", "stairs"]
@@ -33,10 +35,19 @@ Preset = Literal[
     "static", "orbit", "dolly_in", "dolly_out", "pan", "tilt", "truck", "crane", "flythrough", "custom"
 ]
 Interp = Literal["linear", "ease_in_out"]
+Layer = Literal["scene", "backdrop"]
+ScatterRegion = Literal["box", "ring", "shell"]
 
-MAX_OBJECTS = 200
-MAX_LIGHTS = 16
-MAX_SHOTS = 12
+MAX_OBJECTS = 500  # object entries; a scatter group counts once
+MAX_LIGHTS = 64
+MAX_SHOTS = 48
+MAX_MOVING_OBJECTS = 64  # object tracks in one shot
+MAX_SCATTER_COUNT = 5000  # instances in one group
+MAX_INSTANCES = 20000  # scatter instances in the whole scene
+SCENE_MAX_DIM_M = 2000.0  # largest scene-layer object; larger ones belong on the backdrop layer
+MAX_BOUNDS_M = 10000.0
+MIN_SHOT_DURATION_S = 2.0
+MAX_SHOT_DURATION_S = 60.0  # longer than a video model's clip: rendered as chained segments (Q5)
 
 
 class _Strict(BaseModel):
@@ -48,13 +59,21 @@ class Style(_Strict):
     look: str = Field(default="cinematic photoreal", max_length=200)
     mood: str = Field(default="", max_length=200)
     notes: str = Field(default="", max_length=1000)
+    # colour palette for the whole scene, e.g. "teal and orange, magenta nebula" (prompt conditioning)
+    palette: str = Field(default="", max_length=200)
+
+
+GroundSize = Annotated[
+    list[Annotated[float, Field(gt=0, le=2 * MAX_BOUNDS_M)]], Field(min_length=2, max_length=2)
+]
+Bounds3 = Annotated[list[Annotated[float, Field(gt=0, le=MAX_BOUNDS_M)]], Field(min_length=3, max_length=3)]
 
 
 class Ground(_Strict):
     kind: Literal["plane", "none"] = "plane"
-    size: Annotated[list[Annotated[float, Field(gt=0, le=400)]], Field(min_length=2, max_length=2)] = Field(
-        default_factory=lambda: [50.0, 50.0]
-    )
+    size: Annotated[
+        list[Annotated[float, Field(gt=0, le=2 * MAX_BOUNDS_M)]], Field(min_length=2, max_length=2)
+    ] = Field(default_factory=lambda: [50.0, 50.0])
     color: HexColor = "#808080"
     material_hint: str = Field(default="", max_length=200)
 
@@ -71,9 +90,9 @@ class Environment(_Strict):
     sky: Sky = Field(default_factory=Sky)
     time_of_day: TimeOfDay = "day"
     weather: Weather = "clear"
-    bounds: Annotated[list[Annotated[float, Field(gt=0, le=1000)]], Field(min_length=3, max_length=3)] = (
-        Field(default_factory=lambda: [100.0, 100.0, 100.0])
-    )
+    bounds: Annotated[
+        list[Annotated[float, Field(gt=0, le=MAX_BOUNDS_M)]], Field(min_length=3, max_length=3)
+    ] = Field(default_factory=lambda: [100.0, 100.0, 100.0])
 
 
 class RenderSettings(_Strict):
@@ -101,6 +120,27 @@ class References(_Strict):
     image_ids: list[str] = Field(default_factory=list, max_length=8)
 
 
+class Scatter(_Strict):
+    """A group of `count` copies of the object (asteroids, a crowd, a forest), one scene-graph entry.
+
+    Instances are placed deterministically from `seed` (app/scene/scatter.py, mirrored in the frontend)
+    inside a region centred on the object's position, in the object's local frame (so the object's
+    rotation and scale apply to the whole group). `region_size` is the region's full extent [x, y, z]:
+    box = a box; ring = a flat elliptical ring (y = thickness), hole = `inner_ratio` of the radius;
+    shell = an ellipsoid shell, hole = `inner_ratio`. A grounded group keeps every instance on the
+    ground (no vertical spread, yaw-only rotation jitter). Each instance is `dimensions` big times
+    1 ± `scale_jitter`.
+    """
+
+    count: int = Field(ge=1, le=MAX_SCATTER_COUNT)
+    region: ScatterRegion = "box"
+    region_size: Annotated[list[Annotated[float, Field(ge=0, le=1e10)]], Field(min_length=3, max_length=3)]
+    inner_ratio: float = Field(default=0.0, ge=0, le=0.95)
+    seed: int = Field(default=0, ge=0, le=2**31 - 1)
+    scale_jitter: float = Field(default=0.0, ge=0, le=0.9)
+    rotation_jitter_deg: float = Field(default=0.0, ge=0, le=180)
+
+
 class SceneObject(_Strict):
     id: NodeId
     name: str = Field(min_length=1, max_length=120)
@@ -113,6 +153,13 @@ class SceneObject(_Strict):
     scale: Scale3 = Field(default_factory=lambda: [1.0, 1.0, 1.0])
     color: HexColor | None = None
     material_hint: str = Field(default="", max_length=200)
+    # glowing surface (windows, engines, screens, a star): emission in the clay preview, "glowing" in prompts
+    emissive: bool = False
+    emission_strength: float = Field(default=1.0, ge=0, le=100)
+    # backdrop: far scenery (planet, moon, skyline, sun disc) drawn behind the scene at its on-screen size;
+    # not clamped to the bounds, no collisions (docs/05 §3)
+    layer: Layer = "scene"
+    scatter: Scatter | None = None
     support: Support = "grounded"
     supported_by: NodeId | None = None
     parent_id: NodeId | None = None
@@ -176,16 +223,35 @@ class CameraKeyframe(_Strict):
         return self
 
 
+class ObjectKeyframe(_Strict):
+    """A moving object's local transform at shot time t (same space as the object's own position)."""
+
+    t: float = Field(ge=0)
+    position: Vec3
+    rotation_deg: Vec3 | None = None  # None: the object's own rotation; angles are lerped (0 -> 360 = a turn)
+    scale: Scale3 | None = None  # None: the object's own scale
+    interp: Interp = "ease_in_out"
+
+
+class ObjectTrack(_Strict):
+    """Motion of one object (and its children, and lights attached to it) during a shot."""
+
+    object_id: NodeId
+    keyframes: list[ObjectKeyframe] = Field(min_length=1, max_length=64)
+
+
 class Shot(_Strict):
     id: NodeId
     name: str = Field(default="", max_length=120)
     order: int = Field(ge=0, le=1000)
-    duration_s: float = Field(ge=2, le=10)
+    duration_s: float = Field(ge=MIN_SHOT_DURATION_S, le=MAX_SHOT_DURATION_S)
     preset: Preset
     preset_params: dict[str, float] | None = None
     focus_target: NodeId
     keyframes: list[CameraKeyframe] = Field(min_length=2, max_length=64)
     shot_prompt: str = Field(default="", max_length=1000)
+    # moving objects (schema 1.1): before the first / after the last key an object holds that key
+    object_motion: list[ObjectTrack] = Field(default_factory=list, max_length=MAX_MOVING_OBJECTS)
 
     @model_validator(mode="after")
     def _keyframe_times(self) -> Shot:
@@ -196,12 +262,25 @@ class Shot(_Strict):
             raise ValueError("first keyframe must have t = 0")
         if abs(ts[-1] - self.duration_s) > 1e-6:
             raise ValueError("last keyframe must have t = duration_s")
+        seen: set[str] = set()
+        for tr in self.object_motion:
+            if tr.object_id in seen:
+                raise ValueError(f"object_motion: '{tr.object_id}' has more than one track")
+            seen.add(tr.object_id)
+            ots = [k.t for k in tr.keyframes]
+            if any(b < a for a, b in itertools.pairwise(ots)):
+                raise ValueError(f"object_motion '{tr.object_id}': keyframes must be sorted by t")
+            if ots[-1] > self.duration_s + 1e-6:
+                raise ValueError(f"object_motion '{tr.object_id}': keyframe t is past duration_s")
         return self
+
+    def track(self, object_id: str) -> ObjectTrack | None:
+        return next((tr for tr in self.object_motion if tr.object_id == object_id), None)
 
 
 # ---------------------------------------------------------------- scene
 class SceneGraph(_Strict):
-    schema_version: Literal["1.0"] = SCHEMA_VERSION
+    schema_version: Literal["1.0", "1.1"] = SCHEMA_VERSION
     scene_id: str = Field(default="scn_draft", max_length=64)
     title: str = Field(default="Untitled scene", max_length=200)
     prompt: str = Field(default="", max_length=2000)
@@ -221,6 +300,9 @@ class SceneGraph(_Strict):
             if node_id in seen:
                 raise ValueError(f"duplicate id '{node_id}'")
             seen.add(node_id)
+        instances = sum(o.scatter.count for o in self.objects if o.scatter is not None)
+        if instances > MAX_INSTANCES:
+            raise ValueError(f"too many scatter instances: {instances} > {MAX_INSTANCES}")
         obj_ids = {o.id for o in self.objects}
         for o in self.objects:
             if o.supported_by and o.supported_by not in obj_ids:
@@ -233,6 +315,9 @@ class SceneGraph(_Strict):
         for s in self.shots:
             if s.focus_target not in obj_ids:
                 raise ValueError(f"shot '{s.id}': focus_target '{s.focus_target}' does not exist")
+            for tr in s.object_motion:
+                if tr.object_id not in obj_ids:
+                    raise ValueError(f"shot '{s.id}': object_motion '{tr.object_id}' does not exist")
         # parent cycles
         parents = {o.id: o.parent_id for o in self.objects}
         for start in parents:

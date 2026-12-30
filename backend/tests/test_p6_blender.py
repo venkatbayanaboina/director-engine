@@ -79,7 +79,7 @@ def _world_points(scene: SceneGraph, oid: str, local: np.ndarray[Any, Any]) -> n
 
 def test_seg_pass_exact_unique_colors(seg_render: tuple[SceneGraph, Path, runner.PassSetResult]) -> None:
     _, out, res = seg_render
-    assert "seg" in res.passes and res.compiler_version == "bpy-2"
+    assert "seg" in res.passes and res.compiler_version == "bpy-4"
     doc = load_camera(out)
     palette = doc["segmentation"]
     assert set(palette) == {"car", "crate", "ball"} and len(set(palette.values())) == 3

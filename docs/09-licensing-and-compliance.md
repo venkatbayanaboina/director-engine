@@ -23,12 +23,14 @@
 
 | Layer | Component | License | Status | Conditions |
 |---|---|---|---|---|
-| Scene LLM (MVP) | Hosted API (provider TBD, OI-01) | Vendor terms; customer owns outputs | Conditional | Do not use its outputs to train our models |
+| Scene LLM (MVP) | Google Gemini API (ADR-019; default `gemini-3.5-flash-lite`) | Gemini API terms; customer owns outputs | Conditional | Do not use its outputs to train our models. Use a **paid** tier for customer prompts: unpaid-tier content may be used by Google to improve its products (verify current terms) |
 | Scene LLM (own) | Qwen3-8B, Qwen3.5-9B, Qwen2.5-Coder-7B, Gemma 4 | Apache-2.0 | Approved | Check each size's license file |
 | Synthetic-data teacher | Qwen3-Coder-30B-A3B (Apache-2.0), DeepSeek-V3.2 (MIT) | Apache / MIT | Approved | Plus procedural generators |
 | Video (primary) | Wan 2.1 / VACE / **Wan 2.2** (incl. Fun-Control/VACE-Fun) | Apache-2.0 | Approved | Verify the VideoX-Fun and Lightning distillation weight licenses individually |
 | Video (fast tier) | LTX-Video 0.9.6–0.9.8 (incl. 13B distilled) + 0.9.7 depth IC-LoRA | LTXV Open Weights License 0.X | Conditional | Free while group annual revenue < $10M; copy use restrictions into ToS; disclose machine-generated content; **not** LTX-2/2.x |
 | Video (alternative) | NVIDIA Cosmos-Transfer2.5 | NVIDIA Open Model License | Conditional | Never bypass or weaken the guardrails (auto-termination); check sanctions clauses |
+| Video speed-up (2026-12-30) | lightx2v **Wan2.1-T2V-14B-StepDistill-CfgDistill-Lightx2v** (LoRA rank 64, 631 MB) @ f683105 | Apache-2.0 (model card + LICENSE) | Approved for use by the user (2026-12-30) | 4 steps without CFG on the Wan 2.1 VACE base; downloaded with `download_wan21_lightning`. First check: the moon shot at 480p in 99 GPU-s ($0.12, 66 s of that cold start). |
+| Video, camera-only (2026-12-30) | alibaba-pai **Wan2.2-Fun-A14B-Control-Camera** + VideoX-Fun code (github.com/aigc-apps/VideoX-Fun @ dca3c6d) | Apache-2.0 (model card; code LICENSE) | Conditional | Deployed and run once (2026-12-30), then **parked**: the user chose to keep VACE depth control. Weights pinned at da1f119 stay on the volume. See docs/research/camera-only-control.md |
 | Video upscale (ADR-018) | ByteDance-Seed **SeedVR2-3B / 7B** (code: github.com/ByteDance-Seed/SeedVR) | Apache-2.0 (model card) | Conditional | Approved pending dependency audit: read the repo LICENSE and its apex/flash-attn wheels; pin commits |
 | Video upscale (fast) | **FlashVSR** (JunhaoZhuang/FlashVSR; based on Wan 2.1 1.3B) | Apache-2.0 (model card) | Conditional | Approved pending dependency audit of the inference repo; pin commits |
 | First-frame image | Qwen-Image + InstantX Qwen ControlNet Union; FLUX.2 [klein] 4B; SDXL + xinsir ControlNet Union | Apache-2.0 / OpenRAIL++-M | Approved | — |

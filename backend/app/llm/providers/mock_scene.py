@@ -8,6 +8,7 @@ target clear, so the validator rarely needs to fix anything.
 from __future__ import annotations
 
 import math
+import re
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 from typing import Any
@@ -31,10 +32,9 @@ from app.llm.providers.mock_lexicon import (
 )
 from app.llm.providers.mock_shots import plan_shots
 from app.scene import camera
-from app.schemas.scene import CameraKeyframe, SceneGraph
+from app.schemas.scene import MAX_LIGHTS, MAX_SHOT_DURATION_S, MIN_SHOT_DURATION_S, CameraKeyframe, SceneGraph
 
 MAX_MOCK_OBJECTS = 150
-MAX_LIGHTS = 16
 STOP_TOKENS = frozenset(
     {
         ",",
@@ -810,6 +810,72 @@ def pick_setting(p: Parsed) -> Setting | None:
     return SETTINGS[p.settings[0]] if p.settings else None
 
 
+# motion words -> speed (m/s) of the subject travelling across the frame (+X), or a spin
+TRAVEL_SPEEDS: tuple[tuple[str, float], ...] = (
+    ("walk", 1.4),
+    ("stroll", 1.0),
+    ("run", 4.0),
+    ("jog", 3.0),
+    ("drift", 2.0),
+    ("sail", 4.0),
+    ("driv", 12.0),
+    ("speed", 18.0),
+    ("race", 20.0),
+    ("racing", 20.0),
+    ("roll", 3.0),
+    ("fly", 12.0),
+    ("flies", 12.0),
+    ("passes", 8.0),
+    ("passing", 8.0),
+    ("moving", 5.0),
+    ("cruis", 10.0),
+)
+SPIN_WORDS = ("spin", "rotat", "revolv", "turning")
+MOVER_PREFIXES = ("vehicle.", "character.", "prop.", "misc.")
+MAX_TRAVEL_LENGTHS = 6.0
+
+
+def motion_track(prompt: str, scene: dict[str, Any], focus: str, duration: float) -> dict[str, Any] | None:
+    """A simple object track for the shot's subject when the prompt says it moves (schema 1.1)."""
+    words = re.findall(r"[a-z]+", prompt.lower())
+    obj = next((o for o in scene["objects"] if o["id"] == focus), None)
+    if obj is None or obj.get("parent_id") or not str(obj.get("category", "")).startswith(MOVER_PREFIXES):
+        return None
+    pos = [float(c) for c in obj["position"]]
+    rot = [float(c) for c in obj.get("rotation_deg") or [0.0, 0.0, 0.0]]
+    dims = [float(c) for c in obj["dimensions"]]
+    if any(w.startswith(SPIN_WORDS) for w in words):
+        end_rot = [rot[0], rot[1] + 360.0, rot[2]]
+        return {
+            "object_id": focus,
+            "keyframes": [
+                {"t": 0.0, "position": pos, "rotation_deg": rot, "interp": "linear"},
+                {"t": duration, "position": pos, "rotation_deg": end_rot, "interp": "linear"},
+            ],
+        }
+    speed = next((v for w in words for k, v in TRAVEL_SPEEDS if w.startswith(k)), None)
+    if speed is None:
+        return None
+    # along the subject's length (its longer horizontal axis, turned by its yaw), away from the camera;
+    # at most MAX_TRAVEL_LENGTHS body lengths so it stays a readable size in frame
+    half = min(speed * duration, MAX_TRAVEL_LENGTHS * max(dims[0], dims[2])) / 2.0
+    yaw = math.radians(rot[1])
+    local = (1.0, 0.0) if dims[0] >= dims[2] else (0.0, 1.0)  # (x, z)
+    dx = local[0] * math.cos(yaw) + local[1] * math.sin(yaw)
+    dz = -local[0] * math.sin(yaw) + local[1] * math.cos(yaw)
+    if dz > 1e-9 or (abs(dz) <= 1e-9 and dx < 0):  # away from the default camera (+Z), else to screen right
+        dx, dz = -dx, -dz
+    start = [round(pos[0] - dx * half, 4), pos[1], round(pos[2] - dz * half, 4)]
+    end = [round(pos[0] + dx * half, 4), pos[1], round(pos[2] + dz * half, 4)]
+    return {
+        "object_id": focus,
+        "keyframes": [
+            {"t": 0.0, "position": start, "interp": "linear"},
+            {"t": duration, "position": end, "interp": "linear"},
+        ],
+    }
+
+
 def build_scene(
     prompt: str,
     *,
@@ -891,7 +957,7 @@ def build_scene(
         ground_color, ground_mat = "#e8edf2", "snow"
 
     preset = camera_preset or p.preset or "dolly_in"
-    duration = min(max(p.duration or 5.0, 2.0), 10.0)
+    duration = min(max(p.duration or 5.0, MIN_SHOT_DURATION_S), MAX_SHOT_DURATION_S)
     params: dict[str, float] = {}
     if p.degrees is not None and preset in ("orbit", "pan", "tilt"):
         params["degrees"] = p.degrees
@@ -941,7 +1007,7 @@ def build_scene(
     else:
         explicit = [it for it in b.items if it.noun.key in {m.noun.key for m in p.mentions}]
         cycle = [b.focus_item, *[it for it in explicit if it.id != focus_id]]
-        single = p.duration if p.duration and p.duration <= 10 else 5.0
+        single = p.duration if p.duration and p.duration <= MAX_SHOT_DURATION_S else 5.0
         per: float = seq_total / len(plans) if seq_total else single
         for k, plan in enumerate(plans):
             target = next((it for it in b.items if plan.focus_key and it.noun.key == plan.focus_key), None)
@@ -953,7 +1019,7 @@ def build_scene(
                 prm["focal_length_mm"] = min(max(plan.focal, 10.0), 300.0)
             if plan.degrees is not None and pre in ("orbit", "pan", "tilt"):
                 prm["degrees"] = plan.degrees
-            dur = min(max(plan.duration or per, 2.0), 10.0)
+            dur = min(max(plan.duration or per, MIN_SHOT_DURATION_S), MAX_SHOT_DURATION_S)
             prm = room_params(pre, prm, target.pos[2])
             specs.append((pre, target.id, round(dur, 3), prm, plan.label))
     tmp_shots: list[dict[str, Any]] = []
@@ -975,6 +1041,10 @@ def build_scene(
             }
         )
     scene["shots"] = tmp_shots
+    for shot in tmp_shots:
+        track = motion_track(prompt, scene, shot["focus_target"], float(shot["duration_s"]))
+        if track is not None:
+            shot["object_motion"] = [track]
     tmp = SceneGraph.model_validate(scene)
     for shot, tshot in zip(scene["shots"], tmp.shots, strict=True):
         kfs: list[CameraKeyframe] = camera.preset_keyframes(
@@ -983,6 +1053,7 @@ def build_scene(
             tshot.focus_target,
             tshot.duration_s,
             tshot.preset_params,
+            motion_shot=tshot,
         )
         shot["keyframes"] = [k.model_dump() for k in kfs]
     return scene

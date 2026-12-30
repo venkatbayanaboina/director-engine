@@ -7,7 +7,7 @@ import { frameCount, presetKeyframes } from "../camera/camera";
 import { r4, uniqueId } from "./patch";
 import type { PatchOp, Preset, Scene, Shot } from "./types";
 
-export const MAX_SHOTS = 12;
+export const MAX_SHOTS = 48; // backend schema MAX_SHOTS
 export const DEFAULT_SHOT_DURATION = 5;
 
 /** Shots in timeline order (order, then id — the backend's tie-break). */

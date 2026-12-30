@@ -137,6 +137,29 @@
       "title": "SetEnvironmentOp",
       "type": "object"
     },
+    "SetStyleOp": {
+      "additionalProperties": false,
+      "description": "Shallow merge into `style` (look, mood, notes, palette) \u2014 schema 1.1.",
+      "properties": {
+        "op": {
+          "const": "set_style",
+          "default": "set_style",
+          "title": "Op",
+          "type": "string"
+        },
+        "set": {
+          "additionalProperties": true,
+          "minProperties": 1,
+          "title": "Set",
+          "type": "object"
+        }
+      },
+      "required": [
+        "set"
+      ],
+      "title": "SetStyleOp",
+      "type": "object"
+    },
     "UpdateOp": {
       "additionalProperties": false,
       "properties": {
@@ -193,6 +216,7 @@
             "apply_preset": "#/$defs/ApplyPresetOp",
             "remove": "#/$defs/RemoveOp",
             "set_environment": "#/$defs/SetEnvironmentOp",
+            "set_style": "#/$defs/SetStyleOp",
             "update": "#/$defs/UpdateOp"
           },
           "propertyName": "op"
@@ -209,6 +233,9 @@
           },
           {
             "$ref": "#/$defs/SetEnvironmentOp"
+          },
+          {
+            "$ref": "#/$defs/SetStyleOp"
           },
           {
             "$ref": "#/$defs/ApplyPresetOp"

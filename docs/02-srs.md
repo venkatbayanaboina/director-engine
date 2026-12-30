@@ -130,7 +130,7 @@ P0 Foundations → P1 Text→3D blockout → P2 Editing → P3 Blender passes �
 ## 3. External interface requirements
 
 ### 3.1 User interfaces
-- **UI-01** Single-page web app with five areas: (a) 3D viewport, (b) prompt/chat panel, (c) outliner (object list), (d) properties panel, (e) camera/shot timeline bar.
+- **UI-01** Single-page web app with five areas: (a) 3D viewport, (b) prompt/chat panel, (c) outliner (object list), (d) properties panel, (e) camera/shot timeline bar. The side columns are tabbed (Scenes / In this scene; Director / Inspect — selecting a node opens Inspect); below 960 px the left column becomes an overlay and below 720 px the layout stacks.
 - **UI-02** The viewport has orbit/pan/zoom navigation, a toggle to "shot camera" view, and play/pause/scrub of the camera path.
 - **UI-03** Every LLM action shows a progress state. Validation fixes appear as a dismissible summary (e.g. "2 objects snapped to ground, 1 overlap resolved").
 - **UI-04** Long-running jobs (passes, renders) show progress and can be cancelled. Results appear in a render gallery with the Camera Lock Score.
@@ -220,8 +220,9 @@ Each requirement lists ID · statement · priority (M/S/C) · phase · acceptanc
 | FR-CAM-02 | The user shall add, move and delete keyframes, and set a keyframe from the current viewport camera. | M | P2 | The timeline reflects the changes. |
 | FR-CAM-03 | Each keyframe shall carry a focal length (10–300 mm, 36 mm-wide sensor), and each segment an interpolation (`linear`, `ease_in_out`). | S | P2 | The browser FOV equals the Blender FOV (golden test). |
 | FR-CAM-04 | The user may set the focus target and show a rule-of-thirds overlay. | C | P2 | Overlay toggle. |
-| FR-CAM-05 | A scene should hold multiple shots (≤ 12) sharing the same world, ordered on a timeline. | S | P6 | Shots render independently and stitch in order. |
-| FR-CAM-06 | Shot duration (2–10 s) and frame rate shall be constrained to the selected backend's limits; the system resamples to the backend's native frame count. | M | P4 | Invalid durations are rejected with a message. |
+| FR-CAM-05 | A scene should hold multiple shots (≤ 48) sharing the same world, ordered on a timeline. | S | P6 | Shots render independently and stitch in order. |
+| FR-CAM-06 | Shot duration (2–60 s) and frame rate shall be constrained to the selected backend's limits; the system resamples to the backend's native frame count. A shot longer than the backend's clip is rendered as chained segments that share one frame when the backend supports it (P9, Q5). | M | P4 | Invalid durations are rejected with a message; a 7 s Wan shot renders as 2 segments and stitches to 113 frames. |
+| FR-CAM-07 | Objects should be able to move during a shot (`Shot.object_motion`: keyed position/rotation/scale in shot time); children and attached lights follow, the passes show the motion, and Camera Lock scoring ignores moving objects. | S | P9 | A keyed object is at its key poses in the viewer and in every pass; the validator warns about moving collisions. |
 
 ### 4.6 AST — Assets
 
@@ -263,6 +264,7 @@ Each requirement lists ID · statement · priority (M/S/C) · phase · acceptanc
 | FR-VID-08 | The system should output a side-by-side video (blockout/clay \| render). | S | P4 | Generated with FFmpeg. |
 | FR-VID-09 | Every render shall record the seed, backend, model versions, parameters and input hashes so it can be reproduced. | M | P4 | Re-running with the same record on the same hardware reproduces the output within numeric tolerance. |
 | FR-VID-10 | The system may generate a first-frame anchor image with a license-clean image model plus ControlNet (e.g. Qwen-Image + Qwen ControlNet Union) and use image-to-video. | C | P6 | Included as an option in render params. |
+| FR-VID-15 | The user should be able to pick a shot's look before the full render: render only the first frame with several seeds (look drafts), pick one, and later renders of that shot start from it (P9, Q6). | S | P9 | Drafts cost about one frame each; a render with a picked look starts on that image and records its hash. |
 | FR-VID-11 | The user should attach character/identity reference images to objects of category `character`; supporting backends use them. | S | P6 | Identity consistency measured on a test set. |
 | FR-VID-12 | When re-rendering a sequence, only shots whose input hash (scene nodes visible in the shot + camera + params) changed should be re-rendered. | S | P6 | Changing one object re-renders only shots where it is visible. |
 | FR-VID-13 | Shots should be stitched into one sequence video in timeline order. | S | P6 | Output MP4 duration = sum of shots. |
@@ -329,8 +331,8 @@ Targets marked † are provisional and must be confirmed by measurement in the s
 |---|---|---|
 | NFR-PERF-01 | Time to first blockout (prompt submitted → interactive 3D shown): p50 < 3 s, p95 < 6 s with a Flash-class API. | P1 |
 | NFR-PERF-02 | Chat-edit latency (instruction → updated view): p50 < 1.5 s, p95 < 3 s. | P2 |
-| NFR-PERF-03 | Viewer frame rate ≥ 30 fps on an M2 laptop for scenes of ≤ 200 objects; gizmo interaction ≥ 60 fps for ≤ 50 objects. | P1–P2 |
-| NFR-PERF-04 | Validator run time < 100 ms for ≤ 200 objects. | P1 |
+| NFR-PERF-03 | Viewer frame rate ≥ 30 fps on an M2 laptop for scenes of ≤ 200 objects (scatter groups are drawn instanced: up to 20 000 instances); gizmo interaction ≥ 60 fps for ≤ 50 objects. Scenes may hold up to 500 objects, 64 lights and 48 shots (schema 1.1). | P1–P2 |
+| NFR-PERF-04 | Validator run time < 100 ms for ≤ 200 objects (a scatter group counts as one). | P1 |
 | NFR-PERF-05† | Blender passes for one 5 s shot (≤ 121 frames, 720p): < 60 s on a 4-core CPU worker. | P3 |
 | NFR-PERF-06† | Video render, one 5 s 720p shot: fast tier ≤ 60 s, HQ tier ≤ 180 s of GPU time on H100 (excluding cold start). | P4 |
 | NFR-PERF-07† | Camera Lock scoring of one 5 s shot ≤ 60 s of GPU time. | P5 |
@@ -455,10 +457,10 @@ MVP: keep everything locally. P8: free-tier renders deleted after 30 days; paid 
 | VAL | FR-VAL-01…08 | P1–P2 | T | Unit tests; EV-1 spatial validity |
 | VWR | FR-VWR-01…07 | P1–P3 | D, T | Demo; transform golden tests |
 | EDT | FR-EDT-01…09 | P2 | T, D, A | EV-2 edit accuracy; undo tests; usability test |
-| CAM | FR-CAM-01…06 | P1–P6 | T, D | Preset path tests; FOV golden test |
+| CAM | FR-CAM-01…07 | P1–P9 | T, D | Preset path tests; FOV golden test; motion golden test |
 | AST | FR-AST-01…07 | P1–P6 | T, I | License-metadata CI check |
 | PAS | FR-PAS-01…09 | P3 | T | Depth accuracy, reprojection and alignment golden tests |
-| VID | FR-VID-01…14 | P4–P8 | D, A | End-to-end render; reproducibility record |
+| VID | FR-VID-01…15 | P4–P9 | D, A | End-to-end render; reproducibility record |
 | LCK | FR-LCK-01…07 | P5 | A | Bake-off and thesis-test reports |
 | PRJ | FR-PRJ-01…06 | P1–P8 | T | Round-trip export tests |
 | MDL | FR-MDL-01…05 | P1, P7 | A | Model evaluation reports |

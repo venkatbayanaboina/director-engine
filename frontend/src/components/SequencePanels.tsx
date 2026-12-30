@@ -174,7 +174,6 @@ export function SequencePanel({ lock, shots, renders, jobs }: { lock: Lock; shot
 
   return (
     <>
-      <p className="muted small">One render per shot, stitched in timeline order. “Auto” uses the latest render that passed the Camera Lock check.</p>
       <div className="seq-picks">
         {ordered.map((s, i) => {
           const mine = renders.filter((r) => r.shot_id === s.id);
@@ -265,7 +264,7 @@ export function RerenderPanel({ lock, renderBody, renderDisabled }: { lock: Lock
       setBusy(false);
     }
   };
-  if (!others.length) return <p className="muted small">Lock another version of this scene to compare it with the active lock; only shots whose inputs changed are re-rendered.</p>;
+  if (!others.length) return <p className="muted small">Lock a newer version to re-render only the shots that changed.</p>;
   return (
     <>
       <div className="row gap wrap">

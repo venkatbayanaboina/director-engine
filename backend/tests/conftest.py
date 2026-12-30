@@ -164,6 +164,18 @@ def fake_render_passes(
     )
 
 
+@pytest.fixture(autouse=True)
+def _no_real_llm(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Tests never use the developer's .env LLM provider or keys (no paid calls, no flakiness).
+    Environment variables take precedence over .env in pydantic-settings; tests that need a provider
+    set it explicitly."""
+    monkeypatch.setenv("DE_LLM_PROVIDER", "mock")
+    for var in ("DE_LLM_MODEL", "DE_LLM_BASE_URL"):
+        monkeypatch.delenv(var, raising=False)
+    for key in ("ANTHROPIC_API_KEY", "OPENAI_API_KEY", "GEMINI_API_KEY"):
+        monkeypatch.setenv(key, "")
+
+
 @pytest.fixture
 def api_settings(tmp_path: Path) -> Settings:
     return Settings(

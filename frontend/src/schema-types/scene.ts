@@ -34,12 +34,12 @@ export type Size1 = [number, number] | null;
 export type SpotAngleDeg = number | null;
 export type Type = "sun" | "point" | "spot" | "area";
 /**
- * @maxItems 16
+ * @maxItems 64
  */
 export type Lights = Light[];
 /**
  * @minItems 1
- * @maxItems 200
+ * @maxItems 500
  */
 export type Objects = [SceneObject, ...SceneObject[]];
 export type Asset = PrimitiveAsset | RefAsset;
@@ -54,7 +54,10 @@ export type Color2 = string | null;
  * @maxItems 3
  */
 export type Dimensions = [number, number, number];
+export type EmissionStrength = number;
+export type Emissive = boolean;
 export type Id1 = string;
+export type Layer = "scene" | "backdrop";
 export type Locked = boolean;
 export type MaterialHint1 = string;
 export type Name = string;
@@ -78,6 +81,17 @@ export type RotationDeg = [number, number, number];
  * @maxItems 3
  */
 export type Scale = [number, number, number];
+export type Count = number;
+export type InnerRatio = number;
+export type Region = "box" | "ring" | "shell";
+/**
+ * @minItems 3
+ * @maxItems 3
+ */
+export type RegionSize = [number, number, number];
+export type RotationJitterDeg = number;
+export type ScaleJitter = number;
+export type Seed = number;
 export type ShapeParams = {
   [k: string]: unknown;
 } | null;
@@ -97,10 +111,10 @@ export type Fps = number;
  */
 export type Resolution = [number, number];
 export type SceneId = string;
-export type SchemaVersion = "1.0";
+export type SchemaVersion = "1.0" | "1.1";
 /**
  * @minItems 1
- * @maxItems 12
+ * @maxItems 48
  */
 export type Shots = [Shot, ...Shot[]];
 export type DurationS = number;
@@ -126,6 +140,25 @@ export type Position2 = [number, number, number];
 export type RollDeg = number;
 export type T = number;
 export type Name1 = string;
+/**
+ * @minItems 1
+ * @maxItems 64
+ */
+export type Keyframes1 = [ObjectKeyframe, ...ObjectKeyframe[]];
+export type Interp1 = "linear" | "ease_in_out";
+/**
+ * @minItems 3
+ * @maxItems 3
+ */
+export type Position3 = [number, number, number];
+export type RotationDeg1 = [number, number, number] | null;
+export type Scale1 = [number, number, number] | null;
+export type T1 = number;
+export type ObjectId = string;
+/**
+ * @maxItems 64
+ */
+export type ObjectMotion = ObjectTrack[];
 export type Order = number;
 export type Preset =
   | "static"
@@ -145,6 +178,7 @@ export type ShotPrompt = string;
 export type Look = string;
 export type Mood = string;
 export type Notes = string;
+export type Palette = string;
 export type Title = string;
 
 export interface SceneGraph {
@@ -215,7 +249,10 @@ export interface SceneObject {
   category: Category;
   color?: Color2;
   dimensions: Dimensions;
+  emission_strength?: EmissionStrength;
+  emissive?: Emissive;
   id: Id1;
+  layer?: Layer;
   locked?: Locked;
   material_hint?: MaterialHint1;
   name: Name;
@@ -224,6 +261,7 @@ export interface SceneObject {
   references?: References | null;
   rotation_deg?: RotationDeg;
   scale?: Scale;
+  scatter?: Scatter | null;
   shape_params?: ShapeParams;
   solid?: Solid;
   support?: Support;
@@ -255,6 +293,29 @@ export interface References {
   image_ids?: ImageIds;
 }
 /**
+ * A group of `count` copies of the object (asteroids, a crowd, a forest), one scene-graph entry.
+ *
+ * Instances are placed deterministically from `seed` (app/scene/scatter.py, mirrored in the frontend)
+ * inside a region centred on the object's position, in the object's local frame (so the object's
+ * rotation and scale apply to the whole group). `region_size` is the region's full extent [x, y, z]:
+ * box = a box; ring = a flat elliptical ring (y = thickness), hole = `inner_ratio` of the radius;
+ * shell = an ellipsoid shell, hole = `inner_ratio`. A grounded group keeps every instance on the
+ * ground (no vertical spread, yaw-only rotation jitter). Each instance is `dimensions` big times
+ * 1 ± `scale_jitter`.
+ *
+ * This interface was referenced by `SceneGraph`'s JSON-Schema
+ * via the `definition` "Scatter".
+ */
+export interface Scatter {
+  count: Count;
+  inner_ratio?: InnerRatio;
+  region?: Region;
+  region_size: RegionSize;
+  rotation_jitter_deg?: RotationJitterDeg;
+  scale_jitter?: ScaleJitter;
+  seed?: Seed;
+}
+/**
  * This interface was referenced by `SceneGraph`'s JSON-Schema
  * via the `definition` "RenderSettings".
  */
@@ -272,6 +333,7 @@ export interface Shot {
   id: Id2;
   keyframes: Keyframes;
   name?: Name1;
+  object_motion?: ObjectMotion;
   order: Order;
   preset: Preset;
   preset_params?: PresetParams;
@@ -290,6 +352,29 @@ export interface CameraKeyframe {
   t: T;
 }
 /**
+ * Motion of one object (and its children, and lights attached to it) during a shot.
+ *
+ * This interface was referenced by `SceneGraph`'s JSON-Schema
+ * via the `definition` "ObjectTrack".
+ */
+export interface ObjectTrack {
+  keyframes: Keyframes1;
+  object_id: ObjectId;
+}
+/**
+ * A moving object's local transform at shot time t (same space as the object's own position).
+ *
+ * This interface was referenced by `SceneGraph`'s JSON-Schema
+ * via the `definition` "ObjectKeyframe".
+ */
+export interface ObjectKeyframe {
+  interp?: Interp1;
+  position: Position3;
+  rotation_deg?: RotationDeg1;
+  scale?: Scale1;
+  t: T1;
+}
+/**
  * This interface was referenced by `SceneGraph`'s JSON-Schema
  * via the `definition` "Style".
  */
@@ -297,4 +382,5 @@ export interface Style {
   look?: Look;
   mood?: Mood;
   notes?: Notes;
+  palette?: Palette;
 }

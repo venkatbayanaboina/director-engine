@@ -7,7 +7,7 @@ from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from app.jobs.handlers import camera_lock_block
-from app.schemas.scene import Preset
+from app.schemas.scene import MAX_SHOTS, Preset
 from app.store.files import Workspace
 from app.store.repo import JobRec, LockRec, ProjectRec, RenderRec, SceneRec, ScoreRec, VersionInfo
 
@@ -131,18 +131,43 @@ class RenderBody(_Body):
     backend: str = Field(default="fake_local", min_length=1, max_length=64)
     tier: Literal["draft", "standard", "high"] = "standard"
     controls: list[ControlName] = Field(default_factory=_depth_only, min_length=1, max_length=2)
+    # Q2: how hard the depth control holds (strict = 1.0 every step; balanced = 0.5 then 0.2;
+    # loose = 0.35 then 0.1). conditioning_scale is an expert override of the start strength.
+    control_profile: Literal["strict", "balanced", "loose"] = "balanced"
+    conditioning_scale: float | None = Field(default=None, ge=0.0, le=2.0)
     seed: int | None = Field(default=None, ge=0, le=2**31 - 2)
     shot_prompt_override: str | None = Field(default=None, max_length=1000)
     auto_retry: AutoRetry = Field(default_factory=AutoRetry)
     side_by_side: bool = True
     first_frame_anchor: FirstFrameAnchor | None = None
     upscale: UpscaleOptions | None = None
+    # Q6: start from the shot's picked look (kept as frame 0) when it has one and the backend can.
+    # A first-frame anchor, when enabled, wins over the look.
+    use_look: bool = True
+
+
+class LookDraftsBody(_Body):
+    """Q6: render only the first frame of a shot, once per seed, to pick the look before a render."""
+
+    backend: str = Field(default="fake_local", min_length=1, max_length=64)
+    tier: Literal["draft", "standard", "high"] = "draft"
+    controls: list[ControlName] = Field(default_factory=_depth_only, min_length=1, max_length=2)
+    control_profile: Literal["strict", "balanced", "loose"] = "balanced"
+    conditioning_scale: float | None = Field(default=None, ge=0.0, le=2.0)
+    count: int = Field(default=4, ge=1, le=8)
+    seed: int | None = Field(default=None, ge=0, le=2**31 - 10)  # first seed; drafts use seed, seed+1, …
+    shot_prompt_override: str | None = Field(default=None, max_length=1000)
+
+
+class LookPickBody(_Body):
+    draft_set_id: str = Field(min_length=1, max_length=64)
+    seed: int = Field(ge=0, le=2**31 - 1)
 
 
 class SequenceBody(_Body):
     """FR-VID-13: stitch shot renders of one lock into a sequence (timeline order = shot `order`)."""
 
-    shot_ids: list[str] = Field(min_length=1, max_length=12)
+    shot_ids: list[str] = Field(min_length=1, max_length=MAX_SHOTS)
     render_ids: dict[str, str] | None = None  # shot id -> render id; default: latest passed render
 
 
@@ -276,9 +301,18 @@ def render_json(r: RenderRec, score: ScoreRec | None, ws: Workspace) -> dict[str
         "job_id": r.job_id,
         "created_at": r.created_at,
         "first_frame_anchor": r.params.get("first_frame_anchor"),
+        "look": r.params.get("look"),
+        "segments": r.params.get("segments") or [],
         "identity": r.params.get("identity"),
         "upscales": [{**u, "url": ws.url(ws.abs(u["path"]))} for u in upscales.values()],
         "provenance": r.params.get("provenance"),
+        # Q2: how hard the depth control held (None for renders made before control profiles)
+        "control": {
+            "profile": r.params.get("control_profile"),
+            "conditioning_scale": r.params.get("conditioning_scale"),
+            "schedule": r.params.get("control_schedule"),
+            "controls_version": r.params.get("controls_version"),
+        },
     }
 
 

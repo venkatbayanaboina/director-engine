@@ -3,7 +3,8 @@ import { useThree } from "@react-three/fiber";
 import { useEffect, useMemo } from "react";
 import * as THREE from "three";
 import { RectAreaLightUniformsLib } from "three/examples/jsm/lights/RectAreaLightUniformsLib.js";
-import type { Environment, Light, Scene } from "../scene/types";
+import { lightAt, movingIds } from "../scene/motion";
+import type { Environment, Light, Scene, Shot, Vec3 } from "../scene/types";
 import { select, useStore } from "../state/store";
 
 /**
@@ -176,7 +177,36 @@ function SceneLight({ light, shadow }: { light: Light; shadow: boolean }) {
   );
 }
 
-export function SceneLights({ scene, showMarkers }: { scene: Scene; showMarkers: boolean }) {
+/** A light attached to a moving object follows it at the playhead (Shot.object_motion). */
+function useMovedLight(scene: Scene, shot: Shot | null | undefined, light: Light, moving: Set<string>): Light {
+  const follows = !!shot && !!light.attached_to && moving.has(light.attached_to);
+  const frame = useStore((s) => (follows ? s.frame : 0));
+  return useMemo(() => {
+    if (!follows || !shot) return light;
+    const [pos, dir] = lightAt(scene, shot, light, Math.min(frame / scene.render.fps, shot.duration_s), moving);
+    return { ...light, position: pos as Vec3 | null, direction: dir as Vec3 | null };
+  }, [follows, shot, light, frame, scene, moving]);
+}
+
+function LightNode({ scene, shot, light, moving, shadow, marker, selected }: {
+  scene: Scene;
+  shot: Shot | null | undefined;
+  light: Light;
+  moving: Set<string>;
+  shadow: boolean;
+  marker: boolean;
+  selected: boolean;
+}) {
+  const l = useMovedLight(scene, shot, light, moving);
+  return (
+    <>
+      <SceneLight light={l} shadow={shadow} />
+      {marker && <LightMarker light={l} selected={selected} />}
+    </>
+  );
+}
+
+export function SceneLights({ scene, shot, showMarkers }: { scene: Scene; shot?: Shot | null; showMarkers: boolean }) {
   const selection = useStore((s) => s.selection);
   if (!rectLibReady) {
     RectAreaLightUniformsLib.init();
@@ -201,16 +231,22 @@ export function SceneLights({ scene, showMarkers }: { scene: Scene; showMarkers:
   // shadows: sun + spot only. Point-light cube shadow maps (6 passes each, extra shader variants)
   // made the first frame take seconds on light-heavy scenes; points still light the scene.
   const lights = sceneLights.map((l) => ({ l, shadow: l.cast_shadows && (l.type === "sun" || l.type === "spot") }));
+  const moving = useMemo(() => movingIds(scene, shot), [scene, shot]);
   return (
     <>
       <ambientLight intensity={AMBIENT_INTENSITY} />
       {lights.map(({ l, shadow }) => (
-        <SceneLight key={l.id} light={l} shadow={shadow} />
+        <LightNode
+          key={l.id}
+          scene={scene}
+          shot={shot}
+          light={l}
+          moving={moving}
+          shadow={shadow}
+          marker={showMarkers && scene.lights.includes(l)}
+          selected={selection?.kind === "light" && selection.id === l.id}
+        />
       ))}
-      {showMarkers &&
-        scene.lights.map((l) => (
-          <LightMarker key={`m_${l.id}`} light={l} selected={selection?.kind === "light" && selection.id === l.id} />
-        ))}
     </>
   );
 }

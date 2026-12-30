@@ -11,9 +11,10 @@ from app.schemas.scene import SCHEMA_VERSION
 
 
 def test_v1_identity_and_no_mutation() -> None:
-    data: dict[str, Any] = {"schema_version": "1.0", "objects": [{"id": "a"}]}
+    data: dict[str, Any] = {"schema_version": SCHEMA_VERSION, "objects": [{"id": "a"}]}
     out = migrate_scene(data)
     assert out == data and out is not data
+    assert migrate_scene({"schema_version": "1.0"})["schema_version"] == SCHEMA_VERSION == "1.1"
     out["objects"][0]["id"] = "b"
     assert data["objects"][0]["id"] == "a"
     assert MIGRATIONS == {}
@@ -23,7 +24,7 @@ def test_missing_version_is_current() -> None:
     assert migrate_scene({})["schema_version"] == SCHEMA_VERSION
 
 
-@pytest.mark.parametrize("version", ["2.0", "1.1", "9.3"])
+@pytest.mark.parametrize("version", ["2.0", "1.2", "9.3"])
 def test_newer_versions_rejected(version: str) -> None:
     with pytest.raises(MigrationError, match="newer"):
         migrate_scene({"schema_version": version})

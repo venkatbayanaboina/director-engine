@@ -16,11 +16,14 @@ from collections.abc import Mapping
 from typing import TypedDict
 
 from app.scene import mathutil as mu
+from app.scene import motion
+from app.scene.scatter import local_extent
 from app.schemas.scene import CameraKeyframe, Preset, SceneGraph, SceneObject, Shot
 
-CAMERA_MODULE_VERSION = "cam-2"
+CAMERA_MODULE_VERSION = "cam-2"  # motion framing (mot-1) leaves the cam-2 vectors unchanged
 MIN_CAMERA_CLEARANCE = 0.3  # meters above the floor
 FRAME_FILL = 0.6  # fraction of the frame the subject spans at the nominal distance
+PATH_STEP_S = 0.5  # moving focus target: path sampling for preset framing
 FRAME_AREA = 0.15  # minimum fraction of the frame area a thin subject covers at the nominal distance
 
 
@@ -99,9 +102,9 @@ def object_world_matrix(scene: SceneGraph, obj: SceneObject) -> mu.Mat4:
 
 
 def object_world_aabb(scene: SceneGraph, obj: SceneObject) -> tuple[mu.V3, mu.V3]:
-    """World AABB of the object's (rotated, scaled) bounding box."""
+    """World AABB of the object's (rotated, scaled) bounding box; a scatter group's whole region."""
     m = object_world_matrix(scene, obj)
-    hx, hy, hz = (d / 2.0 for d in obj.dimensions)
+    hx, hy, hz = (d / 2.0 for d in local_extent(obj))
     xs, ys, zs = [], [], []
     for sx in (-1, 1):
         for sy in (-1, 1):
@@ -135,21 +138,40 @@ def _kf(t: float, pos: mu.V3, look: mu.V3, focal: float, interp: str = "ease_in_
     )
 
 
+def _max_framing_distance(obj: SceneObject, dims: tuple[float, float, float]) -> float:
+    """Nominal framing distance cap: 120 m, more for big subjects, none for a backdrop (a planet)."""
+    if obj.layer == "backdrop":
+        return math.inf
+    return max(120.0, 2.0 * max(dims))
+
+
 def preset_keyframes(
     scene: SceneGraph,
     preset: Preset,
     focus_target: str,
     duration_s: float,
     params: Mapping[str, float] | None = None,
+    *,
+    motion_shot: Shot | None = None,
 ) -> list[CameraKeyframe]:
     """Deterministic keyframes for a preset framed around the focus target.
 
     Params (all optional): distance, height, degrees, azimuth_deg, focal_length_mm, rise.
+    When the focus target moves in `motion_shot`, the preset frames its whole path (the union of its
+    AABBs sampled every PATH_STEP_S).
     """
     obj = scene.object(focus_target)
     if obj is None:
         raise ValueError(f"focus target '{focus_target}' does not exist")
-    lo, hi = object_world_aabb(scene, obj)
+    if motion_shot is not None and focus_target in motion.moving_ids(scene, motion_shot):
+        boxes = [
+            motion.world_aabb_at(scene, motion_shot, obj, t)
+            for t in motion.sample_times(motion_shot, PATH_STEP_S)
+        ]
+        lo = (min(bx[0][0] for bx in boxes), min(bx[0][1] for bx in boxes), min(bx[0][2] for bx in boxes))
+        hi = (max(bx[1][0] for bx in boxes), max(bx[1][1] for bx in boxes), max(bx[1][2] for bx in boxes))
+    else:
+        lo, hi = object_world_aabb(scene, obj)
     c = ((lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2)
     dims = (hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2])
     floor = scene.environment.floor_y
@@ -167,7 +189,7 @@ def preset_keyframes(
     # frame, as long as at least 75% of their extent stays in view (docs/08 framing rule).
     by_area = math.sqrt(dims[1] * width_perp / (4.0 * tan_v * tan_h * FRAME_AREA))
     near_face = max(min(fit, by_area), 0.45 * fit)
-    default_dist = min(max(near_face, 0.5) + depth_along / 2.0, 120.0)
+    default_dist = min(max(near_face, 0.5) + depth_along / 2.0, _max_framing_distance(obj, dims))
     dist = _p(params, "distance", default_dist)
     eye_default = max(c[1] + 0.15 * dims[1] + 0.12 * dist, floor + 0.5)
     eye = _p(params, "height", eye_default)

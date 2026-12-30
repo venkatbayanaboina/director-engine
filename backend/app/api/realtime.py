@@ -22,6 +22,9 @@ async def project_events(websocket: WebSocket, project_id: str) -> None:
     try:
         ctx.store.get_project(project_id)
     except NotFound:
+        # Accept first: a close before the handshake reaches the browser as a bare 1006 failure, which
+        # the client cannot tell apart from a network blip and keeps retrying forever.
+        await websocket.accept()
         await websocket.close(code=4404, reason="project not found")
         return
     await websocket.accept()

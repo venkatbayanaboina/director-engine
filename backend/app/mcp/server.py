@@ -208,7 +208,16 @@ def _passes(api: DirectorApi, a: JSON) -> Any:
 def _render_body(a: JSON) -> JSON:
     body: JSON = {
         k: a[k]
-        for k in ("backend", "tier", "seed", "shot_prompt_override", "controls", "side_by_side")
+        for k in (
+            "backend",
+            "tier",
+            "seed",
+            "shot_prompt_override",
+            "controls",
+            "control_profile",
+            "conditioning_scale",
+            "side_by_side",
+        )
         if k in a
     }
     if "auto_retry" in a or "max_retries" in a:
@@ -343,6 +352,19 @@ RENDER_OPTS: Final[JSON] = {
     "tier": {"enum": ["draft", "standard", "high"]},
     "seed": {"type": "integer", "minimum": 0, "maximum": 2**31 - 2},
     "controls": {"type": "array", "items": {"enum": ["depth", "edge"]}, "minItems": 1, "maxItems": 2},
+    "control_profile": {
+        "enum": ["strict", "balanced", "loose"],
+        "description": (
+            "How hard the depth control holds: strict = 1.0 every step; balanced (default) = 0.5 for "
+            "the first 40% of steps, then 0.2; loose = 0.35, then 0.1. Looser = richer look, less lock."
+        ),
+    },
+    "conditioning_scale": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 2,
+        "description": "Expert override of the profile's start control strength.",
+    },
     "shot_prompt_override": {"type": "string", "maxLength": 1000},
     "auto_retry": {"type": "boolean", "description": "Retry with a new seed below CLS 70 (default on)."},
     "max_retries": {"type": "integer", "minimum": 0, "maximum": 5},

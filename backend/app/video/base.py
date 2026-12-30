@@ -18,15 +18,18 @@ from typing import Any, Literal, Protocol, runtime_checkable
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.schemas.scene import MAX_SHOT_DURATION_S, MIN_SHOT_DURATION_S
+
 Tier = Literal["draft", "standard", "high"]
 Control = Literal["depth", "edge"]
+ControlProfile = Literal["strict", "balanced", "loose"]  # see app/video/controls.py CONTROL_PROFILES
 FrameRule = Literal["4n+1", "8n+1"]
 
 ProgressCb = Callable[[float, str], None]
 """progress_cb(fraction in [0, 1], short stage message)."""
 
-MIN_DURATION_S = 2.0
-MAX_DURATION_S = 10.0
+MIN_DURATION_S = MIN_SHOT_DURATION_S
+MAX_DURATION_S = MAX_SHOT_DURATION_S  # shots over a backend's max_frames are chained segments
 
 
 class VideoError(Exception):
@@ -73,6 +76,11 @@ class BackendCaps(BaseModel):
     default_guidance: dict[str, float]
     supports_reference_image: bool = False  # first-frame anchor / image-to-video (FR-VID-10)
     supports_identity: bool = False  # per-object identity reference images (FR-VID-11)
+    # Q5: a shot longer than max_frames renders as segments, each after the first starting from the
+    # previous segment's last frame (app/video/segments.py). False = such shots are refused.
+    supports_continuation: bool = False
+    # image-to-video models that cannot start without a picked look / first-frame anchor
+    requires_reference_image: bool = False
     remote: bool = True
     license_note: str
 
@@ -105,7 +113,12 @@ class RenderParams(BaseModel):
     steps: int | None = Field(default=None, ge=1, le=100)
     guidance: float | None = Field(default=None, ge=0.0, le=20.0)
     resolution: tuple[int, int] | None = None  # (width, height); None -> tier default
-    conditioning_scale: float = Field(default=1.0, ge=0.0, le=2.0)
+    # Q2: how hard the depth control holds. strict = 1.0 every step (old behaviour); balanced
+    # (default) = 0.5 for the first 40 % of steps, then 0.2; loose = 0.35, then 0.1. The profile
+    # also sets the depth softening (app/video/controls.py).
+    control_profile: ControlProfile = "balanced"
+    # Expert override of the profile's *start* strength (None = the profile's own value).
+    conditioning_scale: float | None = Field(default=None, ge=0.0, le=2.0)
     gpu_type: str | None = None  # "H100" | "L40S"; None -> backend default
 
 
@@ -133,6 +146,9 @@ class RenderResult(BaseModel):
     gpu: GpuUsage
     timings_ms: dict[str, float] = Field(default_factory=dict)
     control_frames: list[int] = Field(default_factory=list)  # authored frame index per output frame
+    # Q5: one entry per rendered segment of a long shot ({"frames": [first, last], "gpu_seconds",
+    # "continued": bool}); empty for a shot rendered in one piece.
+    segments: list[dict[str, Any]] = Field(default_factory=list)
 
     def record(self) -> dict[str, Any]:
         """JSON-safe reproducibility record (FR-VID-09)."""
@@ -163,15 +179,18 @@ def _register_builtin() -> None:
     if _BACKEND_FACTORIES:
         return
     # Imported lazily to avoid an import cycle (backends import this module).
+    from app.settings import get_settings
     from app.video.backends.cosmos_transfer import CosmosTransferBackend
     from app.video.backends.fake import FakeLocalBackend
     from app.video.backends.ltx_098 import Ltx098DepthBackend
+    from app.video.backends.wan_fun_camera import WanFunCameraBackend
     from app.video.backends.wan_vace import WanVaceBackend
 
     _BACKEND_FACTORIES.update(
         {
             "fake_local": FakeLocalBackend,
-            "wan22_vace": WanVaceBackend,
+            "wan22_vace": lambda: WanVaceBackend(base=get_settings().wan_base),
+            "wan22_fun_camera": lambda: WanFunCameraBackend(vace_base=get_settings().wan_base),
             "ltx098_depth": Ltx098DepthBackend,
             "cosmos_transfer25": CosmosTransferBackend,
         }

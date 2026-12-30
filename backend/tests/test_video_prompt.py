@@ -1,4 +1,4 @@
-"""FR-VID-06: prompt template vp-1."""
+"""FR-VID-06: prompt template vp-1(.1)."""
 
 from __future__ import annotations
 
@@ -52,7 +52,7 @@ def _scene(**env: Any) -> SceneGraph:
 
 def test_prompt_contents_and_version() -> None:
     prompt, version = compose_prompt(_scene(), "shot_1")
-    assert version == TEMPLATE_VERSION == "vp-1"
+    assert version == TEMPLATE_VERSION == "vp-1.1"
     assert prompt.startswith("Cinematic photoreal, moody.")
     assert "At night, dark sky" in prompt and "rain falling" in prompt
     # focus target first, identical objects grouped

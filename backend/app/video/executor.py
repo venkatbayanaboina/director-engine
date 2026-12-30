@@ -5,8 +5,8 @@
   Output is labelled GPU type ``cpu-fake`` and costs $0.
 * ``ModalExecutor`` ("modal"): calls the Modal GPU app defined in ``backend/gpu/video_app.py``.
   ``modal`` is imported lazily; when the package or a token is missing it raises
-  ``gpu_unavailable`` with instructions. **Not run yet**: needs a Modal account and an approved
-  budget (OI-04).
+  ``gpu_unavailable`` with instructions. Run on Modal since 2026-12 (needs a token and an
+  approved budget, OI-04).
 
 Wire format (both executors): request = :class:`ExecutorRequest` (JSON) + the control pack
 (``ControlPack.to_npz_bytes()``) + optional reference image PNG bytes. Response = frames as
@@ -32,6 +32,8 @@ from app.video.base import ProgressCb, VideoError
 
 MODAL_APP_NAME = "director-engine-video"
 MODAL_CLASS_NAME = "VideoWorker"
+# model keys served by another Modal class of the same app (own image: VideoX-Fun code)
+MODAL_CLASS_BY_MODEL = {"wan_fun_camera": "CameraWorker"}
 GPU_UNAVAILABLE_MESSAGE = (
     "Modal is not configured: create a Modal account/token and set DE_VIDEO_EXECUTOR=modal "
     "— see docs/phase-reports/P4.md"
@@ -49,7 +51,11 @@ class ExecutorRequest(BaseModel):
     seed: int
     steps: int
     guidance: float
-    conditioning_scale: float = 1.0
+    conditioning_scale: float = 1.0  # constant strength (LTX path; Wan fallback without a schedule)
+    control_profile: str = "strict"
+    # Q2: absolute control strength per denoising step (len == steps); the Wan VACE worker applies
+    # it step by step. Empty = use ``conditioning_scale`` for every step (pre-ctl-2 workers).
+    control_schedule: list[float] = Field(default_factory=list)
     num_frames: int
     fps: int
     width: int
@@ -118,10 +124,16 @@ class LocalFakeExecutor:
         from app.video.controls import ControlPack
 
         pack = ControlPack.from_npz_bytes(controls_npz)
+        # like the VACE worker (4): kept frames from the pack, else a reference image as frame 0
+        keep: list[npt.NDArray[np.uint8]] = list(pack.keep_rgb) if pack.keep_rgb is not None else []
+        if not keep and (ref := _decode_reference(reference_png, (pack.width, pack.height))) is not None:
+            keep = [ref]
         frames: list[bytes] = []
         for j, rgb in enumerate(fake_render_frames(pack, request.weather, request.time_of_day, request.seed)):
             if cancel_event is not None and cancel_event.is_set():
                 raise VideoError("cancelled", "The render was cancelled.")
+            if j < len(keep):
+                rgb = keep[j]
             frames.append(encode_jpeg(rgb))
             if progress_cb:
                 progress_cb((j + 1) / pack.n_frames, "fake render")
@@ -134,8 +146,24 @@ class LocalFakeExecutor:
             gpu_seconds=0.0,
             cold_start_s=0.0,
             model_versions={**request.model_versions, "executor": "local_fake (no model run)"},
-            extra={"fake": True},
+            extra={
+                "fake": True,
+                "reference_frame_kept": bool(keep),
+                "kept_frames": min(len(keep), pack.n_frames),
+                "reference_images": int(pack.style_rgb is not None),
+            },
         )
+
+
+def _decode_reference(png: bytes | None, size: tuple[int, int]) -> npt.NDArray[np.uint8] | None:
+    if png is None:
+        return None
+    bgr = cv2.imdecode(np.frombuffer(png, dtype=np.uint8), cv2.IMREAD_COLOR)
+    if bgr is None:
+        raise VideoError("unsupported_backend_params", "The reference image could not be decoded.")
+    if (bgr.shape[1], bgr.shape[0]) != size:
+        bgr = cv2.resize(bgr, size, interpolation=cv2.INTER_AREA)
+    return np.asarray(cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB), dtype=np.uint8)
 
 
 def modal_token_configured() -> bool:
@@ -143,6 +171,12 @@ def modal_token_configured() -> bool:
     if os.environ.get("MODAL_TOKEN_ID") and os.environ.get("MODAL_TOKEN_SECRET"):
         return True
     return (Path.home() / ".modal.toml").is_file()
+
+
+# Waiting in Modal's GPU queue is not billed, and an H100 can take minutes to free up: a
+# 9-minute wait cancelled a healthy render (camera-check-2, 2026-12-30). So the client-side
+# limit adds this to the job's own timeout.
+QUEUE_ALLOWANCE_S = 1800.0
 
 
 class ModalExecutor:
@@ -155,8 +189,9 @@ class ModalExecutor:
 
     name = "modal"
 
-    def __init__(self, poll_s: float = 2.0) -> None:
+    def __init__(self, poll_s: float = 2.0, queue_allowance_s: float = QUEUE_ALLOWANCE_S) -> None:
         self.poll_s = poll_s
+        self.queue_allowance_s = queue_allowance_s
 
     def _modal(self) -> Any:
         try:
@@ -177,7 +212,9 @@ class ModalExecutor:
     ) -> ExecutorResponse:
         modal = self._modal()
         try:
-            cls = modal.Cls.from_name(MODAL_APP_NAME, MODAL_CLASS_NAME)
+            cls = modal.Cls.from_name(
+                MODAL_APP_NAME, MODAL_CLASS_BY_MODEL.get(request.model_key, MODAL_CLASS_NAME)
+            )
             worker = cls.with_options(gpu=request.gpu_type, timeout=request.timeout_s)()
             call = worker.render.spawn(request.model_dump(mode="json"), controls_npz, reference_png)
         except VideoError:
@@ -201,9 +238,16 @@ class ModalExecutor:
             if cancel_event is not None and cancel_event.is_set():
                 _safe_cancel(call)
                 raise VideoError("cancelled", "The render was cancelled; the GPU job was stopped.")
-            if time.monotonic() - started > request.timeout_s + 60:
+            # The GPU time (what is billed) is capped by Modal's own function timeout
+            # (``with_options(timeout=request.timeout_s)``). This wall-clock limit only guards
+            # against a job that never starts or never returns, so it allows for queueing.
+            if time.monotonic() - started > request.timeout_s + self.queue_allowance_s:
                 _safe_cancel(call)
-                raise VideoError("render_failed", "The GPU job timed out.", retryable=True)
+                raise VideoError(
+                    "render_failed",
+                    "The GPU job did not finish in time (waiting for a GPU included).",
+                    retryable=True,
+                )
             try:
                 raw = call.get(timeout=self.poll_s)
                 break

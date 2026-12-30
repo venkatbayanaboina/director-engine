@@ -2,10 +2,11 @@
 import { Canvas, useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
+import { movingIds } from "../scene/motion";
 import type { Scene } from "../scene/types";
 import { activeShot, samplesFor } from "../state/derived";
 import { select, useStore } from "../state/store";
-import { CameraPath, DepthOverride, OrbitRig, ShotCamera, sceneExtent } from "./CameraRig";
+import { CameraPath, DepthOverride, OrbitRig, ShotCamera, VIEW_FAR, sceneExtent } from "./CameraRig";
 import { Ground, SceneLights, SkyAndFog } from "./Environment";
 import { Gizmo, lastGizmoDrag } from "./Gizmo";
 import { SceneObjects } from "./SceneObjects";
@@ -34,6 +35,8 @@ function SceneContent({ scene }: { scene: Scene }) {
   const far = Math.min(200, Math.max(10, extent.center.length() + extent.radius * 2.5));
   const selectedObj = selection?.kind === "object" ? scene.objects.find((o) => o.id === selection.id) : undefined;
   const orbit = viewMode === "orbit";
+  // an object that moves in this shot is edited through its motion keys (Properties), not the gizmo
+  const movingNow = useMemo(() => movingIds(scene, shot), [scene, shot]);
 
   return (
     <>
@@ -41,12 +44,14 @@ function SceneContent({ scene }: { scene: Scene }) {
       <SkyAndFog env={scene.environment} depth={toggles.depth} far={far} />
       <DepthOverride enabled={toggles.depth} far={far} />
       <Ground env={scene.environment} grid={toggles.grid && !toggles.depth && orbit} />
-      <SceneLights scene={scene} showMarkers={orbit && !toggles.depth} />
-      <SceneObjects scene={scene} />
+      <SceneLights scene={scene} shot={shot} showMarkers={orbit && !toggles.depth} />
+      <SceneObjects scene={scene} shot={shot} />
       {shot && orbit && toggles.path && !toggles.depth && <CameraPath shot={shot} samples={samples} renderAspect={renderAspect} />}
       <ShotCamera samples={samples} renderAspect={renderAspect} />
       <OrbitRig scene={scene} />
-      {selectedObj && !selectedObj.locked && selectedObj.visible && !toggles.depth && <Gizmo scene={scene} obj={selectedObj} />}
+      {selectedObj && !selectedObj.locked && selectedObj.visible && !toggles.depth && !movingNow.has(selectedObj.id) && (
+        <Gizmo scene={scene} obj={selectedObj} />
+      )}
     </>
   );
 }
@@ -67,8 +72,7 @@ function Hud({ scene }: { scene: Scene }) {
   if (!s) return null;
   return (
     <div className="hud">
-      {shot.name || shot.id} · f {s.frame}/{samples.length - 1} · {s.t.toFixed(2)} s · {s.focal_length_mm.toFixed(1)} mm ·{" "}
-      {scene.render.resolution[0]}×{scene.render.resolution[1]} @ {scene.render.fps} fps
+      {shot.name || shot.id} · {Math.round(s.focal_length_mm)} mm
     </div>
   );
 }
@@ -124,7 +128,7 @@ export function Viewport() {
           <Canvas
             shadows
             dpr={[1, 2]}
-            camera={{ fov: 50, near: 0.05, far: 2000, position: [12, 8, 16] }}
+            camera={{ fov: 50, near: 0.05, far: VIEW_FAR, position: [12, 8, 16] }}
             gl={{ antialias: true, toneMapping: THREE.NoToneMapping, outputColorSpace: THREE.SRGBColorSpace }}
             flat
             onPointerMissed={() => {

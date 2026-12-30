@@ -15,27 +15,41 @@ import type {
 type Loose<T> = { [K in keyof T]?: T[K] | null };
 
 function vec3(v: unknown, d: Vec3): Vec3 {
-  if (Array.isArray(v) && v.length === 3 && v.every((x) => typeof x === "number")) {
+  if (
+    Array.isArray(v) &&
+    v.length === 3 &&
+    v.every((x) => typeof x === "number")
+  ) {
     return [v[0] as number, v[1] as number, v[2] as number];
   }
   return [...d];
 }
 
 function vec3OrNull(v: unknown): Vec3 | null {
-  if (Array.isArray(v) && v.length === 3 && v.every((x) => typeof x === "number")) {
+  if (
+    Array.isArray(v) &&
+    v.length === 3 &&
+    v.every((x) => typeof x === "number")
+  ) {
     return [v[0] as number, v[1] as number, v[2] as number];
   }
   return null;
 }
 
 function vec2(v: unknown, d: Vec2): Vec2 {
-  if (Array.isArray(v) && v.length === 2 && v.every((x) => typeof x === "number")) {
+  if (
+    Array.isArray(v) &&
+    v.length === 2 &&
+    v.every((x) => typeof x === "number")
+  ) {
     return [v[0] as number, v[1] as number];
   }
   return [...d];
 }
 
-export function normalizeEnvironment(e: Loose<G.Environment> | undefined | null): Environment {
+export function normalizeEnvironment(
+  e: Loose<G.Environment> | undefined | null,
+): Environment {
   const env = e ?? {};
   const ground = env.ground ?? {};
   const sky = env.sky ?? {};
@@ -47,7 +61,11 @@ export function normalizeEnvironment(e: Loose<G.Environment> | undefined | null)
       color: ground.color ?? "#808080",
       material_hint: ground.material_hint ?? "",
     },
-    sky: { kind: sky.kind ?? "gradient", top: sky.top ?? "#87a9d6", bottom: sky.bottom ?? "#dfe8f2" },
+    sky: {
+      kind: sky.kind ?? "gradient",
+      top: sky.top ?? "#87a9d6",
+      bottom: sky.bottom ?? "#dfe8f2",
+    },
     time_of_day: env.time_of_day ?? "day",
     weather: env.weather ?? "clear",
     bounds: vec3(env.bounds, [100, 100, 100]),
@@ -70,6 +88,20 @@ export function normalizeObject(o: G.SceneObject): SceneObject {
     scale: vec3(o.scale, [1, 1, 1]),
     color: o.color ?? null,
     material_hint: o.material_hint ?? "",
+    emissive: o.emissive ?? false,
+    emission_strength: o.emission_strength ?? 1,
+    layer: o.layer ?? "scene",
+    scatter: o.scatter
+      ? {
+          count: o.scatter.count,
+          region: o.scatter.region ?? "box",
+          region_size: vec3(o.scatter.region_size, [10, 10, 10]),
+          inner_ratio: o.scatter.inner_ratio ?? 0,
+          seed: o.scatter.seed ?? 0,
+          scale_jitter: o.scatter.scale_jitter ?? 0,
+          rotation_jitter_deg: o.scatter.rotation_jitter_deg ?? 0,
+        }
+      : null,
     support: o.support ?? "grounded",
     supported_by: o.supported_by ?? null,
     parent_id: o.parent_id ?? null,
@@ -118,6 +150,16 @@ export function normalizeShot(s: G.Shot): Shot {
     focus_target: s.focus_target,
     keyframes: s.keyframes.map(normalizeKeyframe),
     shot_prompt: s.shot_prompt ?? "",
+    object_motion: (s.object_motion ?? []).map((tr) => ({
+      object_id: tr.object_id,
+      keyframes: tr.keyframes.map((k) => ({
+        t: k.t,
+        position: [k.position[0], k.position[1], k.position[2]] as Vec3,
+        rotation_deg: k.rotation_deg ? ([k.rotation_deg[0], k.rotation_deg[1], k.rotation_deg[2]] as Vec3) : null,
+        scale: k.scale ? ([k.scale[0], k.scale[1], k.scale[2]] as Vec3) : null,
+        interp: k.interp ?? "ease_in_out",
+      })),
+    })),
   };
 }
 
@@ -126,16 +168,26 @@ export function normalizeScene(raw: G.SceneGraph | Scene): Scene {
   const style = g.style ?? {};
   const render = g.render ?? {};
   return {
-    schema_version: "1.0",
+    schema_version: "1.1",
     scene_id: g.scene_id ?? "scn_draft",
     title: g.title ?? "Untitled scene",
     prompt: g.prompt ?? "",
-    style: { look: style.look ?? "cinematic photoreal", mood: style.mood ?? "", notes: style.notes ?? "" },
+    style: {
+      look: style.look ?? "cinematic photoreal",
+      mood: style.mood ?? "",
+      notes: style.notes ?? "",
+      palette: style.palette ?? "",
+    },
     environment: normalizeEnvironment(g.environment),
-    render: { fps: render.fps ?? 24, resolution: vec2(render.resolution, [1280, 720]) },
+    render: {
+      fps: render.fps ?? 24,
+      resolution: vec2(render.resolution, [1280, 720]),
+    },
     objects: (g.objects ?? []).map(normalizeObject),
     lights: (g.lights ?? []).map(normalizeLight),
-    shots: [...(g.shots ?? [])].map(normalizeShot).sort((a, b) => a.order - b.order),
+    shots: [...(g.shots ?? [])]
+      .map(normalizeShot)
+      .sort((a, b) => a.order - b.order),
   };
 }
 
@@ -145,6 +197,7 @@ export function normalizeReport(r: unknown): ValidationReport {
     fixes: Array.isArray(rep.fixes) ? rep.fixes : [],
     warnings: Array.isArray(rep.warnings) ? rep.warnings : [],
     errors: Array.isArray(rep.errors) ? rep.errors : [],
+    advice: Array.isArray(rep.advice) ? rep.advice : [],
   };
 }
 
@@ -161,11 +214,13 @@ const FIX_NAMES: Record<string, string> = {
 /** Same wording as ValidationReport.summary() in backend/app/schemas/report.py. */
 export function reportSummary(report: ValidationReport): string {
   const counts = new Map<string, number>();
-  for (const f of report.fixes) counts.set(f.rule, (counts.get(f.rule) ?? 0) + 1);
+  for (const f of report.fixes)
+    counts.set(f.rule, (counts.get(f.rule) ?? 0) + 1);
   const parts = [...counts.entries()]
     .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
     .filter(([rule]) => rule !== "normalize")
     .map(([rule, n]) => `${n} ${FIX_NAMES[rule] ?? rule}`);
-  if (report.warnings.length) parts.push(`${report.warnings.length} warning(s)`);
+  if (report.warnings.length)
+    parts.push(`${report.warnings.length} warning(s)`);
   return parts.length ? parts.join(", ") : "no fixes needed";
 }

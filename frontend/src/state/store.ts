@@ -51,6 +51,8 @@ export interface Toast {
   kind: "info" | "success" | "warning" | "error";
   text: string;
   detail?: string[];
+  /** Validation-report toasts replace each other instead of stacking. */
+  report?: boolean;
 }
 
 export interface ChatEntry {
@@ -124,6 +126,40 @@ function rememberProject(id: string | null): void {
   }
 }
 
+// Chat history is per scene and survives reloads (localStorage; newest scenes and entries kept).
+const CHAT_KEY = "de.chat.v1";
+const CHAT_MAX_SCENES = 40;
+const CHAT_MAX_ENTRIES = 60;
+
+function readChats(): Record<string, Omit<ChatEntry, "id">[]> {
+  try {
+    const raw = localStorage.getItem(CHAT_KEY);
+    const parsed: unknown = raw ? JSON.parse(raw) : {};
+    return parsed && typeof parsed === "object" ? (parsed as Record<string, Omit<ChatEntry, "id">[]>) : {};
+  } catch {
+    return {};
+  }
+}
+
+function loadChat(sceneId: string | null): ChatEntry[] {
+  const entries = sceneId ? readChats()[sceneId] : undefined;
+  return Array.isArray(entries) ? entries.map((e) => ({ ...e, id: chatSeq++ })) : [];
+}
+
+function saveChat(sceneId: string | null, chat: ChatEntry[]): void {
+  if (!sceneId) return;
+  try {
+    const all = readChats();
+    delete all[sceneId]; // re-insert last: object key order doubles as recency
+    all[sceneId] = chat.slice(-CHAT_MAX_ENTRIES).map(({ id: _id, ...rest }) => rest);
+    const keys = Object.keys(all);
+    for (const k of keys.slice(0, Math.max(0, keys.length - CHAT_MAX_SCENES))) delete all[k];
+    localStorage.setItem(CHAT_KEY, JSON.stringify(all));
+  } catch {
+    /* storage full or unavailable: history just stays in memory */
+  }
+}
+
 function lastProject(): string | null {
   try {
     return localStorage.getItem(PROJECT_KEY);
@@ -174,6 +210,10 @@ export interface AppState {
   activeLockId: string | null;
   drawerOpen: boolean;
   historyOpen: boolean;
+  /** Layout (UI-01): collapsible left sidebar and the tabs of both side columns. */
+  sidebarOpen: boolean;
+  leftTab: "scenes" | "objects";
+  rightTab: "director" | "inspect";
 
   chat: ChatEntry[];
   toasts: Toast[];
@@ -212,6 +252,9 @@ const initial: AppState = {
   activeLockId: null,
   drawerOpen: false,
   historyOpen: false,
+  sidebarOpen: typeof window === "undefined" || window.innerWidth > 960,
+  leftTab: "objects",
+  rightTab: "director",
   chat: [],
   toasts: [],
 };
@@ -234,21 +277,37 @@ function enqueue<T>(fn: () => Promise<T>): Promise<T> {
 }
 
 // ---------------------------------------------------------------- toasts & chat
-export function pushToast(kind: Toast["kind"], text: string, detail?: string[]): number {
+const pinnedToasts = new Set<number>();
+const TOAST_MS: Record<Toast["kind"], number | null> = { info: 6000, success: 6000, warning: 12000, error: null };
+
+export function pushToast(kind: Toast["kind"], text: string, detail?: string[], report = false): number {
   const id = toastSeq++;
-  set((s) => ({ toasts: [...s.toasts.slice(-4), { id, kind, text, detail }] }));
-  if (kind === "success" || kind === "info") {
-    setTimeout(() => dismissToast(id), 6000);
+  set((s) => ({
+    toasts: [...s.toasts.filter((t) => !(report && t.report)).slice(-4), { id, kind, text, detail, report }],
+  }));
+  const ms = TOAST_MS[kind];
+  if (ms !== null) {
+    setTimeout(() => {
+      if (!pinnedToasts.has(id)) dismissToast(id);
+    }, ms);
   }
   return id;
 }
 
+/** A toast the user is reading (details open) is not auto-dismissed. */
+export function pinToast(id: number): void {
+  pinnedToasts.add(id);
+}
+
 export function dismissToast(id: number): void {
+  pinnedToasts.delete(id);
   set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) }));
 }
 
 function pushChat(entry: Omit<ChatEntry, "id">): void {
   set((s) => ({ chat: [...s.chat.slice(-100), { ...entry, id: chatSeq++ }] }));
+  const s = get();
+  if (!s.demo) saveChat(s.sceneId, s.chat);
 }
 
 function showError(e: unknown, prefix?: string): void {
@@ -262,11 +321,11 @@ function showReport(report: ValidationReport): void {
   const fixes = report.fixes.filter((f) => f.rule !== "normalize");
   if (!fixes.length && !report.warnings.length && !report.errors.length) return;
   const detail = [
-    ...fixes.map((f) => `${f.rule} ${f.id}: ${f.message || `${f.field ?? "position"} adjusted`}`),
-    ...report.warnings.map((w) => `⚠ ${w.id ? `${w.id}: ` : ""}${w.message}`),
+    ...fixes.map((f) => `${f.id.replace(/_\d+$/, "").replace(/_/g, " ")}: ${f.message || `${f.field ?? "position"} adjusted`}`),
+    ...report.warnings.map((w) => `⚠ ${w.id ? `${w.id.replace(/_\d+$/, "").replace(/_/g, " ")}: ` : ""}${w.message}`),
     ...report.errors.map((w) => `✖ ${w.path ?? w.id ?? ""} ${w.message}`),
   ];
-  pushToast(report.errors.length ? "error" : report.warnings.length ? "warning" : "info", `Validator: ${reportSummary(report)}`, detail);
+  pushToast(report.errors.length ? "error" : report.warnings.length ? "warning" : "info", `Auto-fixed: ${reportSummary(report)}`, detail, true);
 }
 
 // ---------------------------------------------------------------- connection
@@ -320,7 +379,7 @@ export function loadDemo(): void {
     sceneId: scene.scene_id,
     version: 1,
     scene,
-    report: { fixes: [], warnings: [], errors: [] },
+    report: { fixes: [], warnings: [], errors: [], advice: [] },
     versions: [{ version: 1, source: "demo", parent_version: null, created_at: new Date().toISOString(), summary: "Built-in demo scene" }],
     undoStack: [],
     redoStack: [],
@@ -368,14 +427,21 @@ function onWsEvent(e: WsEvent): void {
   }
 }
 
+let selectSeq = 0;
+
 export async function selectProject(projectId: string): Promise<void> {
+  // Only the latest call may open a socket: overlapping calls (React StrictMode double init, fast
+  // project switching) used to leak a socket per call that kept reconnecting forever.
+  const seq = ++selectSeq;
   socket?.close();
   socket = null;
   set({ busy: { kind: "load", label: "Opening project…", startedAt: Date.now() } });
   try {
     const p = await api.getProject(projectId);
+    if (seq !== selectSeq) return;
     rememberProject(projectId);
     set({ projectId, projectScenes: p.scenes ?? [], demo: false, locks: [], activeLockId: null, jobs: {} });
+    (socket as ProjectSocket | null)?.close(); // an older call may have opened one meanwhile
     socket = connectProjectSocket(projectId, onWsEvent, (connected) => set({ wsConnected: connected }));
     const scenes = [...(p.scenes ?? [])];
     const latest = scenes.sort((a, b) => String(b.updated_at ?? b.created_at ?? "").localeCompare(String(a.updated_at ?? a.created_at ?? "")))[0];
@@ -459,7 +525,8 @@ function setScene(sceneId: string, version: number, raw: SceneGraph | Scene, rep
         : scene.shots.some((o) => o.id === s.selection?.id))
       ? s.selection
       : null;
-  set({ sceneId, version, scene, report: report === undefined ? s.report : normalizeReport(report), activeShotId, selection });
+  const chat = sceneId === s.sceneId ? s.chat : loadChat(sceneId);
+  set({ sceneId, version, scene, report: report === undefined ? s.report : normalizeReport(report), activeShotId, selection, chat });
   return scene;
 }
 
@@ -491,33 +558,38 @@ export async function loadVersions(): Promise<void> {
   }
 }
 
-export async function generateScene(prompt: string, style?: string, cameraPreset?: string): Promise<void> {
+export async function generateScene(prompt: string, style?: string, cameraPreset?: string): Promise<boolean> {
   const text = prompt.trim();
-  if (!text) return;
+  if (!text) return false;
   if (text.length > 2000) {
     pushToast("error", "The prompt is longer than 2,000 characters. Shorten it and try again.");
-    return;
+    return false;
   }
   if (get().apiStatus !== "online") {
     pushToast("error", "Scene generation needs the backend. Start it with `make dev`, then press Retry in the banner.");
-    return;
+    return false;
   }
   const pid = await ensureProject();
-  if (!pid) return;
+  if (!pid) return false;
   set({ busy: { kind: "generate", label: "Planning the scene…", startedAt: Date.now() } });
-  pushChat({ role: "user", text: `Generate: ${text}` });
+  // The request belongs to the new scene's history, so it is recorded once that scene exists.
+  const request: Omit<ChatEntry, "id"> = { role: "user", text: `Generate: ${text}` };
   try {
     const res = await api.generateScene(pid, { prompt: text, style: style || undefined, camera_preset: cameraPreset || undefined });
     setScene(res.scene_id, res.version, res.scene, res.validation_report);
+    pushChat(request);
     set({ undoStack: [], redoStack: [], selection: null, selectedKeyframe: null, frame: 0, playing: true, viewMode: "shot", locks: [], activeLockId: null, sequenceMode: false, seqFrame: 0 });
     const report = normalizeReport(res.validation_report);
     pushChat({ role: "assistant", text: `Created “${normalizeScene(res.scene).title}” (version ${res.version}).`, summary: reportSummary(report) });
     showReport(report);
     void refreshProject();
     void loadVersions();
+    return true;
   } catch (e) {
+    pushChat(request);
     pushChat({ role: "error", text: errorMessage(e) });
     showError(e, "Generation failed");
+    return false;
   } finally {
     set({ busy: null });
   }
@@ -867,6 +939,18 @@ export function setOrbitView(orbitView: OrbitView): void {
 
 export function setDrawer(open: boolean): void {
   set({ drawerOpen: open });
+}
+
+export function setSidebar(open: boolean): void {
+  set({ sidebarOpen: open });
+}
+
+export function setLeftTab(tab: AppState["leftTab"]): void {
+  set({ leftTab: tab });
+}
+
+export function setRightTab(tab: AppState["rightTab"]): void {
+  set({ rightTab: tab });
 }
 
 export function setHistory(open: boolean): void {

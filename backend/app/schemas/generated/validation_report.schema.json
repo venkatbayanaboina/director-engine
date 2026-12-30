@@ -80,6 +80,13 @@
     }
   },
   "properties": {
+    "advice": {
+      "items": {
+        "$ref": "#/$defs/Issue"
+      },
+      "title": "Advice",
+      "type": "array"
+    },
     "errors": {
       "items": {
         "$ref": "#/$defs/Issue"

@@ -107,7 +107,7 @@ export interface CameraJson {
 }
 
 export type JobStatus = "queued" | "running" | "succeeded" | "failed" | "cancelled";
-export type JobType = "passes" | "render" | "score" | "asset" | "sequence" | "upscale";
+export type JobType = "passes" | "render" | "score" | "asset" | "sequence" | "upscale" | "look";
 
 export interface Job {
   id: string;
@@ -134,6 +134,65 @@ export interface RenderRequest {
   side_by_side?: boolean;
   first_frame_anchor?: FirstFrameAnchor | null;
   upscale?: UpscaleOptions | null;
+  /** Q6: start from the shot's picked look (default true on the server). */
+  use_look?: boolean;
+}
+
+/** Q6: one look draft = the shot's first frame rendered with one seed. */
+export interface LookDraft {
+  seed: number;
+  image: string;
+  url: string;
+  resolution?: [number, number];
+  gpu_seconds?: number;
+  cost_estimate_usd?: number;
+}
+
+/** f0-1: what the shot's first frame shows (from the seg pass); drafts leave the rest out. */
+export interface FirstFrameObject {
+  id: string;
+  name: string;
+  category: string;
+  coverage: number;
+  enters_later?: boolean;
+}
+
+export interface FirstFrameView {
+  version: string;
+  visible: FirstFrameObject[];
+  not_in_view: FirstFrameObject[];
+  negative_terms: string[];
+}
+
+export interface LookDraftSet {
+  draft_set_id: string;
+  shot_id: string;
+  backend: string;
+  tier?: string;
+  prompt?: string;
+  first_frame?: FirstFrameView | null;
+  drafts: LookDraft[];
+  cost_estimate_usd?: number;
+  created_at?: string;
+}
+
+/** Q6: the picked look of a shot; renders of that shot start from it (frame 0). */
+export interface Look {
+  sha256: string;
+  seed: number;
+  draft_set_id: string;
+  url: string;
+  backend?: string;
+  resolution?: [number, number];
+  picked_at?: string;
+}
+
+export interface LookDraftsRequest {
+  backend: string;
+  tier?: Tier;
+  controls?: string[];
+  count?: number;
+  seed?: number | null;
 }
 
 /** ADR-018: upscale the scored take as the last render stage. */
@@ -206,6 +265,8 @@ export interface Render {
   created_at?: string;
   job_id?: string;
   first_frame_anchor?: FirstFrameAnchor | null;
+  look?: { sha256: string; seed?: number; draft_set_id?: string; url?: string } | null;
+  segments?: { frames: [number, number]; gpu_seconds?: number; continued?: boolean }[];
   identity?: Record<string, unknown> | null;
   upscales?: UpscaleVariant[];
 }

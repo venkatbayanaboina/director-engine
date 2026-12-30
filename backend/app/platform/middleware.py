@@ -606,6 +606,7 @@ class PlatformMiddleware:
         principal = p.accounts.resolve_token(token) if token else None
         if principal is None:
             await receive()  # websocket.connect
+            await send({"type": "websocket.accept"})  # so the client sees the code
             await send({"type": "websocket.close", "code": 4401, "reason": "unauthorized"})
             return
         m = _PROJECT_WS_RE.search(str(scope.get("path", "")))
@@ -613,6 +614,7 @@ class PlatformMiddleware:
             d = check_access(principal, p.registry, p.store, "GET", f"{API}/projects/{m.group(1)}")
             if not d.allowed:
                 await receive()  # websocket.connect
+                await send({"type": "websocket.accept"})  # so the client sees the code
                 await send({"type": "websocket.close", "code": 4404, "reason": "project not found"})
                 return
         scope.setdefault("state", {})["principal"] = principal

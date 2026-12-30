@@ -28,6 +28,7 @@ from app.assets.generate import (
 )
 from app.blender.runner import ALL_PASSES, COMPILER_VERSION, DEFAULT_PASSES, PassSetResult, render_passes
 from app.ids import new_id
+from app.jobs.look_job import look_drafts_handler
 from app.jobs.runner import JobContext, JobError
 from app.jobs.upscale_job import perform_upscale, upscale_handler
 from app.media.compose import pass_preview_mp4, render_side_by_side_mp4
@@ -58,7 +59,8 @@ from app.store.repo import (
 from app.validate.validator import validate_scene
 from app.video.anchor import AnchorResult, check_anchor_model, get_anchor_generator
 from app.video.base import RenderParams, RenderResult, ShotInputs, VideoBackend, VideoError, get_backend
-from app.video.prompt import NEGATIVE_PROMPT, compose_prompt
+from app.video.prompt import NEGATIVE_PROMPT
+from app.video.shot_prompt import ShotPrompt, write_shot_prompt
 from app.video.upscale import DEFAULT_UPSCALER
 
 log = logging.getLogger("app.jobs.handlers")
@@ -94,6 +96,8 @@ class JobServices:
     blender_slot: threading.Semaphore = field(default_factory=lambda: threading.Semaphore(1))
     # optional event bus (app.jobs.events.EventBus) for `scene.updated` after an asset swap
     events: Any | None = None
+    # LLM provider for the vp-2 shot prompt writer (None = app.llm.gateway.get_provider())
+    llm_factory: Callable[[], Any] | None = None
 
     def __post_init__(self) -> None:
         asset_store.register_asset_dir(asset_store.asset_dir(self.store.ws.root))
@@ -297,6 +301,26 @@ def camera_lock_block(score: ScoreRec | None) -> dict[str, Any] | None:
 
 
 # ---------------------------------------------------------------- render job
+def shot_prompt_for(services: JobServices, lock: LockRec, shot_id: str, override: str | None) -> ShotPrompt:
+    """vp-2 prompt (LLM, cached per lock) or the vp-1 template (``DE_SHOT_PROMPTS``, fallbacks)."""
+    mode = services.settings.shot_prompts
+    provider = None
+    if mode == "llm":
+        try:
+            if services.llm_factory is not None:
+                provider = services.llm_factory()
+            else:
+                from app.llm.gateway import get_provider
+
+                provider = get_provider()
+        except Exception as exc:  # a misconfigured provider must not fail the render
+            log.warning("shot prompt provider unavailable", extra={"error": str(exc)})
+    cache_dir = services.store.ws.join(services.store.ws.lock_dir(lock.project_id, lock.id), "shot_prompts")
+    return write_shot_prompt(
+        lock.scene, shot_id, override=override, provider=provider, cache_dir=cache_dir, mode=mode
+    )
+
+
 def render_input_hash(scene: SceneGraph, shot_id: str, payload: dict[str, Any], prompt: str) -> str:
     settings = {
         "backend": payload["backend"],
@@ -305,6 +329,9 @@ def render_input_hash(scene: SceneGraph, shot_id: str, payload: dict[str, Any], 
         "prompt": prompt,
         "first_frame_anchor": payload.get("first_frame_anchor"),
     }
+    look = payload.get("look")
+    if look:  # Q6: only when set, so renders without a look keep their earlier hashes
+        settings["look"] = look.get("sha256")
     return shot_input_hash(scene, shot_id, settings, RENDER_HASH_VERSION)
 
 
@@ -403,7 +430,9 @@ def render_handler(services: JobServices) -> Callable[[JobContext], dict[str, An
         pass_dir = ws.abs(pass_rec.dir_path)
         ctx.check_cancelled()
 
-        prompt, template_version = compose_prompt(scene, shot_id, p.get("shot_prompt_override"))
+        ctx.progress(25.0, "shot prompt")
+        shot_prompt = shot_prompt_for(services, lock, shot_id, p.get("shot_prompt_override"))
+        prompt, template_version = shot_prompt.prompt, shot_prompt.template_version
         render_id = new_id("rnd")
         rdir = ws.render_dir(lock.project_id, lock.id, render_id)
         identity_info: dict[str, Any] | None = None
@@ -429,6 +458,18 @@ def render_handler(services: JobServices) -> Callable[[JobContext], dict[str, An
                 raise _video_job_error(exc) from exc
             if anchor_res.gpu_seconds:
                 ctx.add_gpu(anchor_res.gpu_type, anchor_res.gpu_seconds, 0.0)
+        look = p.get("look") if anchor_res is None else None
+        look_path: Path | None = None
+        if look:  # Q6: the picked look is kept as frame 0
+            look_path = ws.abs(str(look["image"]))
+            if (
+                not look_path.is_file()
+                or hashlib.sha256(look_path.read_bytes()).hexdigest() != look["sha256"]
+            ):
+                raise JobError(
+                    "not_found",
+                    "The picked look image is missing or changed. Pick the look again, then render.",
+                )
         inputs = ShotInputs(
             pass_dir=pass_dir,
             camera_path=pass_dir / "camera.json",
@@ -440,7 +481,7 @@ def render_handler(services: JobServices) -> Callable[[JobContext], dict[str, An
             time_of_day=scene.environment.time_of_day,
             lock_id=lock.id,
             shot_id=shot_id,
-            reference_image=anchor_res.path if anchor_res is not None else None,
+            reference_image=anchor_res.path if anchor_res is not None else look_path,
             identity_refs=refs if use_identity else {},
         )
         takes_dir = rdir / "takes"
@@ -458,7 +499,13 @@ def render_handler(services: JobServices) -> Callable[[JobContext], dict[str, An
             label = f"render (take {k + 1}/{n_takes})" if n_takes > 1 else "render"
             ctx.check_cancelled()
             ctx.progress(lo, label)
-            params = RenderParams(tier=p["tier"], seed=seed, controls=list(p["controls"]))
+            params = RenderParams(
+                tier=p["tier"],
+                seed=seed,
+                controls=list(p["controls"]),
+                control_profile=p.get("control_profile", "strict"),  # jobs queued before Q2: old behaviour
+                conditioning_scale=p.get("conditioning_scale"),
+            )
             try:
                 result = backend.render(
                     inputs,
@@ -571,11 +618,21 @@ def render_handler(services: JobServices) -> Callable[[JobContext], dict[str, An
             resolution=list(best.resolution),
             params={
                 **best.params,
+                "segments": best.segments,  # Q5: chained segments of a long shot ([] = one piece)
                 "auto_retry": p.get("auto_retry"),
                 "scoring_error": scoring_error,
+                "prompt_info": shot_prompt.record(),
                 "first_frame_anchor": None
                 if anchor_res is None
                 else anchor_res.record(ws.url(anchor_res.path)),
+                "look": None
+                if look_path is None or not look
+                else {
+                    "sha256": look["sha256"],
+                    "seed": look.get("seed"),
+                    "draft_set_id": look.get("draft_set_id"),
+                    "url": ws.url(look_path),
+                },
                 "identity": None
                 if identity_info is None
                 else {**identity_info, "backend": best.params.get("identity")},
@@ -901,4 +958,5 @@ def build_handlers(services: JobServices) -> dict[str, Callable[[JobContext], di
         "asset": asset_handler(services),
         "sequence": sequence_handler(services),
         "upscale": upscale_handler(services),
+        "look": look_drafts_handler(services),
     }

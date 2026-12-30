@@ -1,0 +1,63 @@
+{
+  "version": "bench-1",
+  "description": "Q7 quality benchmark: 8 varied single-shot scenes (about 5 s each). `prompt` goes to the scene planner; `plain_prompt` is the richer text-only prompt for the no-control baseline (same scene, conditioning_scale 0). All content is original.",
+  "duration_s": 5.0,
+  "prompts": [
+    {
+      "id": "city_day",
+      "title": "City street by day",
+      "camera": "dolly_in",
+      "prompt": "A sunny downtown street at midday: a yellow taxi parked at the curb, two lampposts, a bus stop shelter, a row of brick shop fronts and a few potted trees on the sidewalk. The camera slowly dollies forward along the sidewalk toward the taxi.",
+      "plain_prompt": "Cinematic shot of a sunny downtown street at midday. A yellow taxi is parked at the curb beside a glass bus stop shelter, two black iron lampposts, and potted trees along a clean sidewalk. Red brick shop fronts with awnings line the street. Bright clear sky, crisp shadows, warm sunlight. The camera slowly dollies forward along the sidewalk toward the taxi. Photorealistic, 35mm film look, sharp detail."
+    },
+    {
+      "id": "room_interior",
+      "title": "Room interior",
+      "camera": "orbit",
+      "prompt": "A cozy living room interior: a green sofa facing a low wooden coffee table, a floor lamp, a bookshelf against the back wall, a rug and a potted plant by the window. Soft afternoon light. The camera slowly orbits around the coffee table.",
+      "plain_prompt": "Cinematic interior shot of a cozy living room in soft afternoon light. A deep green velvet sofa faces a low oak coffee table on a patterned rug. A brass floor lamp stands beside the sofa, a tall bookshelf full of books lines the back wall, and a leafy potted plant sits by a bright window. The camera slowly orbits around the coffee table. Warm, inviting, photorealistic, shallow depth of field."
+    },
+    {
+      "id": "forest_golden",
+      "title": "Forest at golden hour",
+      "camera": "truck",
+      "prompt": "A pine forest clearing at golden hour: tall pine trees, a fallen log, scattered rocks and ferns, a narrow dirt path running through the middle. Low warm sun behind the trees. The camera trucks sideways past the trees.",
+      "plain_prompt": "Cinematic shot of a pine forest clearing at golden hour. Tall pine trees with long shadows, a mossy fallen log, grey rocks and green ferns beside a narrow dirt path. A low warm sun shines through the trunks, creating god rays and a golden haze. The camera trucks slowly sideways past the trees. Photorealistic nature footage, rich warm colors, gentle atmosphere."
+    },
+    {
+      "id": "space_planet",
+      "title": "Space with a planet",
+      "camera": "orbit",
+      "prompt": "Outer space: a large blue ringed planet in the background, a small grey moon, and a white cargo spaceship drifting in the foreground against a field of stars. The camera slowly orbits the spaceship.",
+      "plain_prompt": "Cinematic space shot. A white cargo spaceship with blue running lights drifts in the foreground. Behind it, a huge blue ringed planet glows, with a small cratered grey moon nearby, against a deep black sky full of stars. Hard sunlight from one side. The camera slowly orbits the spaceship. Photorealistic sci-fi film look, high detail, no text."
+    },
+    {
+      "id": "product_closeup",
+      "title": "Product close-up",
+      "camera": "orbit",
+      "prompt": "A product close-up on a white studio table: a matte black wireless speaker in the center, with a small succulent plant and a coffee mug beside it. Clean studio lighting. The camera slowly orbits close around the speaker.",
+      "plain_prompt": "Studio product close-up of a matte black cylindrical wireless speaker on a seamless white table, with a small succulent in a ceramic pot and a white coffee mug beside it. Soft, even studio lighting with gentle reflections and a soft shadow. The camera slowly orbits close around the speaker. Commercial advertising look, crisp focus, photorealistic."
+    },
+    {
+      "id": "night_rain",
+      "title": "Night rain",
+      "camera": "dolly_in",
+      "prompt": "A narrow city alley at night in heavy rain: wet pavement, a parked red motorcycle, a few dumpsters, glowing street lamps and neon shop signs on the walls. The camera slowly dollies in toward the motorcycle.",
+      "plain_prompt": "Cinematic shot of a narrow city alley at night in heavy rain. Wet reflective pavement with puddles, a parked red motorcycle, metal dumpsters, glowing orange street lamps and colorful neon shop signs on brick walls. Rain streaks through the light, mist in the air. The camera slowly dollies in toward the motorcycle. Moody, photorealistic, film noir lighting."
+    },
+    {
+      "id": "crowd_scatter",
+      "title": "Crowd / scatter scene",
+      "camera": "crane",
+      "prompt": "A busy town square: a crowd of about a dozen people standing and walking around a stone fountain, with benches, market stalls and trees around the edges. Daylight. The camera cranes up slowly to show the whole square.",
+      "plain_prompt": "Cinematic shot of a busy town square in daylight. About a dozen people in casual clothes stand and walk around a round stone fountain, with wooden benches, striped market stalls and green trees around the edges, and cobblestones underfoot. The camera cranes up slowly to reveal the whole square. Photorealistic, natural colors, lively atmosphere."
+    },
+    {
+      "id": "moving_vehicle",
+      "title": "Moving vehicle",
+      "camera": "truck",
+      "prompt": "A silver sports car driving along a straight coastal road, with guard rails, a few palm trees and the sea on one side. Clear afternoon. The car drives from left to right and the camera trucks alongside it, keeping it in frame.",
+      "plain_prompt": "Cinematic tracking shot of a silver sports car driving along a straight coastal road on a clear afternoon. Metal guard rails, a few palm trees, and the blue sea sparkling on one side. The car drives from left to right while the camera trucks alongside it, keeping it centered. Motion blur on the road, photorealistic, car commercial look."
+    }
+  ]
+}

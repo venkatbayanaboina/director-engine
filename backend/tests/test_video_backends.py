@@ -53,7 +53,7 @@ def _inputs(pass_dir: Path, **kw: object) -> ShotInputs:
 
 def test_registry() -> None:
     names = {c.name for c in list_backends()}
-    assert names == {"fake_local", "wan22_vace", "ltx098_depth", "cosmos_transfer25"}
+    assert names == {"fake_local", "wan22_vace", "wan22_fun_camera", "ltx098_depth", "cosmos_transfer25"}
     for name in names:
         b = get_backend(name)
         assert isinstance(b, VideoBackend)
@@ -276,9 +276,12 @@ def test_control_pack_roundtrip(pass_set: Path) -> None:
     pack = build_control_pack(ps, 49, 16, (128, 72), ["depth", "edge"])
     assert pack.depth_u8.shape == (49, 72, 128) and pack.edge_u8 is not None
     assert pack.clay_gray is None and pack.depth_m is None  # fake-only extras are not sent to GPUs
-    assert (pack.depth_u8 == 0).any() and pack.depth_u8.max() >= 240  # sky = 0, nearest ≈ 255
+    # ctl-2: sky is neutral mid-grey (127) and marked in a separate mask; nearest ≈ 255
+    assert pack.sky_mask.any() and np.all(pack.depth_u8[pack.sky_mask] == 127)
+    assert pack.depth_u8.max() >= 240 and pack.depth_u8[~pack.sky_mask].min() >= 1
     back = ControlPack.from_npz_bytes(pack.to_npz_bytes())
     assert np.array_equal(back.depth_u8, pack.depth_u8)
+    assert back.sky_mask.dtype == np.bool_ and np.array_equal(back.sky_mask, pack.sky_mask)
     assert np.allclose(back.cameras[10].c2w, pack.cameras[10].c2w)
     d = back.depth_from_code(0)
     gt = ps.depth(0)
@@ -293,3 +296,89 @@ def test_pricing() -> None:
     assert estimate_cost_usd("cpu-fake", 100) == 0.0
     with pytest.raises(KeyError):
         estimate_cost_usd("TPU", 1)
+
+
+def test_modal_executor_waits_out_the_gpu_queue(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Queue time is not billed: the client keeps polling past the job's own timeout and only
+    passes that timeout to Modal (which caps the GPU time)."""
+    import app.video.executor as ex_mod
+
+    clock = {"t": 0.0}
+    monkeypatch.setattr(ex_mod.time, "monotonic", lambda: clock["t"])
+    seen: dict[str, object] = {}
+
+    class Call:
+        polls = 0
+        cancelled = False
+
+        def get(self, timeout: float) -> dict[str, object]:
+            clock["t"] += 100.0  # every poll: 100 s of queue / render time
+            Call.polls += 1
+            if Call.polls < seen["ready_after"]:  # type: ignore[operator]
+                raise TimeoutError
+            return {
+                "frames_jpeg": [],
+                "fps": 16,
+                "width": 64,
+                "height": 64,
+                "gpu_type": "H100",
+                "gpu_seconds": 1.0,
+                "cold_start_s": 0.0,
+                "model_versions": {},
+            }
+
+        def cancel(self) -> None:
+            Call.cancelled = True
+
+    class Worker:
+        class render:
+            @staticmethod
+            def spawn(*a: object) -> Call:
+                return Call()
+
+    class Cls:
+        @staticmethod
+        def from_name(app: str, name: str) -> Cls:
+            return Cls()
+
+        def with_options(self, gpu: str, timeout: int) -> type[Worker]:
+            seen["timeout"] = timeout
+            return Worker
+
+    fake = type(sys)("modal")
+    fake.Cls = Cls  # type: ignore[attr-defined]
+    monkeypatch.setitem(sys.modules, "modal", fake)
+    monkeypatch.setattr(ex_mod, "modal_token_configured", lambda: True)
+    req = ExecutorRequest(
+        backend="wan22_fun_camera",
+        model_key="wan_fun_camera",
+        gpu_type="H100",
+        model_versions={},
+        prompt="p",
+        seed=0,
+        steps=4,
+        guidance=1.0,
+        num_frames=17,
+        fps=16,
+        width=64,
+        height=64,
+        timeout_s=300,
+    )
+    seen["ready_after"] = 9  # 900 s: far past timeout_s + 60, the old limit
+    assert ModalExecutor(poll_s=0).run(req, b"").gpu_seconds == 1.0
+    assert seen["timeout"] == 300 and not Call.cancelled
+    Call.polls, clock["t"], seen["ready_after"] = 0, 0.0, 10**6
+    with pytest.raises(VideoError) as e:
+        ModalExecutor(poll_s=0, queue_allowance_s=600).run(req, b"")
+    assert e.value.code == "render_failed" and Call.cancelled and clock["t"] > 900
+
+
+def test_wan21_drafts_use_the_4_step_lora_file() -> None:
+    from app.video.backends.wan_vace import WAN21_LIGHTX2V
+
+    be = WanVaceBackend(base="wan21")
+    p = RenderParams(tier="draft")
+    assert be.uses_lightning(p) and WAN21_LIGHTX2V in be.models(p)
+    assert WAN21_LIGHTX2V.repo_id.endswith("-Lightx2v") and len(WAN21_LIGHTX2V.revision) == 40
+    assert WAN21_LIGHTX2V.filename and WAN21_LIGHTX2V.filename.startswith("loras/")
+    assert be.video_params(p) == p  # 4 steps: no undistilled step floor

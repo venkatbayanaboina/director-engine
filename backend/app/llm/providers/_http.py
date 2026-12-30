@@ -1,4 +1,4 @@
-"""Shared HTTP plumbing for hosted providers: one retry on 429/5xx/connect errors, error mapping.
+"""Shared HTTP plumbing for hosted providers: retries on 429/5xx/connect errors, error mapping.
 
 Error messages never include request headers (which carry API keys).
 """
@@ -55,10 +55,14 @@ def post_json(
     key_hint: str,
     transport: httpx.BaseTransport | None = None,
     sleep: Sleep = time.sleep,
+    attempts: int = 2,
 ) -> dict[str, Any]:
-    """POST `body`; returns the decoded JSON object. Raises LLMUnavailable / LLMOutputInvalid."""
+    """POST `body`; returns the decoded JSON object. Raises LLMUnavailable / LLMOutputInvalid.
+    Retryable failures (429/5xx/connect) are retried up to `attempts` in total, backing off
+    `retry-after` (or 1 s) doubled per retry, capped at MAX_BACKOFF_S."""
     last_error = ""
-    for attempt in range(2):
+    for attempt in range(attempts):
+        last = attempt == attempts - 1
         try:
             with httpx.Client(transport=transport, timeout=timeout_s) as client:
                 resp = client.post(url, headers=headers, json=body)
@@ -68,14 +72,14 @@ def post_json(
             ) from e
         except httpx.TransportError as e:
             last_error = f"{provider} is unreachable ({type(e).__name__})."
-            if attempt == 0:
-                sleep(DEFAULT_BACKOFF_S)
+            if not last:
+                sleep(min(DEFAULT_BACKOFF_S * 2**attempt, MAX_BACKOFF_S))
                 continue
             raise LLMUnavailable(last_error) from e
         if resp.status_code in RETRY_STATUSES:
             last_error = f"{provider} returned HTTP {resp.status_code}: {_error_excerpt(resp)}"
-            if attempt == 0:
-                sleep(_retry_after(resp))
+            if not last:
+                sleep(min(_retry_after(resp) * 2**attempt, MAX_BACKOFF_S))
                 continue
             raise LLMUnavailable(last_error)
         if resp.status_code in (401, 403):

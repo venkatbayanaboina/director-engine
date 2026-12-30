@@ -82,6 +82,9 @@ class ScoreResult(BaseModel):
     cost_estimate_usd: float = 0.0
     timings_ms: dict[str, float] = Field(default_factory=dict)
     per_frame: list[FrameScore] = Field(default_factory=list)
+    # moving objects (Shot.object_motion) are masked out of every term via the seg pass
+    masked_objects: list[str] = Field(default_factory=list)
+    masked_fraction: float = 0.0
 
     def summary(self) -> dict[str, object]:
         """The ``camera_lock`` block of ``GET /renders/{id}`` (docs/06 §5.3)."""
@@ -173,13 +176,19 @@ def score_render(
     for j in range(n):
         gt_d = gt.depths[j]
         valid = valid_depth_mask(gt_d, gt.far)
+        static = gt.static_masks[j] if gt.static_masks is not None else None
+        if static is not None:
+            valid &= static
         al = align_inverse_depth(est[j], gt_d, valid)
         if not al.ok:
             aligned_depths.append(np.full((h, w), np.nan, dtype=np.float32))
             continue
         rel = abs_rel(al.aligned_depth, gt_d, valid)
         lo, hi = depth_range(gt_d, valid)
-        p, r, f = boundary_f1(depth_edges(al.aligned_depth, lo, hi), depth_edges(gt_d, lo, hi), tol)
+        pred_e, gt_e = depth_edges(al.aligned_depth, lo, hi), depth_edges(gt_d, lo, hi)
+        if static is not None:
+            pred_e, gt_e = pred_e & static, gt_e & static
+        p, r, f = boundary_f1(pred_e, gt_e, tol)
         f1s.append(f)
         if np.isfinite(rel):
             rels.append(rel)
@@ -204,7 +213,14 @@ def score_render(
     timings["depth_metrics"] = (time.perf_counter() - t0) * 1000.0
 
     t0 = time.perf_counter()
-    pose = pose_estimator.estimate(frames, gt.intrinsics, aligned_depths)
+    if gt.static_masks is not None:
+        aligned_depths = [
+            np.where(m, d, np.nan).astype(np.float32)
+            for d, m in zip(aligned_depths, gt.static_masks, strict=True)
+        ]
+        pose = pose_estimator.estimate(frames, gt.intrinsics, aligned_depths, masks=gt.static_masks)
+    else:
+        pose = pose_estimator.estimate(frames, gt.intrinsics, aligned_depths)
     rot: float | None = None
     trans: float | None = None
     norm: str | None = None
@@ -238,6 +254,8 @@ def score_render(
         pose_estimator=pose.method or pose_estimator.name,
         timings_ms={k: round(v, 1) for k, v in timings.items()},
         per_frame=per_frame,
+        masked_objects=gt.moving_objects,
+        masked_fraction=round(gt.moving_fraction, 4),
     )
 
 

@@ -45,14 +45,15 @@ def test_native_frame_count(duration: float, fps: int, rule: str, expected: int)
 def test_duration_validation_errors() -> None:
     assert validate_duration(5.0, WAN_CAPS) == 81
     assert validate_duration(5.0, LTX_CAPS) == 121
-    for bad in (1.5, 10.5):
+    for bad in (1.5, 60.5):
         with pytest.raises(VideoError) as e:
             validate_duration(bad, LTX_CAPS)
         assert e.value.code == "unsupported_backend_params"
+    assert validate_duration(7.0, WAN_CAPS) == 113  # over 81: rendered as chained segments (Q5)
     with pytest.raises(VideoError) as e:
-        validate_duration(7.0, WAN_CAPS)  # 113 frames > 81
+        validate_duration(11.0, LTX_CAPS)  # 265 frames > 257 and LTX does not chain
     assert e.value.code == "unsupported_backend_params"
-    assert "81" in e.value.message
+    assert "257" in e.value.message
     assert validate_duration(10.0, LTX_CAPS) == 241
 
 

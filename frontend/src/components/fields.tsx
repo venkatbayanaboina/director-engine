@@ -152,11 +152,12 @@ export function ColorField({ value, onCommit, disabled }: { value: string; onCom
       <input
         type="color"
         value={c}
+        title={c}
+        aria-label={`Color ${c}`}
         disabled={disabled}
         onChange={(e) => setC(e.target.value)}
         onBlur={() => c.toLowerCase() !== value.toLowerCase() && onCommit(c)}
       />
-      <code>{c}</code>
     </span>
   );
 }

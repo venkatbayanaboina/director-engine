@@ -207,7 +207,7 @@ def test_system_profiles() -> None:
     assert len(compact["plan"]) < len(full["plan"]) / 3 and len(compact["edit"]) < len(full["edit"]) / 1.5
     for text in compact.values():
         assert "{{" not in text and "dolly_in" in text
-    assert "12" in compact["plan"] and "order" in compact["edit"]
+    assert "48" in compact["plan"] and "order" in compact["edit"]
     assert prompt_versions("compact")["plan"].endswith("+compact-1")
     with pytest.raises(ValueError):
         system_prompts("tiny")
