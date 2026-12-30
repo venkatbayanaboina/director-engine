@@ -3,6 +3,8 @@
 **Text → editable 3D scene → camera-locked AI video.**
 A research prototype that asks: *can a video diffusion model be directed like a film camera, if we give it a 3D scene to follow?*
 
+<sub>Free for non-commercial use ([PolyForm Noncommercial 1.0.0](LICENSE)). Commercial use needs a separate licence.</sub>
+
 ![The core result: the same prompt rendered three ways](docs/assets/readme/ab-moon-shot.jpg)
 
 <sub>**The core experiment (shot 4 of "The Last Planet", 3 frames from each 5 s clip).** Left: our first pipeline, depth control at full strength. It keeps the layout but looks grey and flat. Middle: the plain prompt with no 3D control. It's beautiful, but the camera barely moves and the layout is the model's own. Right: depth control at 0.5 and a rich prompt. It keeps the planned descent toward the Assembly and most of the beauty. Wan 2.1 VACE 14B, 720p, 20 steps, $1.16 per clip.</sub>
@@ -368,6 +370,8 @@ The benchmark runs the 8 test prompts on the free local renderer by default; `--
 | `docs/` | Vision, requirements, architecture, scene spec, API, phase plan, metrics, licensing, risks; [`docs/research/`](docs/research/) for experiment notes |
 
 ## 10. Models and licences
+
+**This project's code** is licensed under the [PolyForm Noncommercial License 1.0.0](LICENSE). You may use, change and share it for **non-commercial purposes only**: personal study, research, hobby projects, and use by schools, charities, public research and government bodies. **Commercial use is not allowed** without a separate licence; contact [@venkatbayanaboina](https://github.com/venkatbayanaboina) to ask for one. The models below have their own licences, and the procedural assets in `assets_library/` are CC0.
 
 | Model | Used for | Licence | Status |
 |---|---|---|---|
